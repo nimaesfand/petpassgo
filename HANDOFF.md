@@ -16,6 +16,20 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (1:40pm PT): Confirmed: Nima's final service-dog rule matches the live logic and the plan below
+Nima's final wording: the DOT Service Animal form belongs to Pet Vault, never a Travel Pass purchase. A Pet Vault member who picks service animal and signs the owner statement can view, sign and download the DOT form any time, for any future trip. Domestic service-dog trips that need only the DOT form are covered by Pet Vault alone. Travel Pass ($14.99 per applicable trip) is for paperwork beyond the DOT form: international, Hawaii, cargo, airline changes, extra health certificates or documents.
+
+Checked against the code (no changes):
+- **DOT form:** `/api/dot-form` pet path gives a Pet Vault member with `service_attested_at` the filled-in form for any trip (TrainingCard in Pet Vault). The trip path only serves Travel Pass dashboards. Both stay; nothing is removed or rebuilt.
+- **Trip checker:** a U.S. service-dog trip (not Hawaii) shows the Pet Vault card; abroad or Hawaii shows the Travel Pass card. Already correct.
+- **Server:** `isEasyTrip`/`/api/free-trip` are for the pet checklist only, and service trips never reach them. Already correct.
+- **Wording still out of step (fixed in the plan below):**
+  - FAQ "Which trips need a Travel Pass?" lists "service dogs".
+  - FAQ DOT answers say the Travel Pass fills it in.
+  - Homepage Travel Pass card says "Service dog? Your DOT forms, done".
+  - Chatbot and terms (Pet Vault list doesn't mention the DOT form).
+- **One addition to the plan:** reword the `/api/dot-form` trip-path error "The DOT form is on a paid Travel Pass." to **"Your DOT form is in your dog's passport in Pet Vault."** That way nobody is told to buy a Travel Pass for it.
+
 ### 2026-11-29 (1:30pm PT): FINAL homepage plan, section by section, plus the consistency pass. For Nima's approval. No code until he says go
 
 **Service dog rule, settled.** Nima explained our conversation to ChatGPT, and ChatGPT agreed it had made a mistake. Final rule, same as the live site today:
