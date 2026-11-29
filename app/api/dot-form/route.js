@@ -28,8 +28,8 @@ export async function POST(req) {
     if (/^[0-9a-f-]{36}$/i.test(tripId)) {
       const { data } = await sb.from("trips").select("id,paid,role,animal_type,origin,destination,travel_date,pet_id").eq("id", tripId).eq("user_id", user.id).maybeSingle();
       trip = data;
-      if (!trip?.paid) return NextResponse.json({ error: "The DOT form is on a paid Travel Pass." }, { status: 403 });
-      if (!isServiceTrip(trip)) return NextResponse.json({ error: "The DOT form is for a service-dog Travel Pass." }, { status: 403 });
+      if (!trip?.paid) return NextResponse.json({ error: "Your DOT form is in your dog's passport in Pet Vault." }, { status: 403 });
+      if (!isServiceTrip(trip)) return NextResponse.json({ error: "The DOT form is for service dogs." }, { status: 403 });
     } else if (/^[0-9a-f-]{36}$/i.test(petId)) {
       // Pet Vault members with a signed service dog statement: filled in from the passport, any trip.
       const { data } = await sb.from("pets").select("id,name,breed,animal_type,sex,weight_lb,handler_name,vet_name,vet_phone,training,role,service_attested_at").eq("id", petId).eq("user_id", user.id).maybeSingle();

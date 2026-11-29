@@ -40,7 +40,7 @@ export default function ServiceDogPage() {
             <Icon name="shield" size={16} /> SERVICE DOG
           </span>
           <h1 className="mt-4 text-[38px] sm:text-[56px] font-extrabold" style={{ fontFamily: D, color: "#fff", lineHeight: 1.02, letterSpacing: "-0.02em", maxWidth: "16ch" }}>Your service dog flies with you, free.</h1>
-          <p className="mt-4 text-[18px] sm:text-[20px]" style={{ fontFamily: B, color: "#E7EDF6", lineHeight: 1.5, maxWidth: "34rem" }}>Airlines can ask for the DOT Service Animal form. We fill it in from your dog&apos;s passport, for every trip.</p>
+          <p className="mt-4 text-[18px] sm:text-[20px]" style={{ fontFamily: B, color: "#E7EDF6", lineHeight: 1.5, maxWidth: "34rem" }}>Airlines don&apos;t charge for a trained service dog. They can ask for the DOT Service Animal form, and Pet Vault fills it in from your dog&apos;s passport, for every trip.</p>
           <a href={CTA} className="btn-primary mt-8 inline-flex items-center justify-center rounded-full px-9 min-h-[58px] w-full sm:w-auto" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 18, textDecoration: "none" }}>Check my flight</a>
         </div>
       </section>
@@ -73,6 +73,7 @@ export default function ServiceDogPage() {
           <div style={{ fontFamily: B, fontSize: 14, fontWeight: 800, letterSpacing: ".08em", color: tokens.gold }}>PET VAULT</div>
           <div className="mt-1" style={{ fontFamily: D, fontSize: 40, fontWeight: 800, color: "#fff" }}>{P.member}<span style={{ fontSize: 17, fontWeight: 600 }}> a month</span></div>
           <p className="mt-2 mx-auto" style={{ fontFamily: B, fontSize: 16, color: "#E7EDF6", lineHeight: 1.5, maxWidth: "30rem" }}>Your dog&apos;s passport, the DOT form for every trip, records, reminders and travel mode at the gate. Cancel anytime.</p>
+          <p className="mt-2 mx-auto" style={{ fontFamily: B, fontSize: 15, color: "#C9D4E4", lineHeight: 1.5, maxWidth: "30rem" }}>Flying abroad, to Hawaii or switching airlines? Add a Travel Pass ({P.memberPass}) for that trip&apos;s extra steps.</p>
           <a href={CTA} className="btn-primary mt-6 inline-flex items-center justify-center rounded-full px-9 min-h-[56px] w-full sm:w-auto" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 17, textDecoration: "none" }}>Check my flight</a>
         </div>
 

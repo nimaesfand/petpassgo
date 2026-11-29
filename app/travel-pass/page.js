@@ -59,9 +59,13 @@ export default function TravelPassPage() {
           <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: tokens.gold }}>ONE TRIP</div>
           <div style={{ fontFamily: font.display, fontSize: 56, fontWeight: 700, color: "#fff", lineHeight: 1 }} className="mt-2">{P.pass}</div>
           <p style={{ fontFamily: font.body, fontSize: 17, lineHeight: 1.5, color: tokens.sky }} className="mt-3 mb-6 max-w-[36rem] mx-auto">
-            Per trip, with Pet Vault ({P.member} a month, cancel anytime). Your first trip is {P.joinToday} today.
+            Per trip that needs it, added to Pet Vault ({P.member} a month, cancel anytime). For trips abroad, to Hawaii, in cargo or switching airlines.
           </p>
           <a href="/assessment" className="btn-primary inline-flex items-center justify-center rounded-full px-8 py-4 w-full sm:w-auto min-h-[56px]" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 18, textDecoration: "none" }}>{PLAN_CTA}</a>
+          <p className="mt-5 max-w-[34rem] mx-auto" style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.5, color: tokens.sky }}>
+            <b style={{ color: "#fff" }}>Flight-Ready Guarantee.</b> If your pet is turned away because a requirement we showed you was wrong, we refund your Travel Pass.{" "}
+            <a href="/guarantee" style={{ color: "#fff", textDecoration: "underline" }}>How the guarantee works</a>
+          </p>
         </div>
       </section>
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8">

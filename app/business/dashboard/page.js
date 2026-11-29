@@ -89,7 +89,7 @@ export default function BusinessDashboard() {
               </div>
             ))}
           </div>
-          <p style={{ fontFamily: font.body, fontSize: 14.5, opacity: 0.8 }} className="mt-5">Paid plans open for sign-up soon. You&apos;ll upgrade right here, and your listing stays exactly as it is.</p>
+          <p style={{ fontFamily: font.body, fontSize: 14.5, opacity: 0.8 }} className="mt-5">Want Featured or Premium? <a href="/contact" style={{ color: "inherit", textDecoration: "underline" }}>Ask us about upgrading</a>. Your listing stays exactly as it is.</p>
         </section>
       </main>
     </div>

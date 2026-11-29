@@ -136,14 +136,25 @@ function AirlineChoices({ query, selected, onSelect, region }) {
   );
 }
 
-// A service dog on a U.S. flight (not to or from Hawaii) only needs the DOT form,
-// which Pet Vault fills in. Everything else is a paperwork trip.
+// A service dog on one airline, inside the U.S. mainland (every airport, including a
+// connection, is in the U.S. and not in Hawaii), only needs the DOT form, which Pet Vault
+// fills in (Nima, Nov 29). Anything else (abroad, Hawaii, a change of airline) needs a Travel Pass.
 const HAWAII = new Set(["HNL", "OGG", "KOA", "LIH", "ITO", "MKK", "LNY", "JHM"]);
 function simpleServiceTrip(a) {
-  const from = findAirport(a.origin), to = findAirport(a.destination);
-  if (!from || !to) return false;
-  if (from.country !== "US" || to.country !== "US") return false;
-  return !HAWAII.has(from.code) && !HAWAII.has(to.code);
+  const codes = [a.origin, a.destination, ...(a.connecting && a.stop ? [a.stop] : [])];
+  const airports = codes.map((c) => findAirport(c));
+  if (airports.some((x) => !x)) return false;
+  if (a.connecting && a.second_airline && a.second_airline !== a.airline) return false;
+  return airports.every((x) => x.country === "US" && !HAWAII.has(x.code));
+}
+
+function GuaranteeLine() {
+  return (
+    <p className="mt-3 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.ink, lineHeight: 1.45 }}>
+      <b style={{ color: tokens.navy }}>Flight-Ready Guarantee.</b> If your pet is turned away because a requirement we showed you was wrong, we refund your Travel Pass.{" "}
+      <a href="/guarantee" style={{ color: tokens.navy, textDecoration: "underline" }}>How the guarantee works</a>
+    </p>
+  );
 }
 
 export default function PetPassGoQuiz() {
@@ -615,7 +626,7 @@ export default function PetPassGoQuiz() {
               ) : answers.role === "Service animal" && !answers.esa && simpleServiceTrip(answers) ? (
                 <div className="rounded-2xl p-5 ppg-rise" style={{ border: "2px solid #1D4ED8", background: "#F2F5FF" }}>
                   <span className="ppg-badge ppg-badge-service inline-flex items-center gap-1.5 rounded-full px-3 py-1" style={{ color: "#fff", fontFamily: font.body, fontWeight: 800, fontSize: 12.5, letterSpacing: ".06em" }}><Icon name="shield" size={14} /> SERVICE DOG</span>
-                  <div className="mt-2" style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>Your dog flies with you at no charge.</div>
+                  <div className="mt-2" style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>Your airline doesn&apos;t charge for your service dog.</div>
                   <p className="mt-1.5 mb-4" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>Your airline can ask for the DOT Service Animal form. Pet Vault fills it in from your dog&apos;s passport, for this trip and every trip after.</p>
                   <a href={isMember ? "/account?tab=vault" : "/passport/create?for=service"} className="w-full inline-flex items-center justify-center rounded-full py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 800, fontSize: 16, textDecoration: "none" }}>{isMember ? "Open my dog's DOT form" : `Get it filled in with Pet Vault · ${P.member}/mo`}</a>
                   {!isMember ? <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Make your dog&apos;s passport first. Cancel anytime.</p> : null}
@@ -629,33 +640,38 @@ export default function PetPassGoQuiz() {
                   {!isMember ? <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{usd(P.member)}/month. Cancel anytime in your account.</p> : null}
                 </div>
               ) : <>
-              <h2 style={{ fontFamily: font.display, fontSize: 24, color: tokens.navy }} className="mb-1">This trip needs paperwork</h2>
-              <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>Your Travel Pass walks you through every step above, in order, with due dates.</p>
+              <h2 style={{ fontFamily: font.display, fontSize: 24, color: tokens.navy }} className="mb-1">This trip needs a little more preparation</h2>
+              <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>Your Travel Pass walks you through every step above, in order, with due dates and reminders.{answers.role === "Service animal" ? " Your DOT form stays in Pet Vault." : ""}</p>
               <WithdrawalConsent renews={!isMember} checked={consent} onChange={(v) => { setConsent(v); setConsentErr(""); }} error={consentErr} />
               {isMember ? (
                 <button disabled={buying} onClick={() => handlePurchase("pass")} className="w-full rounded-full py-3.5 mt-2" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : `Unlock my Travel Pass · ${usd(P.memberPass)}`}</button>
+              ) : null}
+              {isMember ? (
+                <GuaranteeLine />
               ) : (
                 <div className="mt-2">
                   <div className="rounded-2xl p-5" style={{ border: `2px solid ${tokens.primary}`, background: "#FFFBF8" }}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div style={{ fontFamily: font.display, fontWeight: 700, fontSize: 20, color: tokens.navy, lineHeight: 1.15 }}>Travel Pass with Pet Vault</div>
-                        <div style={{ fontFamily: font.body, fontSize: 14, fontWeight: 600, color: tokens.muted }}>{P.memberPass} pass + {P.member} first month</div>
-                      </div>
-                      <div className="text-right">
-                        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 24, color: tokens.navy, whiteSpace: "nowrap" }}>{P.joinToday}</div>
-                        <div style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>today</div>
+                        <div style={{ fontFamily: font.body, fontSize: 14, fontWeight: 600, color: tokens.muted }}>A Travel Pass is added to Pet Vault</div>
                       </div>
                     </div>
                     <ul className="mt-2 mb-4 flex flex-col gap-1.5">
-                      {["Every step for this trip, in order", "Due dates and reminders", `Your pet's passport, records and travel mode`, ...(answers.role === "Service animal" ? ["DOT form filled in for every trip"] : [])].map((t) => (
+                      {["Every step for this trip, in order", "Due dates and reminders", `Your pet's passport and records in Pet Vault`, ...(answers.role === "Service animal" ? ["DOT form filled in for every trip, with Pet Vault"] : [])].map((t) => (
                         <li key={t} className="flex items-start gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.4 }}>
                           <span style={{ color: tokens.primary, marginTop: 1 }}><Icon name="check" size={16} /></span>{t}
                         </li>
                       ))}
                     </ul>
-                    <button disabled={buying} onClick={() => handlePurchase("member")} className="w-full rounded-full py-3.5" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : `Get my Travel Pass · ${P.joinToday}`}</button>
-                    <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Then {P.member} a month. Cancel anytime.</p>
+                    <dl className="mb-4 rounded-xl px-4 py-3" style={{ background: "#fff", border: `1px solid ${tokens.line}`, fontFamily: font.body, fontSize: 15, color: tokens.ink }}>
+                      <div className="flex justify-between gap-3"><dt>Pet Vault, first month</dt><dd>{P.member}</dd></div>
+                      <div className="flex justify-between gap-3 mt-1"><dt>Travel Pass</dt><dd>{P.memberPass}</dd></div>
+                      <div className="flex justify-between gap-3 mt-2 pt-2" style={{ borderTop: `1px solid ${tokens.line}`, fontWeight: 800, color: tokens.navy }}><dt>Total today</dt><dd>{P.joinToday}</dd></div>
+                    </dl>
+                    <button disabled={buying} onClick={() => handlePurchase("member")} className="w-full rounded-full py-3.5" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : "Get my Travel Pass"}</button>
+                    <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Pet Vault renews at {P.member} a month until you cancel. Cancel anytime.</p>
+                    <GuaranteeLine />
                   </div>
                 </div>
               )}
@@ -672,7 +688,7 @@ export default function PetPassGoQuiz() {
       </div>
       </div>
       <FreeAccountSheet returning={freeReturn} open={freeOpen} onClose={() => setFreeOpen(false)} trip={answers} petWord={answers.role === "Service animal" ? "your service dog" : `your ${answers.animal === "Other" || !answers.animal ? "pet" : answers.animal.toLowerCase()}`} onReady={async () => { setFreeOpen(false); await unlockFree(true); }} />
-      <GuestEmailSheet open={!!guestPlan} showConsent={false} showMarketing={false} marketingOptIn={tips} title={guestPlan === "join" ? `Join + Travel Pass · ${usd(P.joinToday)}` : guestPlan === "membership" ? `Pet Vault · ${usd(P.member)}/month` : `Travel Pass · ${usd(P.pass)}`} plan={guestPlan} trip={answers} cancelPath="/assessment?checkout=canceled" onClose={() => setGuestPlan("")} />
+      <GuestEmailSheet open={!!guestPlan} showConsent={false} showMarketing={false} marketingOptIn={tips} title={guestPlan === "join" ? "Pet Vault + Travel Pass" : guestPlan === "membership" ? `Pet Vault · ${usd(P.member)}/month` : `Travel Pass · ${usd(P.pass)}`} plan={guestPlan} trip={answers} cancelPath="/assessment?checkout=canceled" onClose={() => setGuestPlan("")} />
     </div>
   );
 }

@@ -65,25 +65,6 @@ const TABS = [
   { key: "billing", label: "Account" },
 ];
 
-function ComingSoon({ title, blurb }) {
-  return (
-    <div
-      className="rounded-xl p-8 text-center"
-      style={{ background: "#fff", border: `1px dashed ${tokens.line}` }}
-    >
-      <div style={{ fontFamily: font.mono, fontSize: 12, color: tokens.stamp, letterSpacing: "0.1em" }} className="mb-2">
-        COMING SOON
-      </div>
-      <div style={{ fontFamily: font.display, fontSize: 20, color: tokens.navy }} className="mb-2">
-        {title}
-      </div>
-      <div style={{ fontFamily: font.body, fontSize: 15.5, opacity: 0.7, maxWidth: 380 }} className="mx-auto">
-        {blurb}
-      </div>
-    </div>
-  );
-}
-
 function calculateAge(dob) {
   if (!dob) return null;
   const birth = new Date(dob);

@@ -117,7 +117,7 @@ export default function BusinessLanding() {
                   {p.id === "free" ? (
                     <a href="/business/listing" className="mt-7 text-center rounded-full py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 700, textDecoration: "none" }}>Create free listing</a>
                   ) : (
-                    <div className="mt-7 text-center rounded-full py-3.5" style={{ background: hi ? "rgba(255,255,255,.1)" : "#fff", border: `1.5px solid ${hi ? "rgba(255,255,255,.35)" : tokens.line}`, fontFamily: B, fontWeight: 700, color: hi ? "#fff" : tokens.navy }}>Upgrade from your dashboard · opening soon</div>
+                    <a href="/contact" className="mt-7 text-center rounded-full py-3.5" style={{ background: hi ? "rgba(255,255,255,.1)" : "#fff", border: `1.5px solid ${hi ? "rgba(255,255,255,.35)" : tokens.line}`, fontFamily: B, fontWeight: 700, color: hi ? "#fff" : tokens.navy, textDecoration: "none" }}>Ask us about {p.name}</a>
                   )}
                 </div>
               );

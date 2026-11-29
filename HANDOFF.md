@@ -16,6 +16,79 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29: Built: ChatGPT's final homepage brief + consistency pass + lost-page photo fix (Nima: "let's build it")
+**My notes on the brief before building (decisions I made, tell me if you want them different):**
+- Kept the homepage FAQ. The brief's section list skipped it, but it works and helps sell.
+- "Everything about them" and "Not just for flights" sit in the same navy block (one heading each), not two new sections, so the page doesn't get longer.
+- "Some trips need a little more preparation" is a short box under the price cards, not its own section.
+- Air Canada: /airlines already sends it to the trip check (no 404 link anywhere). The homepage strip doesn't list it. Nothing to change until its guide exists.
+- The business "opening soon" buttons now say "Ask us about Featured/Premium" → /contact. The dashboard line says "Want Featured or Premium? Ask us about upgrading." Paid plans can't be bought online yet, so this is the honest version.
+- Terms: added "For service dogs, Pet Vault fills in the DOT Service Animal form from your dog's passport for any trip, once you sign the service dog statement." **Nima, please confirm this wording.**
+
+**What changed:**
+- **Homepage (app/page.js):**
+  - **Hero:** "Fly together. Leave the guesswork behind." with the brief's line under it. Main button "Make your pet's passport" → /passport/create, with "$6.99 a month. Cancel anytime." under it. Link "Flying soon? Check your trip" → /assessment.
+  - **How it works:** "Getting your pet ready is easier than you think." with the 3 new steps.
+  - **Who's coming with you?:** "Every pet has a place here." plus the supporting line. The service card now reads "Your DOT form, filled in from their passport".
+  - **Passport showcase:** "Everything about them. All in one place." with the 5 benefit lines. The passport card stays.
+  - **Everyday section:** "Not just for flights. For every day with them." plus the supporting line. Tiles: "New vet, groomer or boarding? Show or send…", and the lost tile is shorter.
+  - **Pricing:** the Pet Vault card adds "Service dog? Your DOT form, filled in for every trip". The Travel Pass card drops the $21.98 and DOT lines, its sub is now "For trips that need more paperwork", and its button is "Check my trip". New "Some trips need a little more preparation." box.
+  - **Lower sections:**
+    - Brand statement "Built for the love of bringing them along."
+    - Guides heading "A little preparation goes a long way."
+    - Closing "Ready for your next adventure together?" + "Make your pet's passport" + "Flying soon? Check your trip".
+  - New meta description.
+- **Trip check (app/assessment/page.js):**
+  - **Service dog rule:** a service dog trip is Pet Vault only when every airport, including a connection, is in the U.S. and not Hawaii, on one airline. Changing airlines or connecting through Canada, Mexico or Hawaii now gets the Travel Pass card.
+  - **Wording:** the service card headline is "Your airline doesn't charge for your service dog." The paperwork heading is "This trip needs a little more preparation". For service dogs it adds "Your DOT form stays in Pet Vault."
+  - **Join card:** shows Pet Vault, first month $6.99 / Travel Pass $14.99 / Total today $21.98. The button is just "Get my Travel Pass", with "Pet Vault renews at $6.99 a month until you cancel."
+  - The guarantee line + "How the guarantee works" now sits under both the member and join buttons. The guest sheet title no longer has a price.
+- **/travel-pass:** no $21.98. It now says "Per trip that needs it, added to Pet Vault… For trips abroad, to Hawaii, in cargo or switching airlines." The guarantee line sits under the button.
+- **/service-dog:** keeps "Your service dog flies with you, free." and adds "Airlines don't charge for a trained service dog." The price box adds "Flying abroad, to Hawaii or switching airlines? Add a Travel Pass ($14.99)".
+- **FAQ:**
+  - **Cost:** no $21.98 in the cost answers, and Pet Vault now includes the DOT form.
+  - **Which trips need a Travel Pass:** the new list. A service dog within the U.S. is Pet Vault only.
+  - **DOT forms answer:** now says Pet Vault fills them in.
+  - **Cleanup:**
+    - "official government sources" → "government sources".
+    - The duplicate "government document" question is merged into "Is the PetPassGo passport a real passport?".
+    - Metal tags → "Print their QR tag at home from their passport, ready to clip to their collar."
+- **Chatbot (lib/chatPrompt.js):** rewritten facts. Pet Vault includes the DOT form, plus the Travel Pass list and the two-line first checkout. Removed "free assessment", "free answer", $21.98 and "tags coming soon"; it now says "check their trip at /assessment".
+- **/api/dot-form:** the messages no longer tell anyone to buy a Travel Pass for the DOT form.
+- **Business:**
+  - Removed "Monthly report of real views and clicks", "Recommended inside Travel Passes" and "Recommended in Pet Vault care suggestions".
+  - Removed both "opening soon" lines and "Paid plans open for sign-up soon".
+- **Cleanup:**
+  - Removed the unused "COMING SOON" component and the unused PetHub file. The blog empty-state text changed.
+  - /pricing now redirects to /#pricing.
+  - Analytics: Travel Pass = 14.99. Checkouts report separate Pet Vault and Travel Pass items, and membership_start = 6.99.
+- **Bug fix (Nov 26, small-fix lane):**
+  - The public Pet ID and lost pages showed a paw instead of the photo, because server Supabase calls were served from Next's fetch cache (a day-old signed photo link). Every server client now uses no-store.
+  - The flyer maker's "Use {pet}'s details" also loads the photo.
+
+**Test (Sisqo), on an iPhone and on desktop:**
+1. **Homepage:**
+   - Both hero buttons are visible on the first iPhone screen without scrolling.
+   - "Make your pet's passport" → passport maker. "Flying soon? Check your trip" → trip check.
+   - No $21.98 anywhere, and the section order and wording are as above.
+   - The closing buttons go to the right places.
+2. **Trip check:**
+   - LAX→JFK service dog → Pet Vault card, "Your airline doesn't charge for your service dog."
+   - LAX→YVR→JFK, or LAX→JFK switching airlines, service dog → Travel Pass card.
+   - LAX→HNL service dog → Travel Pass card.
+   - Small dog in the cabin, domestic → "Good news: no Travel Pass needed".
+   - Logged out, a Travel Pass trip shows the 3-line breakdown, "Get my Travel Pass", the renewal line and the guarantee. **Stop before paying.**
+3. **DOT form:** as a Pet Vault member with a signed service dog statement (Pet Vault → Training), download the DOT form. Still works, no Travel Pass.
+4. **Other pages:**
+   - /travel-pass, /service-dog, /faq and /business: wording as above, no "soon", no $21.98 (terms may still show it).
+   - /pricing lands on the price cards.
+5. **Chat:** ask "Is it free?", "Do I need a Travel Pass for my service dog to Denver?", "Do you sell metal tags?" and "How much is my first trip to Mexico?"
+6. **Photos:**
+   - Open Testy's public lost page: the photo shows, not a paw.
+   - Flyer maker → "Use Testy's details" fills the photo.
+
+Ready for testing.
+
 ### 2026-11-29 (1:40pm PT): Confirmed: Nima's final service-dog rule matches the live logic and the plan below
 Nima's final wording: the DOT Service Animal form belongs to Pet Vault, never a Travel Pass purchase. A Pet Vault member who picks service animal and signs the owner statement can view, sign and download the DOT form any time, for any future trip. Domestic service-dog trips that need only the DOT form are covered by Pet Vault alone. Travel Pass ($14.99 per applicable trip) is for paperwork beyond the DOT form: international, Hawaii, cargo, airline changes, extra health certificates or documents.
 
