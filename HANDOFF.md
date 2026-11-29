@@ -16,6 +16,57 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29: My review of the CRO/UX/sales doc from Nima's friend (full doc: docs/cro-review-2026-11-29.md). For discussion: no changes until Nima, Sisqo and I agree
+I checked every point against the live code and database first.
+
+**Where we stand (facts):** 3 active Pet Vault members (including test/comp accounts), 0 approved reviews (1 pending), 0 business listings. The biggest lever right now is getting more people through the passport maker into Pet Vault, so I'd start with the passport and Pet Vault pages and leave business analytics for later.
+
+**Already built (no need to rebuild):**
+- Pet Vault first in pricing; vault tiles for check-in, groomer/boarding records, reminders and lost pets.
+- Passport maker → keep page → one-step checkout.
+- Trip planner already asks airline, dates, pet type, number of pets, cabin or cargo, and connections.
+- Preview before payment: verdict, fee, carrier and the step names, but not the details (the paid part).
+- DOT form: filled in from the passport, for Pet Vault members with a signed service dog statement, any trip. It is a Pet Vault benefit, not Travel Pass.
+- Flight-Ready Guarantee page (/guarantee) and a line in pricing.
+- Mexico and Canada guides; airline guides; a reviews page with moderation; state ESA/service dog guides (queued spec).
+
+**Agree (good ideas, low risk):**
+1. Pet Vault's everyday value: vet, boarding/daycare and lost pet. The tiles cover this; the doc's wording is a good base. Careful: "Connect my vet" is still hidden (not switched on), so the vet scenario must be "show or send their records", not "we talk to your vet".
+2. Guarantee next to the Travel Pass purchase (the assessment paywall and the Travel Pass page), not just in pricing. Proposed heading: "We stand behind our travel guidance", with a link to the full terms.
+3. DOT form copy: "Your DOT form, ready when you need it. Your dog's passport fills in the government's service animal form. Review it, sign it and download the PDF." Matches what's built.
+4. Consistency audit. I already searched; results:
+   - $29.99: no longer shown to customers. Only old code comments and a refund rule for old purchases remain.
+   - "Coming soon/opening soon" still showing:
+     - Business page paid plans: "Upgrade from your dashboard · opening soon".
+     - Business dashboard: "Paid plans open for sign-up soon".
+     - FAQ: metal tags "coming soon".
+     - Chat assistant's instructions: "coming soon" tags and a "free answer".
+   - Business plans promise things that aren't built: Featured "Monthly report of real views and clicks" (no click tracking exists); Premium "Recommended inside Travel Passes" and "in Pet Vault care suggestions" (not built). Paid sign-up isn't open, so nobody has bought these, but we shouldn't list them until they work.
+5. Destination guides: Hawaii and "returning to the U.S. with your dog" (CDC rules) are the most useful next ones, using government and airline sources with last-checked dates. Phase 3, research-heavy.
+6. Tracking the funnel (maker started → passport made → kept → paid) so we can see where people drop. This matters more than anything else on the list. Mostly there through the existing analytics events; I'd check and fill the gaps.
+
+**Need Nima's call (the doc conflicts with earlier decisions):**
+- **A. When does a trip need a Travel Pass?** The doc says only Mexico, Canada and Hawaii. Today it's every trip that isn't simple: international, Hawaii (and other routes an airline blocks for cabin pets), cargo, two airlines, more than 5 steps, any service dog trip, or trips with health papers or forms. ESAs count as pets. Under the doc's rule, a domestic cargo trip or a domestic service dog trip would not need a Travel Pass.
+  - My view: keep "harder trips need a Travel Pass", but name them clearly everywhere: outside the U.S., Hawaii, cargo, or trips that need health papers or airline forms.
+  - Service dog domestic trips could move to Pet Vault only, since the DOT form is already in Pet Vault.
+- **B. $21.98.** The doc says no bundles. It isn't a bundle: Travel Pass needs Pet Vault, so the first checkout really charges $14.99 + $6.99. We should keep showing the real total, but word it as "$14.99, plus your first month of Pet Vault ($6.99)" rather than a package price.
+- **C. Hero.** The doc's version is "Fly with your pet. Know exactly what they need." with "Create Your Pet Passport". Today it's "Flying with your pet?" with "Get my pet ready to fly" (Nima's Nov 25 pick).
+  - A flying headline with a passport button mixes two messages. My suggestion: keep the flying headline (it's why people come, and our ads target flyers), with the main button "Make your pet's passport" and a smaller link "Flying soon? Check your trip".
+  - I'd avoid "exactly": it's a strong promise.
+- **D. Homepage "sample travel checklist" section.** We removed the sample answer block earlier. Adding it back pulls the page toward travel-first, against "sell Pet Vault first". I'd skip it and let the passport be the demo.
+- **E. Testimonials.** There are no real ones yet, so nothing can go on the homepage. Idea: after a member's first trip or 30 days, email them asking for a review (moderated, as built). Show reviews only once real ones are approved.
+- **F. "Official government sources."** Our rule bans "official" for anything we sell. For citations I'd say "Checked against government and airline pages, last checked {date}".
+- **G. Business analytics dashboard.** With 0 listings, I'd wait. Instead: remove the not-built promises and the "soon" lines now. Then build simple view/click tracking before paid plans open, which the monthly report needs anyway.
+
+**Suggested order, if agreed:**
+1. Live bug fixes already waiting from Nov 26: the public lost page photo (a paw instead of the pet), the flyer photo, and the "coming soon" lines.
+2. Pet Vault and homepage wording; decisions C and D.
+3. Guarantee on the paywall; Travel Pass wording; decisions A and B.
+4. Funnel tracking.
+5. Then the fuller passport plan, guides, and business tracking.
+
+Ready for review.
+
 ### 2026-11-25: Plan: a fuller passport front (Nima: "it's so bare"). Sisqo, please review; Nima decides
 **Why it's bare:** for a pet or ESA, the maker only asks name, role, photo, breed (skippable), sex and birthday. Weight, color, vet and rabies are asked only on the service dog path, and microchip nowhere. The front only shows fields that have a value, so Nima's ESA cat test showed Species, Sex, Born and Issued, plus a big empty space beside the badge.
 
