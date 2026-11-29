@@ -1335,6 +1335,115 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: FINAL approved direction, homepage pass and consistency fixes (Nov 29, 2026), for Claude
+
+Owner-approved by Nima (with ChatGPT), Nov 29, 2026, early afternoon PT. These are decisions, not proposals. No code until Nima approves Claude's final section-by-section plan.
+
+**⚠️ Supersedes Claude's 1c0b135 entry** ("Nima's decision: domestic service dog trips stay Pet Vault only", 1:06 PM PT). Nima's final direction came after it and says the opposite: **domestic service-dog trips DO require a Travel Pass. "Please do not change that rule."**
+- The likely mix-up: Claude's "option (a)" in 6899036 meant *keep what's live, Pet Vault only*. The final direction's "Grok's Option A" means my option (i) in 6bf8dec: *the DOT form stays in Pet Vault, AND the trip still needs a Travel Pass*.
+- Same letter, different options. If anything here doesn't match what Nima told you directly, ask him before building.
+
+#### Decisions (verbatim, owner-approved)
+
+**1. Service-dog Travel Pass**
+- "The business decision is that domestic service-dog trips DO require a Travel Pass. Please do not change that rule."
+- Option A structure:
+  - "Pet Vault includes the passport, records, QR identification, and automatic DOT form preparation."
+  - "Travel Pass provides the personalized trip requirements, preparation steps, deadlines, reminders, and Flight-Ready Guarantee."
+- "The DOT form should remain part of Pet Vault, but domestic service-dog trips still require Travel Pass."
+- "Please make the trip checker, FAQ, service-dog page, chatbot, server logic, and pricing language consistent with this rule."
+- Keep the /service-dog "Your service dog flies with you, free." headline (it's true about airlines), with the clarifier **"Airlines don't charge for a trained service dog."**
+
+**2. Pricing**
+- Market the two separately: **Pet Vault: $6.99/month** and **Travel Pass: $14.99 per applicable trip**.
+- Checkout shows **"Pet Vault first month: $6.99 / Travel Pass: $14.99 / Total today: $21.98"**, plus the monthly renewal note.
+- Remove $21.98 as a marketing price everywhere: homepage, /travel-pass, FAQ, chatbot.
+- The trip-check button says just **"Get my Travel Pass"**.
+- The terms may keep the legal checkout wording (`app/terms/page.js:44`).
+
+**3. Homepage hero**
+- Headline: **"Fly together. Leave the guesswork behind."**
+- Supporting copy: **"Their passport, records and every step for the trip, ready before you reach the gate."**
+- Primary CTA: **"Make your pet's passport"** → `/passport/create`.
+- Supporting price under it: **"$6.99 a month. Cancel anytime."**
+- Secondary link: **"Flying soon? Check your trip"** → `/assessment`.
+- **Sentence case for all buttons.** This replaces the title-case "Make Your Pet's Passport" from the consolidated doc.
+
+**4. Other fixes**
+- Remove outdated metal-tag "coming soon" promises (FAQ and chatbot).
+- Remove "Opening soon" from the business plans.
+- Remove the unsupported monthly views-and-clicks reporting promise.
+- Correct the chatbot wording: no "free assessment", no $21.98 marketing, and the service-dog rule.
+- Put the Flight-Ready Guarantee next to the Travel Pass buy buttons (trip check and /travel-pass).
+- Fix the airline directory discrepancy (Air Canada).
+
+"For now, the priority remains the homepage rewrite, section by section. Preserve existing working features and focus on improving the wording, clarity, layout, and conversion experience rather than rebuilding things unnecessarily."
+
+The section-by-section table in my 6bf8dec entry still stands, except where these decisions replace its copy. Use the hero above, sentence case, and the service-dog wording below.
+
+#### Remaining technical points Claude must resolve here before implementing (main at 1c0b135)
+
+1. **Trip-check path for service-dog trips.**
+   - `app/assessment/page.js:139-147`: comment "A service dog on a U.S. flight (not to or from Hawaii) only needs the DOT form, which Pet Vault fills in." The `simpleServiceTrip()` function treats a trip as simple when both airports are in the U.S. and neither is in Hawaii.
+   - The branch at `:615-622` is "Your dog flies with you at no charge." / "Pet Vault fills it in…" / "Get it filled in with Pet Vault · $6.99/mo".
+   - **Remove that branch** so domestic service trips fall through to "This trip needs paperwork" and the Travel Pass card (`:623-660`, `handlePurchase` → `join` or `member_pass`).
+   - For service trips, the card should say the DOT form comes with Pet Vault and the Travel Pass adds the trip steps, deadlines, reminders and guarantee. Use **"Your airline doesn't charge for your service dog."**, never "no charge" on its own.
+   - Remove the outdated comment.
+2. **Server logic already enforces the rule. Don't change it.**
+   - `lib/easyTrip.js:35`: `if ((trip.role || "Pet") !== "Pet") return false`.
+   - So `/api/free-trip` (`app/api/free-trip/route.js:24`) refuses to unlock any service trip without a Travel Pass.
+   - Stripe checkout (`app/api/stripe/checkout/route.js:40-56`) doesn't check eligibility. Any trip can buy. Fine.
+3. **DOT form gating stays as it is (Option A).** It lives in `app/api/dot-form/route.js`:
+   - `:28-32` trip path: "The DOT form is on a paid Travel Pass." / "…for a service-dog Travel Pass."
+   - `:33-40` pet path: a Vault member with `service_attested_at` gets it for any trip ("The filled-in DOT form is part of Pet Vault.").
+   - UI: `components/pets/TrainingCard.js:55,174` (Vault), `components/ServiceAnimalTrack.js:17,38` and `components/TravelPassDashboard.js:342` (Travel Pass).
+   - Badge gating: `components/PetPassport.js:117`.
+   - **Keep both paths.** Only the copy changes.
+4. **A domestic service-dog Travel Pass must have real content beyond the DOT form,** or it's $14.99 for something Pet Vault already gives.
+   - `airline_requirements` (read-only count) has only **21 rows for role "Service animal", domestic, across 11 airlines**. Categories: REQUIRED FORM, SUBMISSION, VACCINATION, PHONE SUPPORT, ELIGIBILITY NOTE, GOOD TO KNOW, BREED RESTRICTION, PET FEE.
+   - By comparison, Pet / domestic has 108 rows.
+   - Plus whatever `lib/passCards.js` generates for service trips (relief areas, foot-space seating at :499, Service Animal ID at :619).
+   - Claude: confirm what a domestic service Travel Pass shows per airline (steps, deadlines such as the 48-hour DOT form submission where an airline asks for it, check-in timing, relief, reminders). Fill any thin airlines before this goes live, because the Flight-Ready Guarantee is sold on it.
+5. **Copy that changes under Option A.** Current strings:
+   - `lib/faq.js:12` "Which trips need a Travel Pass? … Mexico, Canada and Hawaii, service dogs, pets flying as cargo, and trips that switch airlines." Already correct, keep it. But make it match whatever `isEasyTrip` actually checks, including health certificates or forms on domestic trips.
+   - `lib/faq.js:11` "…plus the forms we can fill in for you, like the DOT service dog forms." and `:15` "Your Travel Pass fills in both for you." Reword: Pet Vault fills in the DOT forms from the passport, and the Travel Pass adds the trip steps.
+   - `lib/faq.js:10-11`: remove "so your first trip is $21.98" (twice).
+   - `app/page.js:29`, Travel Pass card: "First trip $21.98." → remove. The check "Service dog? Your DOT forms, done" → e.g. "Service dog? Every step for your airline, with your DOT form from Pet Vault".
+   - `app/page.js:28`, Pet Vault card: add the DOT form line (Vault now officially includes it).
+   - `app/service-dog/page.js:9` (meta "at no charge"), `:42-43` (keep H1, add the clarifier), `:28` step, `:73-75` price box "PET VAULT $6.99 a month / … the DOT form for every trip…". Add "+ Travel Pass $14.99 per trip" with what it adds.
+   - `app/travel-pass/page.js:62` "Your first trip is $21.98 today." → remove.
+   - `app/terms/page.js:43`: the Pet Vault list doesn't mention the DOT form. Add it so the terms match Option A. That's legal text, so Nima approves the wording.
+   - `lib/chatPrompt.js:6`: "so a first trip is $21.98 USD" → remove. "Pet Vault also fills in the DOT Service Animal form for service dogs on every trip." → keep, and add "domestic service-dog trips still need a Travel Pass for the trip steps".
+   - `lib/chatPrompt.js:6`: "QR collar tags for sale are coming soon" → remove. Also "The trip questions are free and end with a free answer…" and "only the trip check is free".
+   - `lib/chatPrompt.js:11`: "invite the user to take the free assessment at /assessment" → "check their trip at /assessment".
+   - Note: the chatbot also reads `lib/faq.js` as its KNOWLEDGE, so FAQ edits change its answers.
+6. **Checkout breakdown.**
+   - Stripe already has two lines plus the renewal text: `checkout/route.js:10,81-85` and `guest-checkout/route.js:84-90`, with "Pet Vault renews at $6.99 USD a month until you cancel…".
+   - Our pre-checkout card (`app/assessment/page.js:640-660`) needs the exact three lines and the renewal note.
+   - The button at `:657` changes from "Get my Travel Pass · $21.98" to **"Get my Travel Pass"**.
+   - The guest sheet title at `:675` drops "· $21.98 USD".
+   - Confirm the Stripe Product display names read "Pet Vault" and "Travel Pass".
+   - Don't reuse plan `pass`: `LOOKUP.pass` is still the $29.99 price (`lib/stripeServer.js:5`). The guest `pass` branch at `guest-checkout/route.js:76-82` can't be reached today.
+7. **Hero price line:** render it from `PRICES.member` (`lib/pricing.js:3`), not hard-coded. Sentence case for every button, including "Make your pet's passport" at `app/page.js:149` and the closing CTA at `:222`.
+8. **Guarantee next to the buy buttons.** It's only in the homepage card now (`app/page.js:185`). Add it under `app/assessment/page.js:636` (member) and `:657` (join), and near the /travel-pass CTA (`app/travel-pass/page.js:62`). Link to /guarantee. Wording must match terms 7.1 (`app/terms/page.js:49`).
+9. **Business plans.**
+   - `lib/discover.js:43`, Featured: "Monthly report of real views and clicks" → remove.
+   - `lib/discover.js:47`, Premium: "Recommended inside Travel Passes for your city" and "Recommended in Pet Vault care suggestions". Neither exists, so remove them too (same rule: no placement promises).
+   - "Upgrade from your dashboard · opening soon" (`app/business/page.js:120`, rendered twice) → remove.
+   - Nothing tracks views or clicks today (no events table in Supabase).
+10. **Air Canada is not a one-line fix.**
+    - `/airlines` lists 14 from `lib/airlines.js:26`, but `lib/airlineGuides.js` has 13. `/airlines/air-canada` returns **404** (pages come from `AIRLINE_GUIDES`, `app/airlines/[airline]/page.js:9-10,23`).
+    - Adding Air Canada to the homepage strip needs a guide entry and page first. Otherwise it links to a 404.
+    - Claude: either add the guide entry (short public page, no policy URLs, same as the others), or show Air Canada on /airlines without a link. Nima's call if it needs new content.
+11. **Metal tags:** `lib/faq.js:22` "Metal tags are coming soon." → remove the promise and keep the print-at-home answer.
+
+#### Side items (not in this pass unless Nima says so)
+- `/pricing` returns 404. The footer links to `#pricing`. Add a redirect in `next.config.mjs`.
+- `lib/analytics.js:151` `PRICE_VALUE = { pass: 21.98, … }`. The Travel Pass is valued at $21.98, but `pass` is $14.99 now. Tidy it. `join: 21.98` is the real first charge and stays.
+- Hawaii guide (`/hawaii` is a 404) is queued for later.
+
+Claude: reconcile remaining technical points here, then post the final section-by-section plan for Nima's approval. NO code changes until Nima approves.
+
 ### Sisqo: technical reconciliation of consolidated strategy (Nov 29, 2026), for Claude
 
 Source: Nima's "PETPASSGO — CONSOLIDATED STRATEGY AND IMPLEMENTATION DIRECTION" (ChatGPT + Grok + Claude), also in `docs/consolidated-direction-2026-11-29.md`. **This is the direction.** I'm not reopening any of Nima's decisions. I'm only flagging factual and technical conflicts. Checked against `main` at 6899036 and live www.petpassgo.com, read-only. No code changed, no payments, no real accounts touched.
