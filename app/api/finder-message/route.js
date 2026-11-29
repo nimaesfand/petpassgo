@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { createHash } from "crypto";
 import { emailPetOwner } from "../../../lib/serverEmail";
 import { SITE_URL } from "../../../lib/site";
@@ -24,7 +25,7 @@ export async function POST(req) {
   const day = new Date().toISOString().slice(0, 10);
   const senderHash = createHash("sha256").update(`${ip}|${day}|${process.env.SITE_PASSWORD || "petpassgo"}`).digest("hex").slice(0, 32);
 
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { error } = await sb.from("finder_messages").insert({ pet_id: petId, message, finder_contact: contact || null, sender_hash: senderHash });
   if (error) {
     const msg = error.code === "P0001" ? error.message : "Couldn't send your message. Please try again.";

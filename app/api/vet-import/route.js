@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { aiProvider, AI_KEY_HINT } from "../../../lib/aiProvider";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export async function POST(req) {
   if (!p) return NextResponse.json({ error: "Smart import isn't available yet. You can still add everything by hand below.", code: "NO_AI_PROVIDER", key_needed: AI_KEY_HINT }, { status: 503 });
   const token = req.headers.get("x-sb-token") || "";
   if (!token) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch, headers: { Authorization: `Bearer ${token}` } } });
   const { data: u } = await sb.auth.getUser(token);
   if (!u?.user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   let body; try { body = await req.json(); } catch { return NextResponse.json({ error: "Bad request" }, { status: 400 }); }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../../lib/noStoreFetch";
 import { isHousingDoc } from "../../../../lib/petProfile";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function GET(_req, { params }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return new NextResponse("Not available", { status: 503, headers: { "Cache-Control": "no-store" } });
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data: doc } = await admin.from("documents").select("id,pet_id,user_id,document_type,file_url").eq("id", docId).maybeSingle();
   if (!doc?.file_url) return notFound();
   const { data: pet } = await admin.from("pets").select("id,show_documents_on_public,show_housing_on_public").eq("id", doc.pet_id).maybeSingle();

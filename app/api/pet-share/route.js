@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { createHash, randomBytes } from "crypto";
 import { serviceClient } from "../../../lib/serverEmail";
 
@@ -17,7 +18,7 @@ export async function POST(req) {
     const preset = body?.preset === "emergency" ? "emergency" : "sitter";
     if (!UUID.test(petId)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
 
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
     const { data: u } = await sb.auth.getUser(token);
     if (!u?.user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 

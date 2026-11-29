@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import SiteHeader from "../../../components/SiteHeader";
 import BusinessProfile from "../../../components/discover/BusinessProfile";
 import { PUBLIC_FIELDS, photoUrl, CATEGORIES, STATE_NAME } from "../../../lib/discover";
@@ -8,7 +9,7 @@ import { tokens, font } from "../../../lib/theme";
 export const revalidate = 120;
 
 async function load(slug) {
-  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data } = await db.from("businesses").select(PUBLIC_FIELDS).eq("slug", slug).eq("status", "published").maybeSingle();
   return data;
 }

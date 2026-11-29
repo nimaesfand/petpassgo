@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { sendResendEmail, serviceClient } from "../../../lib/serverEmail";
 import { SITE_URL } from "../../../lib/site";
 
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 async function gate(req) {
   const token = req.headers.get("x-sb-token") || "";
   if (!token) return null;
-  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data: u } = await anon.auth.getUser(token);
   if (!u?.user) return null;
   const admin = serviceClient();

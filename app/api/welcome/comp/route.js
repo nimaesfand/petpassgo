@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../../lib/noStoreFetch";
 import { serviceClient } from "@/lib/stripeServer";
 import { userIdByEmail } from "@/lib/guestCheckout";
 import { SITE_URL } from "@/lib/site";
@@ -26,7 +27,7 @@ async function handle(email) {
   // Make sure the membership is there even if the account already existed.
   await sb.from("memberships").upsert({ user_id: uid, status: "active", current_period_end: null }, { onConflict: "user_id" });
 
-  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   await anon.auth.resetPasswordForEmail(email, { redirectTo: `${SITE_URL}/login` });
   return NextResponse.json({ ok: true, sent: "A set-your-password link was emailed to that inbox." });
 }

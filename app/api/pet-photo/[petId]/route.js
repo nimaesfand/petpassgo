@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../../lib/noStoreFetch";
 
 // Public pet photo for the Digital Pet ID page.
 // Looks the pet up through get_public_pet_id (which exposes only public fields),
@@ -35,7 +36,7 @@ export async function GET(_req, { params }) {
   }
 
   // Public lookup (same data any visitor can see).
-  const anon = createClient(url, anonKey, { auth: { persistSession: false } });
+  const anon = createClient(url, anonKey, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data, error } = await anon.rpc("get_public_pet_id", { pet_id: petId });
   const row = Array.isArray(data) ? data[0] : data;
   if (error || !row || !row.photo_path) return notFound();
@@ -47,7 +48,7 @@ export async function GET(_req, { params }) {
     return notFound();
   }
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data: signed, error: signError } = await admin.storage.from(BUCKET).createSignedUrl(path, SIGNED_SECONDS);
   if (signError || !signed?.signedUrl) return notFound();
 

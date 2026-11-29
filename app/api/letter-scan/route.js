@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { aiProvider as provider } from "../../../lib/aiProvider";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function POST(req) {
   if (!p) return NextResponse.json({ error: "Reading letters isn't set up yet. You can type the details in." }, { status: 503 });
 
   const token = req.headers.get("x-sb-token") || "";
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { global: { fetch: noStoreFetch } });
   const { data: u } = token ? await sb.auth.getUser(token) : { data: null };
   if (!u?.user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 

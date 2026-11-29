@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../../lib/noStoreFetch";
 import { reminderSchedule, fmt, flightPhrase, daysUntil } from "../../../../lib/travelDates";
 import { sendResendEmail, emailPetOwner } from "../../../../lib/serverEmail";
 import { vetRequestEmail } from "../../../../lib/vetVerifyEmail";
@@ -16,12 +17,12 @@ export async function GET(req) {
   if (!process.env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   // Wallet passes that changed (shots, statement, photo) get their update push, even if emails are off.
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) await syncAllWalletPasses(createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } })).catch(() => 0);
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) await syncAllWalletPasses(createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } })).catch(() => 0);
   const needed = ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "REMINDER_FROM_EMAIL"].filter((k) => !process.env[k]);
   if (process.env.REMINDER_EMAILS_ENABLED !== "true" || needed.length)
     return NextResponse.json({ skipped: true, reason: "Reminder emails are disabled or not configured.", missing: needed });
 
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   let { data: trips, error } = await sb.from("trips").select("id,user_id,airline,role,origin,destination,travel_date,return_date,paid").eq("paid", true).or(`travel_date.gte.${today},return_date.gte.${today}`);
   if (error) {

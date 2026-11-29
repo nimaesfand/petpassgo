@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { noStoreFetch } from "../../../lib/noStoreFetch";
 import { AIRPORTS, foldAscii } from "../../../lib/airports";
 import { AIRPORT_COORDS } from "../../../lib/airportCoords";
 
@@ -65,7 +66,7 @@ async function vets(place, mode) {
 export async function GET(req) {
   const token = req.headers.get("x-sb-token") || "";
   if (!token) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const { data: u } = await sb.auth.getUser(token);
   if (!u?.user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 

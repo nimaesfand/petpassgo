@@ -7,6 +7,7 @@ import { LOGIN_CTA } from "../../lib/cta";
 import { rewardText } from "../../components/LostFlyerSheet";
 import { SITE_URL } from "../../lib/site";
 import { supabase } from "../../lib/supabaseClient";
+import { BUCKET, toStoragePath } from "../../lib/storage";
 import { usePetAccess } from "../../lib/access";
 import { PRICES } from "../../lib/pricing";
 
@@ -55,9 +56,17 @@ export default function LostFlyer() {
 
 function FlyerMaker() {
   const [myPets, setMyPets] = useState([]);
-  useEffect(() => { supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number").order("created_at").then(({ data }) => setMyPets(data || [])); }, []);
+  useEffect(() => { supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number,photo_url").order("created_at").then(({ data }) => setMyPets(data || [])); }, []);
   const [f, setF] = useState({ kind: "DOG", name: "", desc: "", area: "", date: "", reward: "", chipped: false, contact: "", page: "" });
   const [photo, setPhoto] = useState(null);
+  // "Use {pet}'s details" also brings their photo. Downloaded as a file (not a signed URL)
+  // so the flyer canvas can still be saved as an image.
+  async function loadPetPhoto(p) {
+    const path = toStoragePath(p.photo_url);
+    if (!path) return;
+    const { data } = await supabase.storage.from(BUCKET).download(path);
+    if (data) setPhoto(URL.createObjectURL(data));
+  }
   const [qr, setQr] = useState("");
   const [msg, setMsg] = useState("");
   const canvas = useRef(null);
@@ -144,10 +153,10 @@ function FlyerMaker() {
             {myPets.length ? (
               <div className="flex flex-wrap gap-2" role="group" aria-label="Fill in from your pet">
                 {myPets.map((p) => (
-                  <button key={p.id} type="button" className="ppg-chip-btn" onClick={() => setF({ ...f,
+                  <button key={p.id} type="button" className="ppg-chip-btn" onClick={() => { loadPetPhoto(p); setF({ ...f,
                     kind: /cat/i.test(p.animal_type || "") ? "CAT" : /dog/i.test(p.animal_type || "Dog") ? "DOG" : "PET",
                     name: p.name || "", page: `${SITE_URL}/id/${p.public_slug || p.id}`, chipped: !!p.microchip_number,
-                    desc: [p.breed, p.color, p.sex, Number(p.weight_lb) > 0 ? `${Math.round(Number(p.weight_lb))} lb` : ""].filter(Boolean).join(" · ") })}>Use {p.name}&apos;s details</button>
+                    desc: [p.breed, p.color, p.sex, Number(p.weight_lb) > 0 ? `${Math.round(Number(p.weight_lb))} lb` : ""].filter(Boolean).join(" · ") }); }}>Use {p.name}&apos;s details</button>
                 ))}
               </div>
             ) : null}
