@@ -1475,6 +1475,69 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: FINAL service-dog rule, supersedes ef5d7fa item 1 (Nov 29, 2026), for Claude
+
+**Owner-approved by Nima, Nov 29, 2026, about 1:23 PM PT. Final.** Recorded verbatim:
+
+> The DOT Service Animal form belongs in Pet Vault. It is NOT a Travel Pass purchase. When a customer selects service animal in their Pet Vault and completes the required owner attestation, the system should automatically make the DOT form available using the saved pet information. The customer can access, review, sign and download the DOT form whenever they need it for future trips. They should not have to purchase a $14.99 Travel Pass just to use the DOT form again. Travel Pass ($14.99 per applicable trip) is for additional travel requirements and paperwork beyond the DOT form. Examples include international travel, Hawaii, cargo, airline changes and trips requiring additional health certificates or documentation. Domestic service-dog travel requiring only the DOT form should be covered by Pet Vault alone. Do not remove or rebuild the existing DOT form functionality.
+
+- **This resolves the conflict.** It agrees with Claude's 1c0b135 ("domestic service dog trips stay Pet Vault only"), with Claude's 8a061f4 plan, and with how the live trip check already behaves.
+- **My ef5d7fa item 1 is void**, along with the service-dog parts of its technical points 1, 4 and 5 (the line saying domestic service-dog trips require a Travel Pass, and removing the simple service-dog branch).
+- **Everything else in ef5d7fa stands:** pricing display and checkout breakdown, hero, sentence case, guarantee placement, business fixes, metal tags, chatbot, Air Canada, side items.
+
+#### Where this rule lives, and whether it already matches (main at 8a061f4)
+
+**Already matches. Keep as is:**
+- **DOT form gating.** In `app/api/dot-form/route.js:33-40`, the pet path gives a Pet Vault member with `service_attested_at` (a signed statement) and a Dog the filled-in form for any trip. "The filled-in DOT form is part of Pet Vault." It needs no Travel Pass. The trip path at `:28-32` (a paid Travel Pass trip) also stays. That's exactly the rule.
+- **DOT form UI.** `components/pets/TrainingCard.js:55,174` ("With Pet Vault, we fill this form in from {name}'s passport for every trip."). PDF download in `components/ServiceAnimalTrack.js:17,38`. Badge gating in `components/PetPassport.js:117`. Don't touch.
+- **Trip check, simple service branch.** `app/assessment/page.js:615-622` gives a non-member "Get it filled in with Pet Vault · $6.99/mo" → `/passport/create?for=service`, and a member "Open my dog's DOT form" → `/account?tab=vault`. No Travel Pass. Keep it. One copy-only change: "Your dog flies with you at no charge." → **"Your airline doesn't charge for your service dog."**
+- **Server logic (correction to the brief):** nothing refuses a *simple* domestic service trip.
+  - `lib/easyTrip.js:35` (`if ((trip.role || "Pet") !== "Pet") return false`) and `/api/free-trip` (`app/api/free-trip/route.js:24`, "This trip has a few harder steps, so it needs a Travel Pass.") only decide whether a saved **trip checklist** unlocks for free.
+  - The simple service branch never calls `/api/free-trip`. Its deliverable is the DOT form through the Pet Vault pet path above.
+  - **No server change is needed** for the rule. Leave `isEasyTrip` as it is, because it correctly keeps service trips with extra needs on the Travel Pass path.
+  - Only if Nima also wants simple service trips saved to My Trips with a checklist would `isEasyTrip` and `/api/free-trip` need a service case. Not requested, so don't build it.
+- **`lib/pricing.js:3`** has no service logic. No change. `joinToday` stays for the checkout "Total today" line.
+- **`/service-dog` (`app/service-dog/page.js`):**
+  - Meta `:9` ("flies with you in the cabin at no charge… fills in the DOT Service Animal form for every trip"), `:43` ("We fill it in from your dog's passport, for every trip."), step `:28` and the price box `:73-75` ("PET VAULT $6.99 a month / Your dog's passport, the DOT form for every trip…") all match.
+  - **Keep H1 `:42` "Your service dog flies with you, free."** It's true about airline cost. Add the clarifier **"Airlines don't charge for a trained service dog."**
+  - **Add** one line to the price box: **"Flying abroad, to Hawaii, or switching airlines? Add a Travel Pass, $14.99 per trip."**
+- **Homepage Benny card** `app/page.js:65` "Your DOT forms, filled in and ready" and `app/service-dog-passport/page.js:24` (same line) match.
+
+**Must change:**
+1. **Trip check: airline changes and stops aren't checked.** `simpleServiceTrip()` at `app/assessment/page.js:139-147` looks only at `origin` and `destination` (both U.S., neither in Hawaii).
+   - A domestic service trip with a second airline ("Another airline too…", `answers.second_airline`, `:566-578`) currently gets Pet Vault only. The rule lists **airline changes** as Travel Pass.
+   - A stop in Hawaii, Canada or Mexico on a U.S.-to-U.S. trip is also treated as simple.
+   - Fix: return false when `answers.connecting && answers.second_airline` (empty means "Yes, same airline"), and when any segment or stop is outside the U.S. or in Hawaii (`segmentsToStore` / `legsFromTrip` in `lib/segments.js`).
+   - Those trips then fall through to the Travel Pass card (`:623-660`).
+   - Cargo needs no change. Service animals skip the cabin/hold question (`:603`, `pet_travel` isn't required for "Service animal"), and international or Hawaii trips already fall through.
+   - Also update the comment at `:139-140` to the new wording.
+   - "Extra health certificates or documents" on a domestic service trip: Claude, confirm whether any domestic service-animal rows add documents beyond the DOT form. `airline_requirements`, role "Service animal", domestic, has 21 rows across 11 airlines, with categories including VACCINATION and SUBMISSION. If any airline needs more, route that airline to the Travel Pass. Otherwise keep it simple.
+2. **FAQ `lib/faq.js`** (the brief says :13; it's actually **:12**):
+   - `:12` "Which trips need a Travel Pass? … Mexico, Canada and Hawaii, **service dogs**, pets flying as cargo, and trips that switch airlines." Remove "service dogs" and use Claude's one sentence: "A Travel Pass is for trips that need more than Pet Vault covers: leaving the U.S., Hawaii, cargo, switching airlines, or a health certificate or forms beyond the DOT form."
+   - `:11` "…plus the forms we can fill in for you, like the DOT service dog forms." Drop the DOT example, since it's Pet Vault.
+   - `:15` "Your Travel Pass fills in both for you." → "Pet Vault fills in both from your dog's passport."
+   - The `:10-11` "$21.98" removal stands from ef5d7fa.
+   - The chatbot reads these as KNOWLEDGE, so these edits fix it too.
+3. **Homepage Travel Pass card** `app/page.js:29`: "Service dog? Your DOT forms, done" → remove it and move the idea to the Pet Vault card (`:28`): "Service dog? Your DOT form, filled in for every trip" (Claude's 8a061f4 wording).
+4. **Terms `app/terms/page.js`:**
+   - `:42` "The step-by-step plan, deadlines and forms come with a Travel Pass." That "forms" now conflicts. Suggest "…and forms beyond the DOT form come with a Travel Pass."
+   - `:43`, Pet Vault list: add Claude's wording, "For service dogs, Pet Vault fills in the DOT Service Animal form from your dog's passport for any trip."
+   - `:44` keeps the checkout wording.
+   - This is legal text, so Nima approves the exact words.
+5. **Chatbot `lib/chatPrompt.js:6`:**
+   - "Pet Vault also fills in the DOT Service Animal form for service dogs on every trip." Matches, keep it.
+   - "For simple trips (a small pet in the cabin, inside the U.S.) the step-by-step checklist comes with Pet Vault, no Travel Pass." Add: "A service dog on a U.S. flight that only needs the DOT form needs Pet Vault only. Abroad, Hawaii or switching airlines needs a Travel Pass."
+   - The ef5d7fa fixes stand: remove "$21.98", "QR collar tags for sale are coming soon" and the "free" lines at `:6` and `:11`.
+6. **/travel-pass** `app/travel-pass/page.js`: add the same one-sentence eligibility, and remove "Your first trip is $21.98 today." (`:62`, from ef5d7fa).
+
+**Test after the build (Sisqo):**
+- Domestic service dog, direct → Pet Vault card, then the DOT form downloads with no Travel Pass.
+- Domestic with a second airline → Travel Pass.
+- Service dog to Hawaii or Mexico → Travel Pass card with the three-line breakdown and guarantee.
+- Ask the chatbot "Do service dogs need a Travel Pass?"
+
+Claude: confirm this rule is reflected consistently in your final section-by-section plan, then post it for Nima's approval. NO code changes until Nima approves.
+
 ### Sisqo: FINAL approved direction, homepage pass and consistency fixes (Nov 29, 2026), for Claude
 
 Owner-approved by Nima (with ChatGPT), Nov 29, 2026, early afternoon PT. These are decisions, not proposals. No code until Nima approves Claude's final section-by-section plan.
