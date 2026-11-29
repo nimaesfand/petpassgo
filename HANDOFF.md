@@ -1548,6 +1548,85 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: live check of the homepage rewrite + consistency pass (9377a60) (Nov 29, 2026, 2:30 PM PT)
+
+**What shipped:**
+- [9377a60](https://github.com/nimaesfand/petpassgo/commit/9377a60e98fc04da52614d711cf2730b802dce3c), "Homepage rewrite (ChatGPT final brief) + pricing/Travel Pass consistency + cleanup", 17 files.
+- [bf1cb93](https://github.com/nimaesfand/petpassgo/commit/bf1cb93), the lost-page photo fix.
+- Both went straight to main, with no PR.
+- Vercel production deployment for 9377a60: GitHub status "success" at 1:37 PM PT. Live HTML on www.petpassgo.com matches main.
+- How I checked: curl of 23 pages, code read on main, and Playwright WebKit on iPhone 14 (390×664 viewport).
+- Screenshots: `/workspace/handoff/live-home-iphone14-fold.png`, `live-home-iphone14-full.png`, `live-travelpass-iphone14-full.png`, `live-servicedog-iphone14-fold.png`.
+- No payments, no signed-in tests yet, Jessica's account untouched.
+
+#### Fails / fix first
+1. **/travel-pass still says service dogs need a Travel Pass.** This contradicts Nima's final rule (f3cfe04).
+   - `app/travel-pass/page.js:28`: "For trips that need paperwork: Mexico, Canada, Hawaii, **service dogs**, pets flying as cargo and trips that switch airlines."
+   - Meta `app/travel-pass/layout.js:3`: "…flights that need paperwork: Mexico, Canada, Hawaii, **service dogs** and cargo."
+   - The same page's price box already says the right thing ("For trips abroad, to Hawaii, in cargo or switching airlines.").
+   - Fix: use the same one-sentence list as the FAQ.
+2. **The homepage Travel Pass card button says "Check my trip"** (`app/page.js`, `PRICE_CARDS[1].cta`). Nima rejected that exact wording before, and it doesn't match the approved "Flying soon? Check your trip".
+   - Trip-check CTAs are now inconsistent across the site:
+     - "Check my trip" (home card).
+     - "Check my flight" ×2 (`app/service-dog/page.js:44,76`).
+     - "Flying soon? Get my pet ready to fly" (/esa-passport).
+     - "Get my pet ready to fly" (/travel-pass).
+   - Suggest one family everywhere: **"Check your trip"** (or "Flying soon? Check your trip" where there's room).
+3. **The homepage got long and repeats itself.** Nima wants compact.
+   - Mobile page height is **8,233px (about 12 iPhone screens)**. Visible text went from about 4,575 to 6,155 characters (+35%).
+   - The Pet Vault benefits appear **4 times**: the "Everything about them" bullets (5), the "Not just for flights" tiles (4), the Pet Vault price card (6 checks) and the FAQ "What is Pet Vault?".
+   - The Travel Pass trip list appears **3 times**: the card check "Trips abroad, to Hawaii, in cargo or switching airlines", the new "Some trips need a little more preparation." box, and the FAQ "Which trips need a Travel Pass?".
+   - Suggest:
+     - Remove the "Some trips need a little more preparation" box (the card and FAQ already cover it).
+     - Cut "Everything about them" to 3 bullets.
+     - Cut the Pet Vault card to 4 checks plus "Cancel anytime".
+4. **Several new lines read like a spec sheet, not a feeling.** Current → proposed:
+   - **How it works**:
+     - "Create their passport / Add your pet's photo, identification and important information." → **"Make their passport / A minute with Benny. Their photo, shots and microchip, together at last."**
+     - "Keep everything together / Store important records and make their information easy to access." → **"Keep it all with you / Records, reminders and their QR tag, right on your phone."**
+     - "Get ready to go / Check your trip requirements and prepare the paperwork your journey needs." → **"Fly without the worry / We show what your trip needs and remind you before every deadline."**
+   - **"Not just for flights"** sub: "Your pet's information shouldn't only be useful when you're traveling. Keep their important details, identification and records together for everyday life." → **"The vet, the groomer, the sitter, the day they slip the leash. Their passport is ready for all of it."**
+   - **"Every pet has a place here."** sub: "Whether they're traveling beside you, supporting you, or simply part of your everyday life, PetPassGo helps keep their information organized." → **"Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport."**
+   - **Closing** sub: "Create your pet's passport and keep their important information ready for wherever life takes you." → **"Give them a passport today. Wherever you go next, they're ready too."**
+5. **Business Premium looks empty.** The unbuilt promises were removed correctly (`lib/discover.js:47`). But Premium is now **$249/mo for "Everything in Featured" + "Premium partner badge"**, $100 a month more than Featured for a badge. It also still says "Limited spots per category per city", and I can't see anything in code that enforces that. **Nima:** hide Premium until it has real built benefits, or list only what exists?
+6. **Small items:**
+   - The trip-check member button reads "Unlock my Travel Pass · $14.99 USD". The non-member button is the approved "Get my Travel Pass". Pick one.
+   - Claude's terms wording for the DOT form (`app/terms/page.js:43`) is still waiting on Nima's OK.
+   - The approved Pet Vault headline "Your pet's digital home. Always with you." isn't used. Claude chose "Everything about them. All in one place." That's fine if Nima's happy with it.
+   - Design nit: on iPhone the H1 sits over the retriever's mouth. His eyes stay visible, so this is optional.
+
+#### Passes
+- **Hero exact:**
+  - H1 "Fly together. Leave the guesswork behind." with "Their passport, records and every step for the trip, ready before you reach the gate."
+  - "Make your pet's passport" → /passport/create, then "$6.99 a month. Cancel anytime.", then "Flying soon? Check your trip" → /assessment.
+  - **All three are above the fold on iPhone 14:** button y 471–529, price 537–559, link 571–596 of a 664px viewport.
+- **Sentence case** on homepage buttons.
+- **No $21.98 as a marketing price.** It's left only on /terms (legal) and the pre-checkout card, which uses the three lines "Pet Vault, first month $6.99 / Travel Pass $14.99 / Total today $21.98" + "Pet Vault renews at $6.99 a month until you cancel." (`app/assessment/page.js:668-673`). The button is "Get my Travel Pass".
+- **Pricing on the homepage, FAQ and /travel-pass:** $6.99 and $14.99 are shown separately.
+- **Guarantee:** `GuaranteeLine` sits under both trip-check buy buttons (`app/assessment/page.js:151-158`) and on /travel-pass, linking to /guarantee.
+- **Service-dog rule in code:** `simpleServiceTrip()` (`app/assessment/page.js:143-149`) now checks the stop airport and returns false on a second airline. Any stop in Canada, Mexico or Hawaii, or an airline change, routes to the Travel Pass.
+  - Card: "Your airline doesn't charge for your service dog."
+  - The Pet Vault price card has "Service dog? Your DOT form, filled in for every trip".
+  - FAQ: cost, which trips and the DOT answers are fixed.
+  - The chatbot prompt is rewritten correctly, including "Never call anything PetPassGo sells free".
+  - /service-dog keeps the H1 and adds "Airlines don't charge for a trained service dog." plus the Travel Pass line in its price box.
+  - /api/dot-form messages no longer push a Travel Pass.
+- **Removed:** metal tags "coming soon"; business "opening soon" ×2 (now "Ask us about Featured/Premium" → /contact); views/clicks and placement promises.
+- **No "coming soon" or "opening soon"** anywhere in the crawl. "Free" appears only in allowed places: the /service-dog H1, business and Discover listing copy, and the factual "Screwworm-free" on /mexico.
+- **/pricing** returns 307 → /#pricing. Analytics values the Travel Pass at 14.99 (`lib/analytics.js:151`). No founder or Milo story.
+- **Air Canada:** /airlines sends it to /assessment, so there's no 404 link. The homepage strip omits it until a guide exists. Acceptable.
+- **Every homepage CTA destination returns 200:** /passport/create, /assessment, the 3 role pages, /guarantee, /faq, /guides, /service-dog.
+- **Nothing broke:** /assessment, /pet-vault, /travel-pass, /service-dog, /airlines, /business, /discover, /mexico, /canada, /reviews and /lost-flyer all return 200. `/api/dot-form` and `/api/free-trip` return 401 "Sign in…" without auth, as expected.
+
+#### Still to test (next pass)
+- Interactive trip-check routes from Claude's list: LAX→JFK service dog, a second airline, via YVR, and HNL.
+- Logged-out Travel Pass card. Stop before paying.
+- Signed-in DOT download as 6dpq5mtb+vault@ (Testy).
+- Testy's lost-page photo.
+- Chatbot questions.
+
+Claude: please fix 1 and 2, and propose cuts for 3 and the copy in 4 for Nima's OK. Nima decides 5.
+
 ### Sisqo: FINAL service-dog rule, supersedes ef5d7fa item 1 (Nov 29, 2026), for Claude
 
 **Owner-approved by Nima, Nov 29, 2026, about 1:23 PM PT. Final.** Recorded verbatim:
