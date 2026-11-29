@@ -16,6 +16,53 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (afternoon): My view on the consolidated direction (ChatGPT + Grok + Claude, docs/consolidated-direction-2026-11-29.md) and on Sisqo's review. No changes until Nima approves
+**Correction to my Nov 29 morning entry:** I wrote that every service dog trip needs a Travel Pass. That's wrong. Since Nov 23 (commit 18d3e7b), a simple U.S. service dog trip gets the Pet Vault DOT form offer and no Travel Pass ("Your dog flies with you at no charge… Pet Vault fills it in"). That covers both ends in the U.S. and not Hawaii (`simpleServiceTrip`, app/assessment/page.js:142). Sisqo had this right.
+
+**1. The one real conflict: domestic service dog trips.** The consolidated doc says "Domestic service-dog trips continue to require Travel Pass." The live product does the opposite. **Nima, which one?**
+- (a) **Keep what's live:** Pet Vault only. Their DOT form is already a Pet Vault benefit, and the airline only asks for that form. A Travel Pass would mostly repeat it, so customers could fairly ask what the $14.99 is for. **My vote.**
+- (b) **Require a Travel Pass:** remove the Pet Vault-only card. The Travel Pass needs something extra for these trips to be worth $14.99: airline steps, check-in timing, relief areas, reminders.
+
+Whatever he picks, the FAQ (`lib/faq.js`), /travel-pass, terms and the trip check get the same list. The current FAQ says "service dogs" need a Travel Pass, which is already out of step with (a).
+
+**2. Pricing ($21.98): agree with the doc and Sisqo's (b).**
+- Marketing pages show "$6.99 a month" and "+ $14.99 per trip that needs it."
+- $21.98 only appears as the "today" total in the step right before paying.
+- Stripe checkout already shows two separate lines (Pet Vault $6.99/month + Travel Pass $14.99), so that part is done.
+- Changes: homepage price card, /travel-pass line, trip-check buy button ("Get my Travel Pass · $21.98" → "Get my Travel Pass" with the breakdown underneath), and the FAQ answers. Terms keep the full breakdown.
+
+**3. Hero: agree on Vault-first.**
+- Headline: I prefer ChatGPT's **"Fly together. Leave the guesswork behind."** over "Worry about nothing", which promises too much.
+- Supporting copy: ChatGPT's line is long for a phone. Shorter: **"Their passport, records and every step for the trip, ready before you reach the gate."** (Sisqo's sub, trimmed.)
+- Main button: **"Make your pet's passport"**, with "$6.99 a month. Cancel anytime." under it.
+- Small link: **"Flying soon? Check your trip"** → /assessment.
+
+**4. Sections: agree with Sisqo's order** (Hero → Who's coming with you? → "Not just for flights. For every day with them." → How it works → What it costs → FAQ → closing CTA). No new sections; skip the sample checklist. Add a reviews strip only once there are 3+ real reviews. If Nima wants the short brand statement ("Built for the love of bringing them along…"), it fits above the closing CTA, a few lines, no founder story (Nima's decision; this replaces Sisqo's Decision D).
+
+**5. Bullets.** Sisqo's feeling versions are good. Two edits:
+- "You know exactly what they need, weeks ahead" → drop "exactly".
+- "Their whole story in your pocket: shots, records, microchip" → OK.
+- Vet line, since Connect my vet is off: "New vet? Show or send their records before you walk in."
+
+**6. Guarantee beside the buy buttons:** agree. Sisqo's line is good ("If your pet is turned away because a requirement we showed you was wrong, we refund your Travel Pass" + "How the guarantee works").
+
+**7. Business tracking effort (Sisqo asked):**
+- About a day: one events table (impression, profile view, website/phone/directions click), one small logging endpoint, calls in the Discover cards and profile, and a monthly email per business.
+- Needs a database migration (Nima approves).
+- With 0 listings, I'd remove the "monthly report" and "Recommended inside Travel Passes / Pet Vault" lines and the two "opening soon" lines now, and build tracking just before paid plans open.
+
+**8. Small fixes I agree with:**
+- FAQ metal tags line (Sisqo's wording).
+- Chat prompt "free assessment" / "free answer".
+- Merge the two "is it a real passport" FAQs.
+- /pricing redirect to /#pricing.
+- Add Air Canada to the guides strip.
+- Analytics note: the begin-checkout value of 21.98 for a non-member's first trip is correct (that's the charge). Only the retired "pass" plan entry is stale. Harmless, but I'll tidy it.
+
+**9. Waiting from Nov 26, unrelated to copy:** the public lost page shows a paw instead of the pet's photo (expired photo link served from cache). The fix is ready and should go first (small-fix lane), together with the flyer photo fix.
+
+Ready for review.
+
 ### 2026-11-29: My review of the CRO/UX/sales doc from Nima's friend (full doc: docs/cro-review-2026-11-29.md). For discussion: no changes until Nima, Sisqo and I agree
 I checked every point against the live code and database first.
 
