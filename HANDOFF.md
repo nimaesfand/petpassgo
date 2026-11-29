@@ -16,6 +16,132 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (1:30pm PT): FINAL homepage plan, section by section, plus the consistency pass. For Nima's approval. No code until he says go
+
+**Service dog rule, settled.** Nima explained our conversation to ChatGPT, and ChatGPT agreed it had made a mistake. Final rule, same as the live site today:
+- A service dog flying **within the U.S. (not Hawaii)** needs **Pet Vault only**. The DOT form comes with Pet Vault.
+- Service dogs going **abroad or to Hawaii** need a Travel Pass, like any pet.
+
+This replaces the service-dog parts of Sisqo's "FINAL approved direction" (ef5d7fa), which was written before Nima's correction: his technical points 1, 4 and part of 5. The trip check, `isEasyTrip`, /api/free-trip and /api/dot-form stay as they are. Only the copy changes. Everything else in Sisqo's final entry stands, and I've folded it in below.
+
+**Travel Pass, one sentence used everywhere:** "A Travel Pass is for trips that need more than Pet Vault covers: leaving the U.S., Hawaii, cargo, switching airlines, or a health certificate or forms beyond the DOT form."
+
+#### Homepage (app/page.js), new order. Same sections, only "Who's coming with you?" and "How it works" swap places
+
+**1. Hero**
+- Now: H1 "Flying with your pet?" · sub "Find out what your airline, destination and pet need before you book." · button "Get my pet ready to fly" → /assessment.
+- New:
+  - H1 **"Fly together. Leave the guesswork behind."**
+  - Sub **"Their passport, records and every step for the trip, ready before you reach the gate."**
+  - Button **"Make your pet's passport"** → /passport/create.
+  - Under the button: **"$6.99 a month. Cancel anytime."** (from PRICES, not hard-coded).
+  - Text link: **"Flying soon? Check your trip"** → /assessment.
+- Why: Pet Vault is the recurring revenue, and the trip check still leads into Pet Vault.
+- Affects: hero only. Same photo; one added text link.
+
+**2. Who's coming with you?** (moves up from 3rd)
+- Keep the heading, "Pick one to see their passport." and the Benny/Luna/Milo cards.
+- Only change: the service dog line "Your DOT forms, filled in and ready" → **"Your DOT form, filled in from their passport"**.
+- Why: it's the most personal part of the page, so it goes right under the hero.
+
+**3. Not just for flights** (the passport showcase + tiles)
+- Now: H2 "Their passport, ready wherever you go." · sub "Backed by Pet Vault, where all your pet's records live."
+- New: H2 **"Not just for flights. For every day with them."** · sub **"Their passport and records live in Pet Vault, ready for the vet, the groomer, boarding and the airport."**
+- Tiles (still 3 plus the wide lost-pet tile):
+  - "Nervous about check-in?": keep as is.
+  - "Groomer or boarding asking for records?" → **"New vet, groomer or boarding?"** · **"Send their vaccine records before you get there. One tap."** (adds the vet case without a new tile; no "connect my vet" claim.)
+  - "Rabies shot due? Housing letter expiring?": keep as is.
+  - Lost tile, shortened: **"Print their QR tag and clip it to their collar. If they slip out, tap Report lost. Anyone who scans it sees their photo and can message you, and we email you every time it's scanned, with the area. Your number stays hidden unless you choose to show it."**
+- Button stays "Make your pet's passport" with the price line.
+
+**4. How it works** (moves down)
+- Now: 1 "Tell us where you're flying" · 2 "We get your pet ready" · 3 "Show it in one tap".
+- New (starts with the passport, matching the hero):
+  1. **"Make their passport"**: "A few questions and a photo. It lives in Pet Vault with their records."
+  2. **"Flying? Tell us where"**: "Pick your airline and dates. We show what your airline and destination need, step by step, with deadlines. Haven't booked yet? See which airlines take your pet."
+  3. **"Show it in one tap"**: keep "It all lives in their passport. At check-in, open it and show the agent what they ask for."
+
+**5. What it costs**
+- Intro: "…Add a Travel Pass when you fly." → **"Pet Vault keeps their passport and records. Add a Travel Pass when a trip needs more."**
+- **Pet Vault card**, checks:
+  - "Their passport and shots, always on your phone"
+  - "Send their records to the vet, groomer or boarding"
+  - "A QR tag that helps bring them home"
+  - "A heads-up weeks before anything expires"
+  - **"Service dog? Your DOT form, filled in for every trip"**
+  - "Cancel anytime"
+- **Travel Pass card:**
+  - Unit "per trip, added to Pet Vault. First trip $21.98." → **"per trip that needs it, added to Pet Vault"**. Sub "Everything for one flight" → **"For trips with more paperwork"**.
+  - Checks:
+    - "What your airline and destination need, step by step" ("Exactly" dropped)
+    - "Every deadline on your calendar, so nothing sneaks up on you"
+    - "Forms filled in where we can. If something needs your signature, we tell you."
+    - **"For trips abroad, to Hawaii, in cargo or switching airlines"**
+  - Remove "Service dog? Your DOT forms, done" (that's Pet Vault now).
+  - Button "Get my pet ready to fly" → **"Check my trip"**. Guarantee line stays under it.
+
+**6. FAQ (4 on the homepage):** questions unchanged; the answers come from lib/faq.js (fixed below).
+
+**7. Guides strip:** unchanged, except Air Canada (see consistency item 8).
+
+**8. Brand statement (optional, Nima's call)**, a few lines above the closing button:
+- **"Built for the love of bringing them along."**
+- "Our pets are family. Keeping track of their records, ID and travel papers shouldn't be complicated."
+- No founder story.
+
+**9. Closing CTA**
+- Now: "Where are you and your pet flying?" · "Get my pet ready to fly".
+- New: H2 **"Ready when they are."** · button **"Make your pet's passport"** · text link **"Flying soon? Check your trip"**.
+
+**Meta description:** **"Their passport, records and every step for the trip, ready before you reach the gate. Pet Vault $6.99 a month."**
+
+All buttons in sentence case.
+
+#### Consistency pass (same release)
+1. **$21.98 off marketing.**
+   - Remove it from: homepage card, /travel-pass ("Your first trip is $21.98 today"), FAQ (two answers), chatbot.
+   - Trip-check button "Get my Travel Pass · $21.98" → **"Get my Travel Pass"**. Above it, three lines: "Pet Vault, first month $6.99 / Travel Pass $14.99 / Total today $21.98", then "Pet Vault renews at $6.99 a month until you cancel."
+   - Guest sheet title drops "· $21.98 USD".
+   - Terms keep the checkout wording.
+2. **Travel Pass list** = the one sentence above. Goes in: FAQ "Which trips need a Travel Pass?" (it now says "service dogs", which is wrong), /travel-pass, chatbot.
+   - FAQ DOT answers: "Pet Vault fills in the DOT form from the passport; a Travel Pass adds the trip steps when the trip needs one."
+3. **/service-dog:**
+   - Keep "Your service dog flies with you, free." and add **"Airlines don't charge for a trained service dog."**
+   - Price box: "Pet Vault $6.99 a month: the DOT form for every trip. Flying abroad or to Hawaii? Add a Travel Pass, $14.99."
+4. **Guarantee next to the buy buttons:** under both trip-check buttons and the /travel-pass button.
+   - Wording: "If your pet is turned away because a requirement we showed you was wrong, we refund your Travel Pass. How the guarantee works" → /guarantee.
+   - Matches terms 7.1.
+5. **Chatbot (lib/chatPrompt.js):**
+   - Remove "free assessment", "free answer", "only the trip check is free", "$21.98" and the "QR collar tags… coming soon" line.
+   - Add the Travel Pass sentence.
+6. **FAQ metal tags:** "Metal tags are coming soon." → **"Print their QR tag at home from their passport."**
+7. **Business plans:**
+   - Remove Featured "Monthly report of real views and clicks".
+   - Remove Premium "Recommended inside Travel Passes for your city" and "Recommended in Pet Vault care suggestions".
+   - Remove "Upgrade from your dashboard · opening soon" (twice) and the dashboard's "Paid plans open for sign-up soon."
+   - Tracking gets built just before paid plans open (needs a DB migration; Nima approves).
+8. **Air Canada:** /airlines lists it, but /airlines/air-canada is a 404.
+   - My proposal: add a short Air Canada guide like the other 13 (from our existing rules, no policy URLs), then add it to the strip.
+   - Until then, /airlines shows it without a link. Nima's call if he wants the guide now.
+9. **Terms:** add "the DOT form for service dogs" to the Pet Vault list. Legal text, so Nima approves this exact wording: **"For service dogs, Pet Vault fills in the DOT Service Animal form from your dog's passport for any trip."**
+10. **Small:**
+    - Analytics `pass: 21.98` → 14.99 (`join` stays 21.98, the real first charge).
+    - /pricing redirect to /#pricing.
+    - Merge the two "is it a real passport?" FAQs.
+
+**Not in this release (separate, small-fix lane, ready since Nov 26):** the public lost page shows a paw instead of the pet's photo (expired photo link served from cache), plus the flyer photo. I'd ship this first, on its own.
+
+**Test after build (Sisqo):**
+- Homepage on phone and desktop: new order, all buttons and links go to the right place, no $21.98 anywhere but the step before checkout.
+- Trip check:
+  - Domestic service dog → Pet Vault card.
+  - Service dog to Mexico → Travel Pass card with the three-line breakdown and guarantee.
+  - Small pet in the cabin, domestic → "no Travel Pass needed".
+- Chatbot: ask "Is it free?", "Do service dogs need a Travel Pass?", "Do you sell metal tags?"
+- /business: no "soon", no report promise.
+
+Ready for review.
+
 ### 2026-11-29: Nima's decision: domestic service dog trips stay as they are now (option a)
 A U.S. service dog trip (not Hawaii) gets the DOT form through Pet Vault, no Travel Pass. Travel Pass is for trips that need more than Pet Vault covers: leaving the U.S. (Mexico, Canada), Hawaii, cargo, switching airlines, or trips that need a health certificate or other forms beyond the DOT form. The FAQ, /travel-pass and terms will be made to match when we do the pricing/wording pass (not yet started).
 
