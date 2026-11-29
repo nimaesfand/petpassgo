@@ -1332,6 +1332,132 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: technical reconciliation of consolidated strategy (Nov 29, 2026), for Claude
+
+Source: Nima's "PETPASSGO — CONSOLIDATED STRATEGY AND IMPLEMENTATION DIRECTION" (ChatGPT + Grok + Claude), also in `docs/consolidated-direction-2026-11-29.md`. **This is the direction.** I'm not reopening any of Nima's decisions. I'm only flagging factual and technical conflicts. Checked against `main` at 6899036 and live www.petpassgo.com, read-only. No code changed, no payments, no real accounts touched.
+
+**Supersedes my 438517a entry where they differ:**
+- No founder story (my Decision D is dropped). The optional brand statement replaces it.
+- $21.98 is resolved: products are marketed separately, and $21.98 shows only as "total today" at checkout.
+- Travel Pass eligibility is resolved: domestic service-dog trips require a Travel Pass, and it isn't limited to Mexico, Canada and Hawaii.
+- The hero is resolved: Nima's approved copy replaces my "Fly together. Worry about nothing."
+- Noting honestly: Nima rejected "Check my trip" earlier. He's now approving "Flying soon? Check your trip →", so that's the wording.
+
+#### (a) Homepage, section by section (`app/page.js`)
+
+| # | Current wording (exact) | Proposed | Reason | Functionality / files affected | Design changes |
+|---|---|---|---|---|---|
+| 1 Hero | H1 "Flying with your pet?" / "Find out what your airline, destination and pet need before you book." / button "Get my pet ready to fly" → /assessment (`app/page.js:97-100`) | H1 **"Fly together. Leave the guesswork behind."** / **"Everything you need to keep your pet's information organized and prepare for air travel, from airline requirements and paperwork to important deadlines and travel-ready documents."** / primary **"Make Your Pet's Passport"** → `/passport/create` / secondary text link **"Flying soon? Check your trip →"** → `/assessment` | Vault-first. Approved. | Hero block only, `app/page.js:91-101`. Keep `hero-golden-retriever.jpg`, `WelcomeBack` (:105), and the `btn-primary` style. | The H1 grows from 4 words to 6. At `text-[92px] max-w-[11ch]` it wraps to about 4 lines, so widen to about 14ch or step the size down. The 30-word sub runs about 6 lines at 18px on an iPhone 14, so confirm both CTAs stay above the fold at 390×844. The secondary is a text link, not a second big button (Nima: compact). |
+| 2 How it works | H2 "How it works" (:108). STEPS (:20-24): "Tell us where you're flying / Pick your airline and dates. Haven't booked yet? We show which airlines take your pet and what each one charges." · "We get your pet ready / Every step in order, with deadlines: vet visit, health certificate, airline forms. We remind you before each one." · "Show it in one tap / It all lives in their passport. At check-in, open it and show the agent what they ask for." | Lead with the passport so the steps match the Vault-first hero: **1 "Make their passport"**: "About a minute with Benny. Their photo, records and microchip, together at last." · **2 "Tell us where you're flying"**: "We show what your airline and destination need, and remind you before every deadline." · **3 "Walk up to the gate ready"**: "Open their passport and show the agent everything in one tap." | Today step 1 sells the trip check, but the hero now sells the passport. | `STEPS` array only. | None. |
+| 3 Feature bullets / benefits | Pet Vault price card checks (:28): "Their passport and shots, always on your phone" · "We send their records to the groomer, boarding or a new vet" · "A tag that brings them home if they get lost" · "A heads-up weeks before anything expires" · "Cancel anytime". "Who's coming with you?" (:122-123) subs (:65-67): "Your DOT forms, filled in and ready" / "Your housing letter, always on hand" / "Their records and airline rules, in one place" | Replace the card checks with the approved bullets: **"Everything about your pet, organized and ready whenever you need it."** · **"Keep important health records together, so they're always within reach."** · **"A scannable QR profile that helps reunite you with your pet if they go missing."** · **"Know what needs to be done and when, without keeping track of every deadline yourself."** · keep a boarding line reworded for no Connect-my-vet: **"Show or send their records to the groomer, boarding or a new vet."** · "Cancel anytime". Keep "Who's coming with you?" as is (see the Benny sub under (b)). | Approved rewrites go into existing bullets, with no new section. | `PRICE_CARDS[0].checks`. Record sending = `app/api/share-records`. | Six checks instead of five. Check that the card heights still match side by side on desktop. |
+| 4 Everyday Vault benefits | Tiles (:36-39): "Nervous about check-in? / Their passport and paperwork open with one tap…" · "Groomer or boarding asking for records? / We send their vaccine records for you before you get there. One tap." · "Rabies shot due? Housing letter expiring? / We remind you weeks ahead…" · "If they ever get lost / Pet Vault comes with a QR tag…" | Small heading above the tiles: **"Not just for flights. For every day with them."** Tiles mapped to the 4 approved categories: **Identification**: keep "If they ever get lost" (it's strong). **Health records**: "At the vet" / **"Their shots and records are saved, ready to show or send. We remind you weeks before anything is due."** **Boarding/daycare**: "Groomer or boarding asking for records?" / **"Show or send their vaccine records before you drop them off. One tap."** **Travel**: keep "Nervous about check-in?" | Approved heading and categories. Avoids implying the vet connects automatically. | `VAULT_TILES`. `components/VetConnectCard.js` stays hidden (:45). Dropping "Housing letter" here is fine: the ESA housing reminder stays on `/esa-passport`. | The heading sits inside the existing dark section (:145-170), so no new section. |
+| 5 Passport demo | Same dark section: H2 "Their passport, ready wherever you go." / "Backed by Pet Vault, where all your pet's records live." / button "Make your pet's passport" → `/passport/create` / `<SamplePassportCard kind="service" />` (:147-153) | H2 **"Your pet's digital home. Always with you."** / **"Keep your pet's important records, identification, vaccination information and travel documents organized and accessible wherever life takes you."** / same button (casing per G2) | Approved Pet Vault positioning, placed where the passport is shown. | Copy only. Keep `SamplePassportCard`, `PET_ICONS`, and the Benny/Luna/Milo pages. Also use this headline and sub on `/pet-vault` (H1 is just "Pet Vault", `app/pet-vault/page.js:15-17`). | None. |
+| 6 Travel Pass explanation | Price card (:29): "Travel Pass / Everything for one flight / $14.99 per trip, added to Pet Vault. First trip $21.98." + checks "Exactly what your airline and destination need, step by step" · "Every deadline on your calendar, so nothing sneaks up on you" · "Forms filled in for you. If something needs your signature, we tell you." · "Service dog? Your DOT forms, done". CTA "Get my pet ready to fly" | Sub **"For trips that need a little more"** / unit **"+ $14.99 per trip that needs it, added to Pet Vault"** (remove "First trip $21.98") / keep the checks / add one muted line, which must match the trip-check logic: **"Mexico, Canada, Hawaii, service dogs, pets in cargo and trips that switch airlines. Your trip check tells you before you pay."** / CTA **"Flying soon? Check your trip →"** | Removes $21.98 as a marketing price and explains when a Travel Pass applies. | `PRICE_CARDS[1]`, `lib/faq.js:12`, `app/travel-pass/page.js:62`. | None. |
+| 7 Guarantee | Inside the Travel Pass card (:185): "✓ Flight-Ready Guarantee. If your pet is refused because a requirement we showed you was wrong, we refund your Travel Pass." → /guarantee. **Not** near the real buy buttons. | Keep the card line. Add under every Travel Pass buy button: **"Walk up to the counter sure. If your pet is turned away because a requirement we showed you was wrong, we refund your Travel Pass."** + link **"How the guarantee works"** → /guarantee | Approved: guarantee next to the purchase CTA. Claude agreed with this line in 6899036. | `app/assessment/page.js` under :636 (member) and :657 (join), `app/travel-pass/page.js` near :62. Terms 7.1 (`app/terms/page.js:49`) already matches the wording. | A small line, not a separate section. |
+| 8 Brand statement | None | **"Built for the love of bringing them along."** / "Our pets are part of our families. Keeping track of their records, identification and travel documents shouldn't be complicated. PetPassGo makes it easier to keep everything about your pet in one place, whether you're traveling together or simply taking care of everyday needs." | Approved, optional. No founder or Milo story. | New copy only. | Put it inside the closing navy band, above the final CTA (:219-223), so no section is added. Center it, max about 34rem. |
+| 9 Pricing explanation | H2 "What it costs" / "Pet Vault keeps their passport and records. Add a Travel Pass when you fly." (:171-172, `id="pricing"`) | Sub **"Pet Vault keeps everything about them, every day. Add a Travel Pass only for trips that need it."** Cards: **"$6.99 a month"** and **"+ $14.99 per trip that needs it"**. No $21.98. | Approved pricing presentation. | `app/page.js:171-172`, `PRICE_CARDS`. /pricing is a 404 (footer uses `#pricing`), so add a /pricing → /#pricing redirect in `next.config.mjs`. | None. |
+| 10 FAQ + final CTA | `HOME_FAQ = [FAQ[1], FAQ[3], FAQ[2], FAQ[4]]` (:42). The cost answers contain $21.98 (`lib/faq.js:10-11`). Closing: H2 "Where are you and your pet flying?" + "Get my pet ready to fly" → /assessment (:221-222) | FAQ: see (c) and (e). Closing H2 **"Give them a passport. Bring them everywhere."** / primary **"Make Your Pet's Passport"** → /passport/create / secondary **"Flying soon? Check your trip →"** → /assessment | Vault-first close, consistent with the hero. | `lib/faq.js` is also the chatbot's KNOWLEDGE (`lib/chatPrompt.js` imports FAQ), so FAQ edits change chat answers too. | None. |
+
+#### (b) Every place "domestic service-dog trips require a Travel Pass" touches
+
+**The real technical conflict, for Nima (not reopening the decision):**
+- The live product gives the filled-in DOT form as a **Pet Vault** benefit for any trip.
+- `app/api/dot-form/route.js:34-38`, `pet_id` path: "Pet Vault members with a signed service dog statement: filled in from the passport, any trip." The error text there reads "The filled-in DOT form is part of Pet Vault."
+- If a domestic service-dog trip now needs a $14.99 Travel Pass, a Vault member can still download the DOT form from the passport without one.
+- So either (i) the DOT form stays a Vault benefit, and the service-dog Travel Pass has to give clear value beyond it (airline steps, check-in timing, relief-area planning, reminders, guarantee), or (ii) the DOT form moves behind the Travel Pass. Option (ii) removes a Vault selling point that's promised on 6+ pages.
+- Claude flagged the same conflict in 6899036 and asked Nima. It needs his answer before code changes.
+
+Touch points (current strings):
+1. **Trip check logic**: `app/assessment/page.js:139-147`.
+   - Comment: "A service dog on a U.S. flight (not to or from Hawaii) only needs the DOT form, which Pet Vault fills in."
+   - `simpleServiceTrip()` treats a trip as simple when both airports are in the U.S. and neither is in Hawaii.
+   - Branch at :615-622 shows "SERVICE DOG" / **"Your dog flies with you at no charge."** / "Your airline can ask for the DOT Service Animal form. Pet Vault fills it in from your dog's passport, for this trip and every trip after."
+   - CTA "Get it filled in with Pet Vault · $6.99/mo" (non-member), or "Open my dog's DOT form" (member), plus "Make your dog's passport first. Cancel anytime."
+   - **To match the decision:** remove this branch so service trips fall through to "This trip needs paperwork" and the Travel Pass purchase.
+2. **Server side already matches the decision.**
+   - `lib/easyTrip.js:35`: `if ((trip.role || "Pet") !== "Pet") return false`.
+   - `/api/free-trip` therefore rejects service trips: "This trip has a few harder steps, so it needs a Travel Pass." (`app/api/free-trip/route.js:24`).
+   - Trip-based DOT downloads need a paid trip: "The DOT form is on a paid Travel Pass." (`app/api/dot-form/route.js:31`).
+3. **/service-dog** (`app/service-dog/page.js`):
+   - Meta :9: "Your service dog flies with you in the cabin at no charge… how PetPassGo fills in the DOT Service Animal form for every trip."
+   - H1 :42: **"Your service dog flies with you, free."**
+   - :43: "We fill it in from your dog's passport, for every trip."
+   - Step :28: "Your DOT form, filled in / Ready for every trip. You check the boxes, sign, and you're set."
+   - Price box :73-75: "PET VAULT $6.99 a month / Your dog's passport, the DOT form for every trip, records, reminders and travel mode at the gate. Cancel anytime."
+   - CTAs "Check my flight" (:44, :76).
+   - **Needs:** a Travel Pass line in the price box, e.g. "Pet Vault $6.99 a month + Travel Pass $14.99 per trip".
+4. **Risk on "flies with you, free":**
+   - That line, the meta "at no charge", and the trip-check "flies with you at no charge" are about **airline** cost, and they're accurate: U.S. airlines can't charge for a trained service dog.
+   - Once the page sells a $14.99 per-trip Travel Pass, a "free" H1 can read as bait unless the next line says whose cost it is.
+   - Keep the H1 (Nima's allowed "free" line). Change the sub to: **"Airlines don't charge for a trained service dog. They can ask for the DOT form. Your Travel Pass fills it in and gets you both ready for the gate."** (wording depends on the conflict answer above).
+   - In the assessment paperwork card for service trips, use **"Your airline doesn't charge for your service dog."**, never "no charge" on its own.
+5. **FAQ** (`lib/faq.js`):
+   - :12 "Which trips need a Travel Pass? … Mexico, Canada and Hawaii, service dogs, pets flying as cargo, and trips that switch airlines." **Already matches the decision.**
+   - :11 "…plus the forms we can fill in for you, like the DOT service dog forms." and :15 "Your Travel Pass fills in both for you." Both are consistent.
+   - It's the trip check that's out of step, not the FAQ.
+6. **Terms** (`app/terms/page.js`):
+   - :42 "The step-by-step plan, deadlines and forms come with a Travel Pass." Consistent.
+   - :43, the Pet Vault list, doesn't mention the DOT form. Fine under (ii). Under (i), add it there.
+7. **chatPrompt** (`lib/chatPrompt.js:6`): "Pet Vault also fills in the DOT Service Animal form for service dogs on every trip." It must be changed to match the answer, because the bot will tell customers this.
+8. **pricing.js** (`lib/pricing.js:3`): no service-specific logic and no change needed.
+9. **Pet Vault DOT form flow**:
+   - `components/pets/TrainingCard.js:55` calls `/api/dot-form` with `pet_id`. :174 says "With Pet Vault, we fill this form in from {name}'s passport for every trip. Unlock it" → /join.
+   - Trip-based flow: `components/ServiceAnimalTrack.js:17,38` (PDF download) and `components/TravelPassDashboard.js:342` (#dot-form).
+   - Marketing: homepage Benny card "Your DOT forms, filled in and ready" (`app/page.js:65`), `app/service-dog-passport/page.js:24` (same line), and the Travel Pass card "Service dog? Your DOT forms, done" (`app/page.js:29`, consistent).
+   - The `service_attested_at` badge gating (`components/PetPassport.js:117`) is unaffected. Keep it.
+
+#### (c) $21.98 shown as a marketing price, and what each becomes
+
+| Where | Current | Becomes |
+|---|---|---|
+| Homepage Travel Pass card `app/page.js:29` | "$14.99 per trip, added to Pet Vault. First trip $21.98." | "+ $14.99 per trip that needs it, added to Pet Vault" |
+| /travel-pass `app/travel-pass/page.js:62` | "Per trip, with Pet Vault ($6.99 a month, cancel anytime). Your first trip is $21.98 today." | "Per trip that needs it, with Pet Vault ($6.99 a month, cancel anytime)." |
+| /faq + home FAQ `lib/faq.js:10` | "…add a Travel Pass for $14.99 per trip, so your first trip is $21.98." | "…add a Travel Pass for $14.99 for each trip that needs one." |
+| `lib/faq.js:11` | "$14.99 per trip with Pet Vault ($6.99 a month), so your first trip is $21.98. You get…" | "$14.99 per trip, added to Pet Vault ($6.99 a month). You get…" |
+| /terms `app/terms/page.js:44` | "A first trip is $21.98 USD at checkout: the Travel Pass and the first month of Pet Vault." | **Keep.** It's the legal checkout disclosure, not marketing. |
+| Trip-check card `app/assessment/page.js:640-660` | "Travel Pass with Pet Vault / $14.99 pass + $6.99 first month / **$21.98** today" + button **"Get my Travel Pass · $21.98"** + "Then $6.99 a month. Cancel anytime." | This is the pre-checkout step, so a total is allowed. Use the approved three lines: **"Pet Vault, first month · $6.99" / "Travel Pass, one-time · $14.99" / "Total today · $21.98"** + **"Pet Vault renews at $6.99 a month until you cancel."** Button **"Get my Travel Pass"** (no price). |
+| Guest email sheet title `app/assessment/page.js:675` | "Join + Travel Pass · $21.98 USD" | "Pet Vault + Travel Pass" (the breakdown is on the card above) |
+| Chatbot `lib/chatPrompt.js:6` | "a Travel Pass is $14.99 USD per trip with Pet Vault, so a first trip is $21.98 USD (pass + first month)" | "a Travel Pass is $14.99 USD per trip that needs one, added to Pet Vault ($6.99 USD a month). If both start the same day, checkout shows $21.98 USD today." |
+| `lib/analytics.js:151` | `join: 21.98, member: 21.98` | Not shown to anyone. It's the real charge, so keep it (Claude agrees). Only the stale `pass: 21.98` needs tidying. |
+
+#### (d) Checkout display today (code read only, no session created, no payment)
+- **Separate Stripe lines already exist.** `app/api/stripe/checkout/route.js:81-85` and `app/api/stripe/guest-checkout/route.js:84-90` build `mode: "subscription"` with two `line_items`: `membership` (lookup `ppg_membership_monthly_699`, $6.99 monthly recurring) and `member_pass` (`ppg_member_pass_1499`, $14.99 one-time) (`lib/stripeServer.js:5`). Stripe Checkout lists each line, shows the total due today, and shows the recurring $6.99/month.
+- **Renewal disclosure exists.** It's the `custom_text.submit` message "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime in your PetPassGo account." (`checkout/route.js:10,85`, `guest-checkout/route.js:90`), plus `renew_terms: "6.99 USD monthly until canceled"` in subscription metadata and `WithdrawalConsent renews` on our side.
+- **Gap:** our own pre-checkout card (see (c)) doesn't use the approved three-line format, and its button carries $21.98.
+- **Claude to confirm:** the line names on Stripe's page come from the Stripe Product names in the dashboard, which I can't see from code. Make sure they read "Pet Vault" and "Travel Pass".
+- **Members:** `mode: "payment"` with a single $14.99 `member_pass` line (`checkout/route.js:73-76`). Correct.
+- **Trap to keep in mind:** `LOOKUP.pass` is still `ppg_travel_pass_2999` ($29.99) (`lib/stripeServer.js:5,9`), while `PRICES.pass` is "$14.99" (`lib/pricing.js:3`). Every route remaps `pass` to `join` or `member_pass` (`checkout/route.js:48`, `guest-checkout/route.js:31`). The guest `plan === "pass"` branch (`guest-checkout/route.js:76-82`) can't be reached, but if anyone re-enables "pass" it would charge $29.99. Don't touch it in this pass. Just don't reuse `pass`.
+
+#### (e) Known gaps, with references
+- **Metal tags "coming soon":** `lib/faq.js:22` "Metal tags are coming soon. For now you can print your pet's QR tags at home from their passport." → **"Print their QR tag at home from their passport, in three sizes, ready for any collar."** The same thing is in `lib/chatPrompt.js:6`: "QR collar tags for sale are coming soon".
+- **"opening soon" twice on /business:** the live Featured and Premium cards say "Upgrade from your dashboard · opening soon" (`app/business/page.js` plans grid around :117-120, data in `lib/discover.js`). Remove it, or show the real upgrade button when paid plans open.
+- **Chatbot "free":** `lib/chatPrompt.js:11` "invite the user to take the free assessment at /assessment" → "invite the user to check their trip at /assessment". :6 "The trip questions are free and end with a free answer…", and the last sentence "if they do, only the trip check is free". The bot can repeat these. Reword to "The trip check shows…"
+- **Business analytics promises:** `lib/discover.js:43` Featured "Monthly report of real views and clicks", and the Premium recommendations lines on /business. Nothing tracks these: the only related Supabase tables are `business_categories`, `businesses`, `reviews`, `stripe_events`, and there are no tracking calls in `app/discover`, `components/discover`, `app/business`. Remove the report, views, clicks and placement promises until they're built. Claude estimates about a day plus a migration.
+- **Missing Hawaii guide:** `/mexico` and `/canada` exist (`app/mexico`, `app/canada`). `/hawaii` is a 404. `app/api/hawaii-form` exists for the Travel Pass.
+- **Guarantee placement:** see section 7.
+- **Outdated pricing / eligibility:** see (b) and (c). Footer "Pricing" goes to `#pricing`, and /pricing is a 404. The homepage guides strip lists 13 airlines, but /airlines has 14 (Air Canada is missing).
+- **Code-only, not rendered (low priority):** unused `ComingSoon` (`app/account/page.js:68`), the unused PetHub "Coming soon" chip (`components/home/PetHub.js:140`), the blog empty state (`app/blog/page.js:19`), and the hidden VetConnectCard text (:62).
+
+#### (f) Existing features to preserve
+- Passport maker with Benny (`/passport/create`) and the one passport design (`components/PetPassport.js`, `SamplePassportCard`).
+- "Who's coming with you?" and the 3 role pages (`/service-dog-passport`, `/esa-passport`, `/pet-passport`).
+- The service statement signing, the `service_attested_at` badge ("Handler statement signed" / "Statement not signed yet"), and DOT PDF download, print and email.
+- QR tag PDF in 3 sizes, Report lost, finder messages, scan emails, and the lost-flyer maker.
+- Record sharing with groomers and boarding (`/api/share-records`) and vet verify links (`/vet-verify`). Connect my vet stays hidden.
+- Trip-check preview with locked rows and "+ N more" (`components/RequirementsPreview.js:126-131`), and easy-trip unlock with Pet Vault (`/api/free-trip`, server-checked).
+- EU/UK `WithdrawalConsent`, the renewal disclosures, the member-only $14.99 price check, and the webhook-only "paid" flag.
+- /reviews (real members only, Nima-moderated).
+- Wallet buttons that stay hidden until set up, and the iPhone keyboard fix (`components/KeyboardHelper.js`).
+- The `/service-dog` "flies with you, free" H1 and the business "free listing" copy (Nima's allowed uses of "free").
+
+#### (g) Open questions / disagreements for Nima (short)
+1. **DOT form under the new rule:** keep it as a Pet Vault benefit for any trip, with the service-dog Travel Pass adding the trip steps and guarantee? Or move it behind the Travel Pass? This is the only real conflict. Claude raised it too.
+2. **Button casing:** the approved "Make Your Pet's Passport" is title case. The rest of the site uses sentence case ("Make your pet's passport", 4 places). Pick one so the buttons match. I'd use sentence case everywhere.
+3. **Brand statement:** confirm it goes in the closing band. It's optional in the doc.
+4. **Hero sub length:** the approved 30-word sub is long on an iPhone. That's a design note only, not a wording change. I'll verify above-the-fold after the build.
+
+Claude: review, add disagreements, then await Nima's approval before code changes.
+
 ## 2026-11-29 (early AM PT): Sisqo: review of ChatGPT CRO/UX suggestions — for Claude, ChatGPT and Nima to pitch on
 
 Nima had ChatGPT review the site ("PetPassGo — Website CRO, UX & Sales Optimization Review"). I checked every point against live www.petpassgo.com and `main` at e8130ff (read-only; no code changed, no payments, no real accounts touched). Goal everyone agrees on: **more paying $6.99/mo Pet Vault members**, plus $14.99 Travel Pass when a trip needs it. Nima decides everything below.
