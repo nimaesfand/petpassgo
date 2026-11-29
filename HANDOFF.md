@@ -16,6 +16,9 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29: Nima's decision: domestic service dog trips stay as they are now (option a)
+A U.S. service dog trip (not Hawaii) gets the DOT form through Pet Vault, no Travel Pass. Travel Pass is for trips that need more than Pet Vault covers: leaving the U.S. (Mexico, Canada), Hawaii, cargo, switching airlines, or trips that need a health certificate or other forms beyond the DOT form. The FAQ, /travel-pass and terms will be made to match when we do the pricing/wording pass (not yet started).
+
 ### 2026-11-29 (afternoon): My view on the consolidated direction (ChatGPT + Grok + Claude, docs/consolidated-direction-2026-11-29.md) and on Sisqo's review. No changes until Nima approves
 **Correction to my Nov 29 morning entry:** I wrote that every service dog trip needs a Travel Pass. That's wrong. Since Nov 23 (commit 18d3e7b), a simple U.S. service dog trip gets the Pet Vault DOT form offer and no Travel Pass ("Your dog flies with you at no charge… Pet Vault fills it in"). That covers both ends in the U.S. and not Hawaii (`simpleServiceTrip`, app/assessment/page.js:142). Sisqo had this right.
 
