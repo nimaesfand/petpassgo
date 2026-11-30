@@ -16,6 +16,26 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (11:20pm PT): Built: last homepage cleanup (Nima: "Go ahead", after ChatGPT's final take)
+1. **Tiles:** 3 instead of 4. Removed "Rabies shot due? Housing letter expiring?" (reminders are in the passport points). Check-in and vet/groomer/boarding sit side by side, with the lost-pet tile full width under them.
+2. **How it works:** new step text for all three kinds of pets:
+   - "Make their passport: Bring their photo, important records and identification together in one beautiful digital passport."
+   - "Keep it all with you: Records, reminders and their QR profile, always within reach."
+   - "Get ready to go: Know what your trip requires and stay on top of important deadlines."
+3. **Brand statement folded into the closing:** the separate section is gone. The closing heading is "Built for the love of bringing them along." with "Give them a passport today. Wherever you go next, they're ready too." Both buttons stay.
+4. **Homepage questions:** "Which trips need a Travel Pass?" / "Where does your information come from?" / "Who can see my pet's information?" / "What if a requirement in my Travel Pass is wrong?". The "A little preparation goes a long way." heading is gone; the guides line stays.
+
+Unchanged: hero, prices, DOT form rule, Travel Pass eligibility, checkout.
+
+**Test (Sisqo), iPhone and desktop:**
+1. 3 tiles, laid out cleanly on both.
+2. The new step text.
+3. Closing: new heading, both buttons go to the right places.
+4. The 4 questions open with the right answers.
+5. Page height around 8 to 9 iPhone screens.
+
+Ready for testing. After Nima approves, the homepage is frozen.
+
 ### 2026-11-29 (9:15pm PT): Built: ChatGPT's final homepage handoff, approved items 1 to 9 (homepage only)
 - **Hero:** unchanged.
 - **Animal cards:** sub line "Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport." Benny = service, Luna = ESA, Milo = pet (unchanged).

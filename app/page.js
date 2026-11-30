@@ -17,9 +17,9 @@ export const metadata = {
 };
 
 const STEPS = [
-  { n: "1", title: "Create their passport", body: "Add your pet's photo, identification and important information." },
-  { n: "2", title: "Keep everything together", body: "Store important records and make their information easy to access." },
-  { n: "3", title: "Get ready to go", body: "Check your trip requirements and prepare the paperwork your journey needs." },
+  { n: "1", title: "Make their passport", body: "Bring their photo, important records and identification together in one beautiful digital passport." },
+  { n: "2", title: "Keep it all with you", body: "Records, reminders and their QR profile, always within reach." },
+  { n: "3", title: "Get ready to go", body: "Know what your trip requires and stay on top of important deadlines." },
 ];
 
 
@@ -33,7 +33,6 @@ const ICON = (d) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 const VAULT_TILES = [
   { title: "Nervous about check-in?", text: "Their passport and paperwork open with one tap, so you're ready when the agent asks.", icon: ICON(<><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></>) },
   { title: "New vet, groomer or boarding?", text: "Show or send their vaccine records before you get there. One tap.", icon: ICON(<><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></>) },
-  { title: "Rabies shot due? Housing letter expiring?", text: "We remind you weeks ahead, so you're ready before anyone asks.", icon: ICON(<><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></>) },
   { title: "If they ever get lost", wide: true, text: "Print their QR tag and clip it to their collar. If they slip out, tap Report lost. Anyone who scans it sees their photo and can message you, and we email you every time it's scanned, with the area. Your number stays hidden unless you choose to show it.", icon: ICON(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>) },
 ];
 
@@ -43,7 +42,13 @@ const SHOWCASE_POINTS = [
   "Know what needs doing and when, without tracking every deadline yourself.",
 ];
 
-const HOME_FAQ = [FAQ[1], FAQ[3], FAQ[2], FAQ[4]];
+const faqByQ = (q) => FAQ.find((f) => f.q === q);
+const HOME_FAQ = [
+  "Which trips need a Travel Pass?",
+  "Where does your information come from?",
+  "Who can see my pet's information?",
+  "What if a requirement in my Travel Pass is wrong?",
+].map(faqByQ).filter(Boolean);
 
 const WRAP = "max-w-[1240px] mx-auto px-4 sm:px-6 md:px-14";
 
@@ -175,9 +180,9 @@ export default async function PetPassGoLanding() {
           <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.1 }} className="text-[28px] md:text-[38px] font-extrabold max-w-[22ch]">Not just for flights. For every day with them.</h2>
           <p className="mt-3 max-w-[40rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17, lineHeight: 1.5 }}>The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them.</p>
         </div>
-        <ul className={`${WRAP} grid md:grid-cols-3 gap-3 md:gap-4 mt-7`} style={{ listStyle: "none" }}>
+        <ul className={`${WRAP} grid md:grid-cols-2 gap-3 md:gap-4 mt-7`} style={{ listStyle: "none" }}>
           {VAULT_TILES.map((t) => (
-            <li key={t.title} className={`flex items-start gap-4 rounded-3xl p-5 ${t.wide ? "md:col-span-3 md:p-7" : ""}`} style={{ background: t.wide ? "rgba(185,28,28,.14)" : "rgba(255,255,255,.06)", border: `1px solid ${t.wide ? "rgba(248,113,113,.35)" : "rgba(255,255,255,.12)"}` }}>
+            <li key={t.title} className={`flex items-start gap-4 rounded-3xl p-5 ${t.wide ? "md:col-span-2 md:p-7" : ""}`} style={{ background: t.wide ? "rgba(185,28,28,.14)" : "rgba(255,255,255,.06)", border: `1px solid ${t.wide ? "rgba(248,113,113,.35)" : "rgba(255,255,255,.12)"}` }}>
               <span className="flex-shrink-0 flex items-center justify-center rounded-2xl" style={{ width: 48, height: 48, background: "rgba(242,184,75,.14)", color: tokens.gold }}>{t.icon}</span>
               <span className="min-w-0">
                 <span className="block" style={{ fontFamily: D, fontSize: t.wide ? 22 : 19, fontWeight: 800, color: "#fff", lineHeight: 1.25 }}>{t.title}</span>
@@ -213,14 +218,6 @@ export default async function PetPassGoLanding() {
         </div>
       </section>
 
-      <section className={`${WRAP} pt-16 lg:pt-24`}>
-        <div className="max-w-3xl">
-          <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.1 }} className="text-[28px] md:text-[36px] font-extrabold">Built for the love of bringing them along.</h2>
-          <p className="mt-4" style={{ fontFamily: B, fontSize: 17.5, lineHeight: 1.6, color: tokens.ink }}>Our pets are part of our families. Keeping track of their records, identification and travel documents shouldn&apos;t be complicated.</p>
-          <p className="mt-3" style={{ fontFamily: B, fontSize: 17.5, lineHeight: 1.6, color: tokens.ink }}>PetPassGo makes it easier to keep everything about your pet in one place, whether you&apos;re traveling together or simply taking care of everyday needs.</p>
-        </div>
-      </section>
-
       <section className={`${WRAP} py-16 lg:py-24`}>
         <div className="max-w-3xl">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6">
@@ -238,8 +235,7 @@ export default async function PetPassGoLanding() {
               </details>
             ))}
           </div>
-          <h3 className="mt-12" style={{ fontFamily: D, fontSize: 22, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>A little preparation goes a long way.</h3>
-          <p className="mt-3" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.9, color: tokens.ink }}>
+          <p className="mt-10" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.9, color: tokens.ink }}>
             <b style={{ color: tokens.navy }}>Guides:</b>{" "}
             {AIRLINE_GUIDES.map((a, i) => <span key={a.slug}>{i ? ", " : ""}<a href={`/airlines/${a.slug}`} style={{ color: tokens.navy }}>{a.name}</a></span>)}
             {", "}<a href="/service-dog" style={{ color: tokens.navy }}>flying with a service dog</a>{", "}<a href="/guides" style={{ color: tokens.navy }}>service dog and ESA laws by state</a>
@@ -250,7 +246,7 @@ export default async function PetPassGoLanding() {
       <section style={{ background: tokens.navyDeep }} className="py-16 lg:py-20">
         <div className={`${WRAP} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6`}>
           <div>
-            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05 }} className="text-[34px] md:text-[48px] font-extrabold max-w-[18ch]">Ready for your next adventure together?</h2>
+            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05 }} className="text-[34px] md:text-[48px] font-extrabold max-w-[18ch]">Built for the love of bringing them along.</h2>
             <p className="mt-3 max-w-[34rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.5 }}>Give them a passport today. Wherever you go next, they&apos;re ready too.</p>
           </div>
           <div className="flex flex-col items-start lg:items-center gap-3 lg:flex-shrink-0">
