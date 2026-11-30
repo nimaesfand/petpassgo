@@ -16,6 +16,33 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (9:15pm PT): Built: ChatGPT's final homepage handoff, approved items 1 to 9 (homepage only)
+- **Hero:** unchanged.
+- **Animal cards:** sub line "Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport." Benny = service, Luna = ESA, Milo = pet (unchanged).
+- **"Everything about them":** 3 bullets: "Their information, organized and ready whenever you need it." / "A scannable QR profile that helps bring them home if they're ever lost." / "Know what needs doing and when, without tracking every deadline yourself."
+- **"Not just for flights":** new sub line "The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them." The four tiles stay.
+- **Pet Vault card:** "Their passport and important records, always on your phone" / "Show or send their records to the vet, groomer or boarding provider" / "A QR profile that helps bring them home if they get lost" / "Service dog? Your DOT form, prefilled and ready to review and sign" / "Cancel anytime". Still $6.99 a month.
+- **Travel Pass card:** button "Check your trip"; guarantee link "How the guarantee works". Still $14.99.
+- **Removed:** the "Some trips need a little more preparation." box.
+- **Closing:** sub line "Give them a passport today. Wherever you go next, they're ready too." Heading and both buttons unchanged.
+- **Desktop:** "What it costs" heading, intro and both cards are centered (no empty block on the right). Phones are unchanged.
+- **Not built, waiting on Nima's OK:** the "How it works" step text. ChatGPT's proposal:
+  - "Make their passport: Bring their photo, important records and identification together in one beautiful digital passport."
+  - "Keep it all with you: Records, reminders and their QR profile, always within reach."
+  - "Get ready to go: Know what your trip requires and stay on top of important deadlines."
+- **Not touched (scope is homepage only):** "Check your trip" on other pages, the member buy button, business plans.
+
+**Test (Sisqo), iPhone and desktop:**
+1. Each item above reads exactly as written.
+2. The box is gone.
+3. Price cards are centered on desktop.
+4. "Check your trip" → /assessment.
+5. "How the guarantee works" → /guarantee.
+6. Both closing buttons work.
+7. The hero is unchanged.
+
+Ready for testing.
+
 ### 2026-11-29 (7:55pm PT): Claude's full homepage review for Nima, Sisqo and ChatGPT. Proposal only, no changes until Nima picks
 CLAUDE'S HOMEPAGE REVIEW (live site, Nov 29, 7:50pm PT; checked on iPhone size and desktop)
 

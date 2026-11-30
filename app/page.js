@@ -25,8 +25,8 @@ const STEPS = [
 
 
 const PRICE_CARDS = [
-  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Their passport and shots, always on your phone", "Show or send their records to the vet, groomer or boarding", "A QR tag that helps bring them home if they get lost", "Service dog? Your DOT form, filled in for every trip", "A heads-up weeks before anything expires", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
-  { title: "Travel Pass", sub: "For trips that need more paperwork", price: P.memberPass, unit: "per trip that needs it, added to Pet Vault", checks: ["What your airline and destination need, step by step", "Every deadline on your calendar, so nothing sneaks up on you", "Forms filled in for you. If something needs your signature, we tell you.", "Trips abroad, to Hawaii, in cargo or switching airlines"], cta: "Check my trip", href: "/assessment", dark: true, guarantee: true },
+  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Their passport and important records, always on your phone", "Show or send their records to the vet, groomer or boarding provider", "A QR profile that helps bring them home if they get lost", "Service dog? Your DOT form, prefilled and ready to review and sign", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
+  { title: "Travel Pass", sub: "For trips that need more paperwork", price: P.memberPass, unit: "per trip that needs it, added to Pet Vault", checks: ["What your airline and destination need, step by step", "Every deadline on your calendar, so nothing sneaks up on you", "Forms filled in for you. If something needs your signature, we tell you.", "Trips abroad, to Hawaii, in cargo or switching airlines"], cta: "Check your trip", href: "/assessment", dark: true, guarantee: true },
 ];
 
 const ICON = (d) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
@@ -40,8 +40,6 @@ const VAULT_TILES = [
 const SHOWCASE_POINTS = [
   "Their information, organized and ready whenever you need it.",
   "A scannable QR profile that helps bring them home if they're ever lost.",
-  "Important health records together, always within reach.",
-  "Show or send saved records for vet visits, boarding and daycare.",
   "Know what needs doing and when, without tracking every deadline yourself.",
 ];
 
@@ -134,7 +132,7 @@ export default async function PetPassGoLanding() {
 
       <section className={`${WRAP} pb-16 lg:pb-24`}>
         <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.05 }} className="text-[32px] md:text-[44px] font-extrabold max-w-[20ch]">Every pet has a place here.</h2>
-        <p className="mt-3 max-w-[38rem]" style={{ fontFamily: B, fontSize: 18, lineHeight: 1.5, color: tokens.ink }}>Whether they&apos;re traveling beside you, supporting you, or simply part of your everyday life, PetPassGo helps keep their information organized.</p>
+        <p className="mt-3 max-w-[38rem]" style={{ fontFamily: B, fontSize: 18, lineHeight: 1.5, color: tokens.ink }}>Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport.</p>
         <div className="grid md:grid-cols-3 gap-3 md:gap-4 mt-7">
           {WHO.map((w) => (
             <a key={w.href} href={w.href} className="ppg-lift relative overflow-hidden flex items-center gap-4 rounded-3xl p-4 md:p-5" style={{ background: w.bg, textDecoration: "none", boxShadow: "0 14px 30px rgba(20,33,61,.22)" }}>
@@ -175,7 +173,7 @@ export default async function PetPassGoLanding() {
         </div>
         <div className={`${WRAP} mt-14 lg:mt-20`}>
           <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.1 }} className="text-[28px] md:text-[38px] font-extrabold max-w-[22ch]">Not just for flights. For every day with them.</h2>
-          <p className="mt-3 max-w-[40rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17, lineHeight: 1.5 }}>Your pet&apos;s information shouldn&apos;t only be useful when you&apos;re traveling. Keep their important details, identification and records together for everyday life.</p>
+          <p className="mt-3 max-w-[40rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17, lineHeight: 1.5 }}>The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them.</p>
         </div>
         <ul className={`${WRAP} grid md:grid-cols-3 gap-3 md:gap-4 mt-7`} style={{ listStyle: "none" }}>
           {VAULT_TILES.map((t) => (
@@ -192,9 +190,9 @@ export default async function PetPassGoLanding() {
 
       <section id="pricing" style={{ background: "#fff", borderTop: `1px solid ${tokens.line}`, borderBottom: `1px solid ${tokens.line}` }} className="py-16 lg:py-24">
         <div className={WRAP}>
-          <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.05 }} className="text-[32px] md:text-[44px] font-extrabold">What it costs</h2>
-          <p className="mt-3 max-w-[38rem]" style={{ fontFamily: B, fontSize: 18, lineHeight: 1.5, color: tokens.ink }}>Pet Vault keeps their passport, records, QR tag and DOT form. Add a Travel Pass when a trip needs more.</p>
-          <div className="grid md:grid-cols-2 gap-4 mt-10 max-w-[900px]">
+          <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.05 }} className="text-[32px] md:text-[44px] font-extrabold lg:text-center">What it costs</h2>
+          <p className="mt-3 max-w-[38rem] lg:mx-auto lg:text-center" style={{ fontFamily: B, fontSize: 18, lineHeight: 1.5, color: tokens.ink }}>Pet Vault keeps their passport, records, QR tag and DOT form. Add a Travel Pass when a trip needs more.</p>
+          <div className="grid md:grid-cols-2 gap-4 mt-10 max-w-[900px] mx-auto">
             {PRICE_CARDS.map((c) => (
               <article key={c.title} className="rounded-3xl p-6 flex flex-col" style={{ background: c.dark ? tokens.navy : c.accent ? "#fff" : tokens.sky, color: c.dark ? "#fff" : tokens.navy, border: c.accent || c.bordered ? `2px solid ${tokens.primary}` : "none", boxShadow: c.accent ? "0 18px 44px rgba(194,65,12,.14)" : "none" }}>
                 <div className="flex items-start justify-between gap-3">
@@ -206,15 +204,11 @@ export default async function PetPassGoLanding() {
                 {c.body ? <p className={`mt-4 ${c.checks ? "" : "flex-1"}`} style={{ fontFamily: B, fontSize: 16, lineHeight: 1.55, color: c.dark ? "#E7EDF6" : tokens.ink }}>{c.body}</p> : null}
                 {c.checks ? <ul className="mt-4 flex flex-col gap-2">{c.checks.map((t) => <li key={t} className="flex items-start gap-2" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.4, color: c.dark ? "#E7EDF6" : tokens.ink }}><span aria-hidden="true" className="flex-shrink-0 flex items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 1, background: tokens.green, color: "#fff", fontSize: 12, fontWeight: 900 }}>✓</span>{t}</li>)}</ul> : null}
                 {c.note ? <div className="mt-4 flex items-start gap-2 rounded-2xl px-3 py-2.5" style={{ background: c.accent ? "#FFF4EC" : "#E7F6EC", color: tokens.ink, fontFamily: B, fontSize: 14, lineHeight: 1.4 }}><span aria-hidden="true" style={{ color: c.accent ? tokens.primary : tokens.green, fontWeight: 900 }}>✓</span><span><b style={{ color: tokens.navy }}>{c.note.strong}</b> {c.note.text}</span></div> : null}
-                {c.guarantee ? <a href="/guarantee" className="mt-4 flex items-start gap-2 rounded-2xl px-3 py-2.5" style={{ background: "rgba(255,255,255,.08)", color: "#E7EDF6", fontFamily: B, fontSize: 14, lineHeight: 1.4, textDecoration: "none" }}><span aria-hidden="true" style={{ color: tokens.gold, fontWeight: 900 }}>✓</span><span><b style={{ color: "#fff" }}>Flight-Ready Guarantee.</b> If your pet is refused because a requirement we showed you was wrong, we refund your Travel Pass. <span style={{ textDecoration: "underline" }}>How it works</span></span></a> : null}
+                {c.guarantee ? <a href="/guarantee" className="mt-4 flex items-start gap-2 rounded-2xl px-3 py-2.5" style={{ background: "rgba(255,255,255,.08)", color: "#E7EDF6", fontFamily: B, fontSize: 14, lineHeight: 1.4, textDecoration: "none" }}><span aria-hidden="true" style={{ color: tokens.gold, fontWeight: 900 }}>✓</span><span><b style={{ color: "#fff" }}>Flight-Ready Guarantee.</b> If your pet is refused because a requirement we showed you was wrong, we refund your Travel Pass. <span style={{ textDecoration: "underline" }}>How the guarantee works</span></span></a> : null}
                 {c.checks ? <div className="flex-1" /> : null}
                 <a href={c.href} className="mt-6 inline-flex items-center justify-center rounded-full min-h-[50px] px-6" style={{ background: c.dark || c.accent ? tokens.primary : "#fff", color: c.dark || c.accent ? "#fff" : tokens.navy, border: c.dark || c.accent ? "none" : `1.5px solid ${tokens.line}`, fontFamily: B, fontWeight: 800, fontSize: 15.5, textDecoration: "none" }}>{c.cta}</a>
               </article>
             ))}
-          </div>
-          <div className="mt-8 max-w-[900px] rounded-3xl p-6" style={{ background: tokens.sky }}>
-            <h3 style={{ fontFamily: D, fontSize: 22, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>Some trips need a little more preparation.</h3>
-            <p className="mt-2" style={{ fontFamily: B, fontSize: 16.5, lineHeight: 1.55, color: tokens.ink }}>Traveling internationally, flying to Hawaii, checking a pet as cargo, changing airlines or needing additional health certificates? Travel Pass helps you prepare for the extra requirements involved.</p>
           </div>
         </div>
       </section>
@@ -257,7 +251,7 @@ export default async function PetPassGoLanding() {
         <div className={`${WRAP} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6`}>
           <div>
             <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05 }} className="text-[34px] md:text-[48px] font-extrabold max-w-[18ch]">Ready for your next adventure together?</h2>
-            <p className="mt-3 max-w-[34rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.5 }}>Create your pet&apos;s passport and keep their important information ready for wherever life takes you.</p>
+            <p className="mt-3 max-w-[34rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.5 }}>Give them a passport today. Wherever you go next, they&apos;re ready too.</p>
           </div>
           <div className="flex flex-col items-start lg:items-center gap-3 lg:flex-shrink-0">
             <a href="/passport/create" className="btn-primary inline-flex items-center justify-center rounded-full px-9 min-h-[58px]" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 17.5, textDecoration: "none" }}>Make your pet&apos;s passport</a>
