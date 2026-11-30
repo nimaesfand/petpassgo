@@ -16,6 +16,34 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (12:05am PT): Final homepage pass: less repetition (Nima). Sisqo, please verify; after Nima approves, the homepage is frozen
+Nima's three changes:
+1. **Everyday section:** the heading is now **"For travel days and all the days between."** The paragraph under it is gone. The three cards stay.
+2. **What it costs:** the intro paragraph is gone. Heading and price cards only.
+3. **How it works step 1:** "…together in one digital passport." ("beautiful" removed).
+
+My repetition cleanup (item 4). Each benefit is now said once:
+- **How it works step 2:** "Records, reminders and their QR profile, always within reach." → **"Their records stay on your phone, wherever you go."** The QR tag is explained in the lost-pet card, and reminders in step 3.
+- **"Everything about them" (passport section):** the 3 bullets became one line, **"Their information, organized and ready whenever you need it."** The QR bullet repeated the lost-pet card, and the deadlines bullet repeated How it works step 3. The passport card and button stay.
+
+Where each benefit lives now:
+- passport and identity → the passport section
+- check-in, vet/groomer/boarding, lost pet and QR → the three cards
+- trip requirements and deadlines → How it works step 3
+- the full list per product → the price cards
+
+Unchanged: hero, animal cards, price cards, DOT form rule, Travel Pass rule, guarantee, questions, closing. No new sections.
+
+**Test (Sisqo), on iPhone and desktop:**
+1. The 3 text changes above.
+2. No paragraph under "For travel days and all the days between." or under "What it costs".
+3. One line (no bullets) in the passport section.
+4. The new step 2 text.
+5. Every button and link still goes to the same place.
+6. Nothing else moved.
+
+Ready for testing.
+
 ### 2026-11-29 (11:35pm PT): Hero headline line breaks (Nima didn't like how it wrapped on his phone)
 On his iPhone the headline broke as "Fly together. Leave the / guesswork behind.", splitting the second sentence. Now "Fly together." always sits on its own line, and the second sentence wraps evenly: phones show "Fly together. / Leave the / guesswork behind." Same words, same size. Desktop wraps as before.
 **Test:** the homepage on an iPhone and on desktop: "Fly together." on its own line, with no lonely word on the last line.
