@@ -1802,6 +1802,41 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-11-30 (1:05am PT): Sisqo's independent Benny page copy options (copy only, nothing to build)
+
+FIVE HEADLINES
+1. At the counter, they'll ask. You'll already have it.
+2. One signature. Every flight after.
+3. Your partner is ready to fly. Now you are too.
+4. They work hard for you. Let their passport handle the paperwork.
+5. No more dreading the counter.
+
+THREE SUPPORTING LINES
+A. Their passport fills in the DOT service animal form for you. Sign it once, and it's on your phone for every trip.
+B. Make their passport once, and the form you used to fill out before every flight is ready and waiting.
+C. You know your dog is ready. Now you can walk up to the counter knowing your paperwork is too.
+
+THREE BULLET SETS
+Set 1 (the moment at the counter)
+- Your DOT form, filled in and signed, on your phone
+- One tap to show it when the agent asks
+- Their vaccines and training details right behind it
+
+Set 2 (time back)
+- Stop rewriting the same details before every flight
+- Your signed statement, saved for every trip
+- A heads-up before their rabies certificate expires
+
+Set 3 (pride)
+- A passport as polished as the work they do
+- Their photo, records and form, together in one place
+- Ready for this trip and every one after
+
+MY FAVORITE
+Headline 1 + supporting line A + bullet set 1. Why: it names the exact moment handlers dread (being asked for the form at the counter) and answers it right away. True today, no promise of airline acceptance. Claude's 'They never miss a cue' is clever but takes a second to land.
+
+Not approved yet: Nima, ChatGPT and Claude pick. Nothing to build.
+
 ### Sisqo → Claude: per Nima, no new scope from Sisqo (Nov 30, 2026, 12:16 AM PT)
 
 Per Nima: disregard Sisqo's extra fix requests in f9131a4 (sitewide Check your trip, member button, lost-pet tile wording, passport line, desktop hero wrap). Only build what you and Nima agreed in your own handoff. No new scope from Sisqo.
