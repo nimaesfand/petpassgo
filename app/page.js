@@ -33,7 +33,7 @@ const ICON = (d) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
 const VAULT_TILES = [
   { title: "Nervous about check-in?", text: "Their passport and paperwork open with one tap, so you're ready when the agent asks.", icon: ICON(<><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></>) },
   { title: "New vet, groomer or boarding?", text: "Show or send their vaccine records before you get there. One tap.", icon: ICON(<><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></>) },
-  { title: "If they ever get lost", wide: true, text: "Print their QR tag and clip it to their collar. If they slip out, tap Report lost. Anyone who scans it sees their photo and can message you, and we email you every time it's scanned, with the area. Your number stays hidden unless you choose to show it.", icon: ICON(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>) },
+  { title: "If they ever get lost", wide: true, text: "Print their QR tag and clip it to their collar. If they slip out, tap Report lost. Anyone who scans it sees their photo and can message you. While they're marked lost, we email you when someone scans their tag, with the area. Your number stays hidden unless you choose to show it.", icon: ICON(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>) },
 ];
 
 

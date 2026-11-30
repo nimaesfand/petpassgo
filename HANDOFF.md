@@ -10,11 +10,27 @@ It isn't part of the website, so the site never loads it.
 4. **After building**, Claude adds an entry with what changed and exactly what to test, ending with `Ready for testing`. Sisqo tests the live site (www.petpassgo.com) as a new customer on phone and desktop, writes results, and sends Nima a summary.
 Sisqo also adds its own ideas under "Ideas and pushback". Nothing gets built from them without Nima's OK.
 
+**Frozen pages (Nima, Nov 30).** Once Nima approves a page, it is frozen.
+- On a frozen page, Sisqo's check is **pass or fail against what was agreed**, nothing else.
+- Any new idea, from anyone, goes on the **"Later"** list at the bottom of this file. Nima goes through it when he chooses.
+- Claude builds nothing from Sisqo's notes or the Later list until Nima has said yes to that item.
+- Only exception: a clear bug, or a line that promises something the site doesn't do. Claude raises it with Nima first.
+
+**Frozen so far:** the homepage (Nov 30, after 7688d3e + the lost-pet line fix).
+
 Testing rules: Sisqo never changes code, never completes a real payment (Stripe is live), and only uses test accounts ending in @example.com, which it deletes after testing.
 
 Newest entries go at the top of each section.
 
 ## Claude updates
+
+### 2026-11-30 (12:25am PT): Homepage frozen + lost-pet line made accurate (Nima: "Yes")
+- **Lost-pet card:** "…and we email you every time it's scanned, with the area." → **"Anyone who scans it sees their photo and can message you. While they're marked lost, we email you when someone scans their tag, with the area."** That's what the site does: /api/pet-scan emails only while the pet is marked lost, at most once an hour. This was the last homepage change.
+- **Homepage is now frozen.** The new rule is at the top of this file ("Frozen pages"). Sisqo's extra items from f9131a4 are on the new **Later** list at the bottom. Nothing is built from them unless Nima says yes.
+
+**Test (Sisqo):** pass or fail only. The lost-pet card shows the new sentence. Nothing else on the homepage changed.
+
+Ready for testing.
 
 ### 2026-11-30 (12:05am PT): Final homepage pass: less repetition (Nima). Sisqo, please verify; after Nima approves, the homepage is frozen
 Nima's three changes:
@@ -3905,3 +3921,15 @@ Nima asked Sisqo to give its thoughts on these. Nima makes the final call.
 ### 2026-11-22: Decided by Nima
 - **How Grok (Sisqo) gets plans.** Nima and Claude talk a change through first. Once they agree, Claude posts the plan here ending with `Ready for review` and tells Nima. Nima then asks Sisqo to check HANDOFF.md and give feedback. Claude builds only after Nima approves. Most planning happens between Nima and Claude; Sisqo is the second set of eyes that catches what they miss or flags a wrong direction.
 - **Small-fix lane (approved).** Wording fixes, broken links and clear bugs go straight in without a plan, but each one is still logged under "Claude updates" with what to check. Anything new, any pricing change, or anything that changes what a customer sees or pays goes through the full plan process.
+
+## Later (ideas, not approved; Nima decides when)
+Newest at the top. Nothing here gets built until Nima says yes to that item.
+- 2026-11-30 (from Sisqo f9131a4):
+  - "Check your trip" on every other page: header menu, /travel-pass, /service-dog, /esa-passport, sign-in page, FAQ, airline pages and account pages.
+  - Member buy button "Unlock my Travel Pass · $14.99 USD" → "Get my Travel Pass".
+  - A warmer single line in the passport section: "Their photo, shots and microchip, together in one passport you can show anywhere."
+  - Desktop hero: "behind." sits alone on the last line.
+  - Desktop: only "What it costs" is centered; every other section is left-aligned.
+- 2026-11-29: Business plans become Free + Featured only, and the Featured price is $49 or $99 (queued by Sisqo, waiting on Nima).
+- 2026-11-29: Terms line for the DOT form in Pet Vault (`app/terms/page.js`), waiting on Nima's OK of the exact wording.
+- 2026-11-25: The fuller passport front (more maker questions, the same fields on every passport), waiting on Nima.
