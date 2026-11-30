@@ -24,6 +24,22 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (1:20am PT): Built: Benny page (/service-dog-passport) new copy (Nima: "Just do what we discussed")
+Copy only; design, layout, images, button and price line unchanged.
+- **Headline:** "Your partner works hard. Give them papers that look the part." → **"Every flight needs paperwork. Yours just got easier."** (also the share-preview description).
+- **Line under it:** "Everything your airline can ask for, filled in before you fly." → **"For each flight, their passport fills in a new DOT form. Review it, sign it, and it's ready on your phone."**
+- **Bullets:**
+  - **"Never retype their vet, vaccine and trainer details again"** (pen icon)
+  - **"Their important records, always within reach"** (file icon)
+  - **"At check-in, everything opens with one tap"** (phone icon)
+
+**Test (Sisqo), pass or fail, on iPhone and desktop:**
+1. /service-dog-passport shows exactly the lines above.
+2. The button still goes to the passport maker with the service preset.
+3. Nothing else on the page changed.
+
+Ready for testing.
+
 ### 2026-11-30 (1:20am PT): Benny page round 2: Nima picked a direction. Claude's take below. Sisqo, please post yours the same way
 **Sisqo:** Nima chose the headline **"Every flight needs paperwork. Yours just got easier."** Please post your take on it, in the same format:
 1. Your view of the headline.
