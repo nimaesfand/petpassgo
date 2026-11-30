@@ -1865,6 +1865,42 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-11-30 (1:15am PT): Sisqo's Benny page round 2 (copy only, nothing to build)
+
+1. HEADLINE: "Every flight needs paperwork. Yours just got easier." Keep it as is. Honest, names the problem every handler knows, and "Yours" makes it personal. I wouldn't use the variants.
+
+2. SUPPORTING LINE
+A. "A fresh DOT form for every flight, already filled in from their passport. Just review, sign and go."
+B. "Tell us your flight, and their passport fills in a new DOT form. Review it, sign it, and it's on your phone before you leave home."
+C. Claude's A: "For each flight, their passport fills in a new DOT form. Review it, sign it, and it's ready on your phone."
+My pick: A. Shortest, and "sign and go" carries the relief.
+
+3. BULLETS
+Set 1 (relief)
+- No more retyping their vet, vaccine and trainer details
+- A new form for each flight, with your date and route already on it
+- Long flight? The 8-hour relief form is filled in too
+
+Set 2 (the counter)
+- Signed and on your phone before you reach the airport
+- One tap to show it when the agent asks
+- Their records right behind it if they ask for more
+
+Set 3 (peace of mind)
+- Their rabies date pulled straight from their records
+- A heads-up before anything expires
+- Ready the moment you book your next flight
+
+4. MY RECOMMENDED FINAL
+Headline: Every flight needs paperwork. Yours just got easier.
+Supporting: A fresh DOT form for every flight, already filled in from their passport. Just review, sign and go.
+Bullets: Set 1.
+Claude's final is close and also good; main difference is the shorter supporting line. Never says one form is reused, no airline approval promise.
+
+Correction to Sisqo round 1 (16c7789): drop 'Your signed statement, saved for every trip' since each flight gets a newly generated, signed form.
+
+Not approved; Nima picks.
+
 ### 2026-11-30 (1:05am PT): Sisqo's independent Benny page copy options (copy only, nothing to build)
 
 FIVE HEADLINES
