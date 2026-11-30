@@ -25,7 +25,7 @@ export default function TravelPassPage() {
         <p style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: tokens.primary }}>TRAVEL PASS</p>
         <h1 style={{ fontFamily: font.display, fontWeight: 700, color: tokens.navy, lineHeight: 1.05 }} className="text-[36px] sm:text-[48px] mt-2">Your Travel Pass</h1>
         <p style={{ fontFamily: font.body, fontSize: 18, lineHeight: 1.5, color: tokens.ink }} className="mt-3 max-w-[40rem]">
-          For trips that need paperwork: Mexico, Canada, Hawaii, service dogs, pets flying as cargo and trips that switch airlines. You get every step with its exact date, reminders, forms filled in where we can, a check that your pet's vaccines and certificates are valid for the trip, and travel mode for the airport. One price covers the round trip, for up to 2 pets.
+          For trips that need more than Pet Vault covers: leaving the U.S. (like Mexico or Canada), Hawaii, pets flying as cargo, switching airlines, or a health certificate or forms beyond the DOT form. You get every step with its date, reminders, forms filled in where we can, a check that your pet's vaccines and certificates are valid for the trip, and travel mode for the airport. One price covers the round trip, for up to 2 pets.
         </p>
         <div className="flex gap-2 mt-5 pb-1 max-sm:overflow-x-auto max-sm:flex-nowrap sm:flex-wrap" role="list" aria-label="What’s in a Travel Pass" style={{ scrollbarWidth: "none" }}>
           {CHIPS.map((c) => (

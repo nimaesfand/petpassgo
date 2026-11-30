@@ -95,16 +95,18 @@ export default async function PetPassGoLanding() {
 
       <main>
       <section className="relative overflow-hidden" style={{ background: tokens.navyDeep }}>
-        <div className="absolute inset-0 lg:left-auto lg:w-[68%]">
-          <Image src="/images/hero-golden-retriever.jpg" alt="A golden retriever in a travel harness at the airport" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover object-[70%_35%] lg:object-[74%_22%]" />
+        {/* Phones: the photo sits on top and fades into navy, so the words never cover the dog.
+            Desktop: the photo fills the right side behind a left fade (unchanged). */}
+        <div className="relative h-[31svh] min-h-[200px] max-h-[340px] lg:absolute lg:inset-0 lg:left-auto lg:w-[68%] lg:h-auto lg:min-h-0 lg:max-h-none">
+          <Image src="/images/hero-golden-retriever.jpg" alt="A golden retriever in a travel harness at the airport" fill priority sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover object-[68%_28%] lg:object-[74%_22%]" />
+          <div className="absolute inset-x-0 bottom-0 h-[55%] lg:hidden" style={{ background: "linear-gradient(to top, rgba(11,21,41,1) 0%, rgba(11,21,41,.6) 45%, rgba(11,21,41,0) 100%)" }} aria-hidden="true" />
           <div className="absolute inset-y-0 -left-px hidden lg:block w-[38%]" style={{ background: "linear-gradient(90deg, rgba(11,21,41,1) 0%, rgba(11,21,41,.55) 55%, rgba(11,21,41,0) 100%)" }} aria-hidden="true" />
         </div>
-        <div className="absolute inset-0 lg:hidden" style={{ background: "linear-gradient(to top, rgba(11,21,41,.92) 0%, rgba(11,21,41,.62) 38%, rgba(11,21,41,.12) 72%)" }} aria-hidden="true" />
         <div className="absolute inset-0 hidden lg:block xl:hidden" style={{ background: "linear-gradient(90deg, rgba(11,21,41,.7) 0%, rgba(11,21,41,.3) 40%, rgba(11,21,41,0) 60%)" }} aria-hidden="true" />
-        <div className={`relative ${WRAP} min-h-[86svh] lg:min-h-[640px] flex flex-col justify-end lg:justify-center pb-10 pt-28`}>
-          <h1 style={{ fontFamily: D, color: "#fff", lineHeight: .98, letterSpacing: "-0.02em" }} className="text-[44px] sm:text-[68px] lg:text-[80px] font-extrabold max-w-[13ch]">Fly together. Leave the guesswork behind.</h1>
-          <p style={{ fontFamily: B, color: "#E7EDF6", lineHeight: 1.5 }} className="mt-4 text-[17px] sm:text-[20px] max-w-[30rem]">Their passport, records and every step for the trip, ready before you reach the gate.</p>
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
+        <div className={`relative ${WRAP} -mt-6 pb-9 lg:mt-0 lg:min-h-[640px] flex flex-col lg:justify-center lg:pb-10 lg:pt-28`}>
+          <h1 style={{ fontFamily: D, color: "#fff", lineHeight: .98, letterSpacing: "-0.02em" }} className="text-[38px] sm:text-[60px] lg:text-[80px] font-extrabold max-w-[16ch] lg:max-w-[13ch]">Fly together. Leave the guesswork behind.</h1>
+          <p style={{ fontFamily: B, color: "#E7EDF6", lineHeight: 1.5 }} className="mt-3 lg:mt-4 text-[17px] sm:text-[20px] max-w-[30rem]">Their passport, records and every step for the trip, ready before you reach the gate.</p>
+          <div className="mt-5 lg:mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
             <div className="flex flex-col">
               <a href="/passport/create" className="btn-primary inline-flex items-center justify-center rounded-full px-9 min-h-[58px]" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 17.5, textDecoration: "none" }}>Make your pet&apos;s passport</a>
               <p className="mt-2 text-center sm:text-left sm:pl-2" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 15 }}>{P.member} a month. Cancel anytime.</p>

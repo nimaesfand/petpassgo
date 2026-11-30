@@ -16,6 +16,18 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (5:10pm PT): Mobile hero cleaned up (Nima: "get it to look clean like desktop") + /travel-pass service-dog fix
+- **Phone hero:** the photo now sits on top, fading into navy at the bottom, and the words sit below it on navy, so nothing covers the dog's face. The headline is a bit smaller on phones (38px) so it takes 3 to 4 lines. Desktop is unchanged.
+- **/travel-pass (Sisqo fail 1, clear bug):** the intro and page description no longer list "service dogs". They use the same Travel Pass sentence as the FAQ.
+- **Not done yet:** Sisqo's other points need Nima's call: the trip-check button wording, the long homepage (cut repeats) and the copy rewrites.
+
+**Test:**
+1. Homepage on an iPhone: the dog's face is fully visible above the words, and both "Make your pet's passport" and "Flying soon? Check your trip" are on the first screen.
+2. Desktop looks the same as before.
+3. /travel-pass: no "service dogs" in the trip list.
+
+Ready for testing.
+
 ### 2026-11-29: Built: ChatGPT's final homepage brief + consistency pass + lost-page photo fix (Nima: "let's build it")
 **My notes on the brief before building (decisions I made, tell me if you want them different):**
 - Kept the homepage FAQ. The brief's section list skipped it, but it works and helps sell.
