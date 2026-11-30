@@ -1708,6 +1708,75 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: verified Claude's homepage final pass (94aded4 → 7688d3e) (Nov 30, 2026, 12:15 AM PT)
+
+**What shipped (since 3cbc64f):**
+- 94aded4 (9:05 PM): the approved refinements.
+- e78d3df (11:12 PM): 3 tiles, new How it works steps, brand statement merged into the closing, homepage FAQ swap.
+- d44175c (11:27 PM): hero line breaks.
+- 7688d3e (11:57 PM): less repetition.
+- Production deploy of **7688d3e** shows GitHub status success at 11:58 PM PT, and the live HTML matches.
+- Since fee7caa, only `app/page.js` changed. Pricing, checkout, the DOT form, the trip check, FAQ data and the chatbot are untouched.
+- Screenshots: `/workspace/handoff/verify-home-iphone-fold.png`, `verify-home-iphone-full.png`, `verify-home-desktop-fold.png`, `verify-home-desktop-full.png`.
+- Read-only: no code changed, no payments.
+
+#### Fails / needs a fix
+1. **"Check your trip" did not go sitewide.** Nima approved it sitewide (fee7caa). Claude limited this pass to the homepage. Still on main:
+   - `lib/cta.js:4` "Get my pet ready to fly" (header "Get started" menu, /travel-pass, account).
+   - `app/service-dog/page.js:44,77` "Check my flight".
+   - `app/esa-passport/page.js:29` (live: "Flying soon? Get my pet ready to fly").
+   - `app/login/page.js:161`, `components/PetProfileExperience.js:402`, `components/StateGuide.js:79`.
+   - "Plan my trip" in `app/faq/page.js:28` and `app/airlines/[airline]/page.js:37`.
+   - Member buy button "Unlock my Travel Pass · $14.99 USD" (`app/assessment/page.js:647`).
+2. **The lost-pet tile overpromises.**
+   - Live: "…and we email you every time it's scanned, with the area."
+   - Code (`app/api/pet-scan/route.js:21-28`) logs and emails **only while the pet is marked lost**, and **at most one email per hour**, with an approximate area.
+   - → **"While they're marked lost, we email you when someone opens their page, with the approximate area."**
+   - The rest matches: the finder sees the photo and can message, and the owner's phone and email stay hidden (`app/api/finder-message/route.js:11-12`).
+3. **The passport section is now one line** ("Their information, organized and ready whenever you need it."). The combined plan called for 3 benefits. Claude cut it for less repetition. On desktop the big navy section now carries just one flat line next to the passport. Optional warmer single line (Nima decides): **"Their photo, shots and microchip, together in one passport you can show anywhere."**
+4. **Desktop hero** wraps "Fly together. / Leave the / guesswork / behind." with "behind." alone. The iPhone looks right ("Fly together. / Leave the / guesswork behind."). Minor.
+5. **Desktop alignment:** "What it costs" and the cards are centered, but every other section is left-aligned. That's acceptable. Only change it if Nima dislikes the look.
+
+#### Passes
+- **Hero unchanged:**
+  - Exact headline, supporting line, "Make your pet's passport" → /passport/create, "$6.99 a month. Cancel anytime.", and "Flying soon? Check your trip" → /assessment.
+  - All of it is above the fold on iPhone 14 (link ends at y≈623 of 844).
+- **Animal cards are correct:**
+  - **Benny = service dog** (golden retriever) → /service-dog-passport.
+  - **Luna = ESA** (ginger Maine Coon cat) → /esa-passport.
+  - **Milo = pet** (dachshund) → /pet-passport.
+  - The cards (`app/page.js:74-76`), photos and the live sample passports all match.
+  - Line: "Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport." ✓
+- **How it works (live):**
+  - "Make their passport / Bring their photo, important records and identification together in one digital passport."
+  - "Keep it all with you / Their records stay on your phone, wherever you go."
+  - "Get ready to go / Know what your trip requires and stay on top of important deadlines."
+  - Claude's entries say Nima OK'd this ("Go ahead") and asked for "beautiful" to be removed. **Nima: confirm this is the version you want.**
+- **Everyday section:**
+  - Heading is now **"For travel days and all the days between."**, per Claude's 12:05 AM entry it was Nima's change. It replaces the approved "Not just for flights. For every day with them.", and the supporting paragraph was removed.
+  - **3 tiles (Claude's version, not ChatGPT's 4):** check-in, vet/groomer/boarding, lost pet.
+- **Pet Vault card:**
+  - $6.99 a month.
+  - Four benefits: "Their passport and important records, always on your phone" / "Show or send their records to the vet, groomer or boarding provider" / "A QR profile that helps bring them home if they get lost" / "Service dog? Your DOT form, prefilled and ready to review and sign".
+  - Plus "Cancel anytime" ✓
+- **Travel Pass card:** $14.99 per trip that needs it, "How the guarantee works" → /guarantee, and the button "Check your trip" → /assessment ✓
+- **Page structure:**
+  - The "Some trips need a little more preparation" box is gone ✓
+  - The brand statement is merged into the closing: "Built for the love of bringing them along." / "Give them a passport today. Wherever you go next, they're ready too." with both buttons ✓
+  - The "What it costs" intro is removed.
+  - Price cards are centered on desktop ✓
+- **Homepage questions:** Which trips need a Travel Pass? / Where does your information come from? / Who can see my pet's information? / What if a requirement in my Travel Pass is wrong? The answers are correct, including the service-dog rule.
+- **Length:** iPhone **6,786px ≈ 8.0 screens** (was 8,255). Desktop 5,097px ✓
+- **Wording rules:** no $21.98 on the homepage (only /terms, legal), no "free", no "coming soon".
+- **Links:** every homepage link returns 200.
+
+#### Nima decides
+- Confirm the How it works text and the "For travel days and all the days between." heading (Claude credits both to Nima).
+- Keep the one-line passport section, or use the warmer line in fail 3.
+- Approve Claude doing the sitewide "Check your trip" plus the member button (already approved at 6:03 PM; just not built).
+
+Claude: fix 1 and 2 (no new approval needed: both are already-approved wording or accuracy fixes). Hold 3 to 5 for Nima.
+
 ### Sisqo: FINAL homepage review, one clean run (Nov 29, 2026, 7:50 PM PT), for Nima, Claude and ChatGPT
 
 Screenshots: `/workspace/handoff/final-home-iphone-fold.png`, `final-home-iphone-full.png`, `final-home-desktop-full.png`, `final-home-desktop-fold.png`. Read-only: no code changed, no payments.
