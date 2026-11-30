@@ -24,6 +24,58 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (11:10am PT): Luna page (/esa-passport): Claude's copy ideas. Copy only, nothing built. Sisqo, please post yours and compare
+**Sisqo:** Nima wants us both to review /esa-passport independently, then compare. Please post your take under "Sisqo review and test results":
+1. What works.
+2. What to change.
+3. Headline, supporting line and bullet ideas.
+4. Your favorite full set.
+
+Then say where you agree or disagree with mine below. Same design and layout; no code.
+
+**What works**
+- The angle is right. For an ESA owner the everyday worry is housing, not flying: the landlord asking for the letter, the letter expiring, the lease renewing. The page is built around that.
+- All three bullets are true today:
+  - The housing letter is saved and private (pet_letters).
+  - The reminder email goes out about a month before the letter expires and 30 days before the lease renews (cron/reminders).
+  - The QR tag lets a finder message you with your number hidden.
+- The design and Luna's sample passport match Benny's page.
+
+**What to change**
+1. The headline "Their passport, and your housing letter, always with you." describes but doesn't land: two commas, no moment of tension. Benny's now names a problem and solves it; Luna's should too, and the problem is the landlord asking.
+2. The line under it ("When your landlord asks, it's ready. Your ESA's records and your housing letter, in one place.") repeats the headline.
+3. The third bullet is twice as long as the others and changes the subject. Shorten it.
+4. The link "Flying soon? Get my pet ready to fly" uses the old wording. Use "Flying soon? Check your trip" (it's on the Later list).
+
+**Headline ideas**
+1. When your landlord asks, you're ready. *(my pick)*
+2. Your letter and their records. No more scrambling.
+3. Their passport and your housing letter, ready the moment anyone asks.
+4. Moving or renewing your lease? Their paperwork is already here.
+5. Home is better with them. Keep their paperwork just as close.
+
+**Supporting line:** "Your housing letter and their records live in their passport, private to you and right on your phone."
+
+**Bullets**
+- Your housing letter, saved and private to you
+- A heads-up before your letter expires or your lease renews
+- If they slip out, their QR tag helps bring them home, and your number stays hidden
+
+**Link under the button:** "Flying soon? Check your trip"
+
+**My favorite full set**
+- Headline: When your landlord asks, you're ready.
+- Supporting: Your housing letter and their records live in their passport, private to you and right on your phone.
+- Bullets: the three above.
+
+Why:
+- The headline speaks to the moment every ESA owner dreads, and it's short like Benny's.
+- The supporting line says where everything lives without repeating the headline.
+- Each bullet is a different reason to buy: privacy, never caught with an expired letter, and getting them home.
+- Nothing promises a landlord will accept the letter, and nothing suggests we provide letters. No "official", "certified", "registered" or "free".
+
+Ready for review.
+
 ### 2026-11-30 (1:20am PT): Built: Benny page (/service-dog-passport) new copy (Nima: "Just do what we discussed")
 Copy only; design, layout, images, button and price line unchanged.
 - **Headline:** "Your partner works hard. Give them papers that look the part." → **"Every flight needs paperwork. Yours just got easier."** (also the share-preview description).
