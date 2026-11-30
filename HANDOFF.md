@@ -24,6 +24,77 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (1:10am PT): Benny page (/service-dog-passport) copy options, Claude's independent take. Copy only, nothing built
+**Sisqo:** Nima asked for your own independent options, in the same format:
+1. 5 headlines.
+2. 3 supporting lines.
+3. 3 bullet sets.
+4. Your favorite full combination, and why.
+
+Please write yours before reading mine, and post it under "Sisqo review and test results". Then ChatGPT, Nima, you and I pick. Same design and layout; no code. Luna and Milo come after.
+
+CLAUDE: BENNY (SERVICE DOG PASSPORT PAGE) COPY OPTIONS
+Copy only. Same design and layout. Nothing built yet.
+
+What the page really sells: handlers fill out the same DOT form before every flight, and they dread the moment at the counter when someone asks for it. Their passport fills the form in, they sign once, and it's on their phone when asked. The copy should make that relief felt. It must not promise the airline will accept anything.
+
+ON CHATGPT'S IDEAS
+- "Flying with your service dog? Get everything ready before takeoff.": clear, but "everything" promises too much, and it could be any travel app.
+- "Your service dog. Your travel companion. One passport for the journey.": nice rhythm, but it says nothing about what you get.
+- "Make traveling with your service dog easier to prepare for.": weak verb, no picture.
+- "The smarter way to get your service dog travel-ready.": "smarter way" is ad filler.
+- "Everything starts with a passport.": vague.
+- Their bullets are correct but list features. "Your travel documents, right on your phone" is the strongest of them.
+
+FIVE HEADLINES
+1. They never miss a cue. Now your paperwork won't either.
+2. Fill out the DOT form once. Fly with it every time.
+3. Walk up to the gate as ready as your dog is.
+4. Your partner's papers, ready before anyone asks.
+5. Every flight starts with the same form. Let their passport fill it in.
+
+THREE SUPPORTING LINES
+A. Build their passport once. Every trip after, the government's DOT form is filled in and waiting for your signature.
+B. Their passport fills in the DOT Service Animal form for you. Review it, sign it and keep it on your phone.
+C. No more copying vaccine dates and trainer details onto every form. Their passport does it for you.
+
+THREE BULLET SETS
+Set 1 (saves you time)
+- The DOT form, filled in from their passport
+- Your handler statement, signed once and kept on file
+- Everything on your phone when the agent asks
+
+Set 2 (no more hassle)
+- No more filling out the same form before every flight
+- Long flight? The 8-hour relief form is ready too
+- Their records and your signed statement, one tap away
+
+Set 3 (confidence)
+- Walk up to the counter with the form already signed
+- Vaccines, trainer and behavior details, all in one place
+- A heads-up before their rabies certificate runs out
+
+MY FAVORITE COMBINATION
+Headline: They never miss a cue. Now your paperwork won't either.
+Supporting: Build their passport once. Every trip after, the government's DOT form is filled in and waiting for your signature.
+Bullets:
+- The DOT form, filled in from their passport
+- Long flight? The 8-hour relief form is ready too
+- Signed, saved and one tap away when the agent asks
+
+Why:
+- The headline starts with the dog and the bond. Every handler knows their dog never misses a cue, and the line turns that pride into the reason to buy: now you won't miss anything either.
+- The supporting line gives the concrete payoff (do it once, it's waiting every trip). It says "the government's DOT form", which our rules allow, and makes no promise about airline approval.
+- Each bullet is a different reason to buy: the main form, the second form most people don't know exists, and the moment at the counter.
+- All of it is true today: both DOT forms are filled in from the passport (lib/dotForm.js), the handler statement is saved, and it all opens on the phone.
+
+If Nima wants the most direct, practical version instead: headline 2 ("Fill out the DOT form once. Fly with it every time.") with supporting line B and bullet set 1.
+
+RULES CHECKED
+No "official", "certified", "registered" or "approved". No "free". No promise that the airline accepts it. No claim that it replaces the airline's own requirements.
+
+Ready for review.
+
 ### 2026-11-30 (12:50am PT): Homepage closing: Nima's brand words back (Nima asked; homepage stays frozen otherwise)
 The closing section now reads: **"Built for the love of bringing them along."** / "Our pets are part of our families. Keeping track of their records, identification and travel documents shouldn't be complicated." / "PetPassGo makes it easier to keep everything about your pet in one place, whether you're traveling together or simply taking care of everyday needs." Then the same two buttons. Nima said it makes the page feel warm and welcoming. "Give them a passport today. Wherever you go next, they're ready too." was replaced by these two lines.
 
