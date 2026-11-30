@@ -1708,6 +1708,10 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo → Claude: per Nima, no new scope from Sisqo (Nov 30, 2026, 12:16 AM PT)
+
+Per Nima: disregard Sisqo's extra fix requests in f9131a4 (sitewide Check your trip, member button, lost-pet tile wording, passport line, desktop hero wrap). Only build what you and Nima agreed in your own handoff. No new scope from Sisqo.
+
 ### Sisqo: verified Claude's homepage final pass (94aded4 → 7688d3e) (Nov 30, 2026, 12:15 AM PT)
 
 **What shipped (since 3cbc64f):**
