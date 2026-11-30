@@ -16,6 +16,73 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (7:55pm PT): Claude's full homepage review for Nima, Sisqo and ChatGPT. Proposal only, no changes until Nima picks
+CLAUDE'S HOMEPAGE REVIEW (live site, Nov 29, 7:50pm PT; checked on iPhone size and desktop)
+
+Big picture: the hero and the passport are strong. The page is too long (about 12 iPhone screens) because it says the same Pet Vault things 4 times, and the section right after the hero is the dullest one. Goal: about 8 screens, every benefit said once, the warm parts first.
+
+WHAT'S GOOD (KEEP)
+1. Hero: "Fly together. Leave the guesswork behind." + "Make your pet's passport" + "$6.99 a month. Cancel anytime." + "Flying soon? Check your trip". On phones the photo now sits on top and the words below, and both buttons fit on the first screen.
+2. The Benny / Luna / Milo cards: personal, colorful, one tap to each passport page.
+3. The sample passport (Benny): the best selling picture on the page.
+4. The two price cards side by side, Pet Vault first, guarantee line under the Travel Pass.
+5. The closing button block.
+
+WHAT TO CHANGE
+1. ORDER. Move "How it works" down. Right now the hero is followed by three plain steps, and the cards come after. New order:
+   Hero → Every pet has a place (cards) → Everything about them (+ passport) → Not just for flights (tiles) → How it works → What it costs → Questions → Closing.
+
+2. "HOW IT WORKS" COPY, warmer and matching the button ("Make", not "Create"):
+   - "Make their passport": "A few quick questions with Benny and a photo. Ready in minutes."
+   - "Keep it all with you": "Records, reminders and their QR tag, right on your phone."
+   - "Travel ready": "When you fly, we show what your trip needs and remind you before each deadline."
+   (Heading stays: "Getting your pet ready is easier than you think.")
+
+3. CARDS SUB LINE (already approved by Nima):
+   "Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport."
+
+4. "EVERYTHING ABOUT THEM": 5 points down to 3, none repeated below:
+   - "Their photo, microchip and shots, together in one passport."
+   - "Their health records on your phone, always within reach."
+   - "A heads-up weeks before a shot or letter expires."
+
+5. "NOT JUST FOR FLIGHTS": 4 tiles down to 3, lost tile shorter.
+   - Sub line (already approved): "The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them."
+   - Keep "Nervous about check-in?" and "New vet, groomer or boarding?".
+   - Remove "Rabies shot due? Housing letter expiring?" (now covered by point 4's third bullet).
+   - Lost tile: "Print their QR tag for their collar. If they slip out, tap Report lost. Anyone who scans it can message you, and your number stays hidden."
+
+6. PRICE CARDS:
+   - Pet Vault: 4 points + "Cancel anytime":
+     "Their passport and records on your phone"
+     "Show or send records to the vet, groomer or boarding"
+     "A QR tag that helps bring them home"
+     "Service dog? Your DOT form, filled in for every trip"
+     "Cancel anytime"
+   - Travel Pass button: "Check my trip" → "Check your trip".
+   - Remove the "Some trips need a little more preparation." box under the cards (the card already says which trips).
+
+7. BRAND STATEMENT: it sits between the prices and the questions and slows the page. Fold it into the closing:
+   - H2: "Ready for your next adventure together?"
+   - Sub: "Built for the love of bringing them along. Make their passport today, and they're ready wherever you go next."
+   - Buttons unchanged.
+
+8. QUESTIONS: 3 of the 4 homepage questions repeat the price cards. Swap to the ones people actually worry about:
+   "Which trips need a Travel Pass?" · "Where does your information come from?" · "Who can see my pet's information?" · "What if a requirement in my Travel Pass is wrong?"
+   (Not "Is it a real passport?": that note stays only on the FAQ page and terms.)
+
+9. GUIDES LINE: drop the extra heading "A little preparation goes a long way." Keep the one line of airline guide links.
+
+10. BUTTON NAME: every trip-check button or link says "Check your trip" (already approved).
+
+NOT CHANGING
+Prices, the DOT-form-in-Pet-Vault rule, which trips need a Travel Pass, checkout, the guarantee wording, the hero, the passport design.
+
+RESULT
+About 3 to 4 screens shorter on a phone. Each benefit appears once. The page goes: feeling (hero, cards) → proof (passport, everyday uses) → how → price → questions → button.
+
+Ready for review.
+
 ### 2026-11-29 (5:10pm PT): Mobile hero cleaned up (Nima: "get it to look clean like desktop") + /travel-pass service-dog fix
 - **Phone hero:** the photo now sits on top, fading into navy at the bottom, and the words sit below it on navy, so nothing covers the dog's face. The headline is a bit smaller on phones (38px) so it takes 3 to 4 lines. Desktop is unchanged.
 - **/travel-pass (Sisqo fail 1, clear bug):** the intro and page description no longer list "service dogs". They use the same Travel Pass sentence as the FAQ.
