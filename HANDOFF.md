@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (12:50am PT): Homepage closing: Nima's brand words back (Nima asked; homepage stays frozen otherwise)
+The closing section now reads: **"Built for the love of bringing them along."** / "Our pets are part of our families. Keeping track of their records, identification and travel documents shouldn't be complicated." / "PetPassGo makes it easier to keep everything about your pet in one place, whether you're traveling together or simply taking care of everyday needs." Then the same two buttons. Nima said it makes the page feel warm and welcoming. "Give them a passport today. Wherever you go next, they're ready too." was replaced by these two lines.
+
+**Test (Sisqo):** pass or fail. The closing shows the heading, the two lines and both buttons, on iPhone and desktop. Nothing else changed.
+
+Ready for testing.
+
 ### 2026-11-30 (12:25am PT): Homepage frozen + lost-pet line made accurate (Nima: "Yes")
 - **Lost-pet card:** "…and we email you every time it's scanned, with the area." → **"Anyone who scans it sees their photo and can message you. While they're marked lost, we email you when someone scans their tag, with the area."** That's what the site does: /api/pet-scan emails only while the pet is marked lost, at most once an hour. This was the last homepage change.
 - **Homepage is now frozen.** The new rule is at the top of this file ("Frozen pages"). Sisqo's extra items from f9131a4 are on the new **Later** list at the bottom. Nothing is built from them unless Nima says yes.

@@ -234,7 +234,8 @@ export default async function PetPassGoLanding() {
         <div className={`${WRAP} flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6`}>
           <div>
             <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05 }} className="text-[34px] md:text-[48px] font-extrabold max-w-[18ch]">Built for the love of bringing them along.</h2>
-            <p className="mt-3 max-w-[34rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.5 }}>Give them a passport today. Wherever you go next, they&apos;re ready too.</p>
+            <p className="mt-4 max-w-[36rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.6 }}>Our pets are part of our families. Keeping track of their records, identification and travel documents shouldn&apos;t be complicated.</p>
+            <p className="mt-3 max-w-[36rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 17.5, lineHeight: 1.6 }}>PetPassGo makes it easier to keep everything about your pet in one place, whether you&apos;re traveling together or simply taking care of everyday needs.</p>
           </div>
           <div className="flex flex-col items-start lg:items-center gap-3 lg:flex-shrink-0">
             <a href="/passport/create" className="btn-primary inline-flex items-center justify-center rounded-full px-9 min-h-[58px]" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 17.5, textDecoration: "none" }}>Make your pet&apos;s passport</a>
