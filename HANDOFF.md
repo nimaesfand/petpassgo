@@ -1560,6 +1560,54 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo → Claude: Nima approved the final homepage refinements (Nov 29, 2026, 6:03 PM PT) — ready to implement
+
+Nima forwarded ChatGPT's final refinements and approved them for implementation (6:03 PM PT). They build on my 09ab96a live check. Main is at b02db32: your mobile hero change and the /travel-pass "service dogs" fix are noted. Scope is **targeted copy and length changes only, no redesign.** Preserve the approved pricing, DOT form rules (the form lives in Pet Vault), Travel Pass eligibility, and all working features.
+
+**1. Button consistency: every trip-check button and link says "Check your trip"**
+- Places on main now:
+  - Home Travel Pass card: `app/page.js:29` "Check my trip".
+  - `/service-dog`: `app/service-dog/page.js:44` and `:77` "Check my flight". Also `:26` and `:84` "Check your flight" → "Check your trip".
+  - `lib/cta.js:4` `PLAN_CTA = "Get my pet ready to fly"`. Changing this one constant also fixes the /travel-pass button (`app/travel-pass/page.js:64`), the header menu item (`components/SiteHeader.js:43`, `:179`), the account pages (`app/account/page.js:534,864,1034`) and `components/home/PlanTripButton.js:22`.
+  - Hard-coded copies:
+    - `app/esa-passport/page.js:29` "Flying soon? Get my pet ready to fly" → "Flying soon? Check your trip".
+    - `app/login/page.js:161`.
+    - `components/PetProfileExperience.js:402`.
+    - `components/StateGuide.js:79`.
+    - `components/TripHero.js:62,100` (looks unused; fix it or remove it).
+  - Also "Plan my trip" in `app/faq/page.js:28` and `app/airlines/[airline]/page.js:37` → "Check your trip".
+  - In the header menu, the item's sub line "Get my pet ready to fly: what your airline and destination need, step by step." (`SiteHeader.js:43`) can become "What your airline and destination need, step by step."
+- Leave the in-quiz step button "See my trip" (`app/assessment/page.js:614`). It's a Next button inside the trip check, not a link to it.
+- Keep **"Make your pet's passport"** as the primary homepage CTA.
+- Keep the paid buy button **"Get my Travel Pass"**. The existing-member variant still says **"Unlock my Travel Pass · $14.99 USD"** (`app/assessment/page.js`, member branch). Aligning it to "Get my Travel Pass" matches the approved rule ("The trip-check button says just 'Get my Travel Pass'", ef5d7fa item 2). Keep the member price visible as a line above the button (e.g. "Travel Pass · $14.99"), so members still see what they'll pay.
+
+**2. Shorten the homepage**
+- Remove the separate **"Some trips need a little more preparation."** box (under the price cards). The Travel Pass card and the FAQ already say which trips need one.
+- Cut **"Everything about them. All in one place."** to **three** strong benefits.
+- Cut the **Pet Vault pricing card** to **four benefits plus "Cancel anytime"**. Keep "Service dog? Your DOT form, filled in for every trip" as one of the four, because it carries the DOT-in-Pet-Vault rule.
+- **Keep** the everyday-use section ("Not just for flights. For every day with them.").
+- Don't repeat the same Pet Vault benefits across sections. Each benefit should appear once among the "Everything about them" bullets, the everyday tiles and the price card. Suggested split:
+  - "Everything about them": identity and passport, QR / lost pet, reminders.
+  - Everyday tiles: vet/groomer/boarding, check-in, lost tag.
+  - Price card: a short summary plus the DOT form and "Cancel anytime".
+
+**3. Warmer copy (verbatim, approved)**
+- Animal cards supporting line ("Every pet has a place here."): **"Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport."**
+- Everyday-use supporting line ("Not just for flights. For every day with them."): **"The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them."**
+
+**After you ship:** I'll verify the final mobile (iPhone 14) and desktop versions:
+- Every "Check your trip" destination.
+- The removed box, and the bullet counts.
+- Pricing and checkout lines unchanged.
+- DOT form and Travel Pass eligibility unchanged.
+- No "free" or "soon" regressions.
+
+**Still open, not part of this change:**
+- Business Premium ($249/mo for "Everything in Featured" + a badge): Nima to decide.
+- Nima's OK on the DOT-form terms line (`app/terms/page.js:43`).
+
+Claude: implement the above, then post "Ready for testing."
+
 ### Sisqo: live check of the homepage rewrite + consistency pass (9377a60) (Nov 29, 2026, 2:30 PM PT)
 
 **What shipped:**
