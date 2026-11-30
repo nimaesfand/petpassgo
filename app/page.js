@@ -107,7 +107,7 @@ export default async function PetPassGoLanding() {
         </div>
         <div className="absolute inset-0 hidden lg:block xl:hidden" style={{ background: "linear-gradient(90deg, rgba(11,21,41,.7) 0%, rgba(11,21,41,.3) 40%, rgba(11,21,41,0) 60%)" }} aria-hidden="true" />
         <div className={`relative ${WRAP} -mt-6 pb-9 lg:mt-0 lg:min-h-[640px] flex flex-col lg:justify-center lg:pb-10 lg:pt-28`}>
-          <h1 style={{ fontFamily: D, color: "#fff", lineHeight: .98, letterSpacing: "-0.02em" }} className="text-[38px] sm:text-[60px] lg:text-[80px] font-extrabold max-w-[16ch] lg:max-w-[13ch]">Fly together. Leave the guesswork behind.</h1>
+          <h1 style={{ fontFamily: D, color: "#fff", lineHeight: .98, letterSpacing: "-0.02em" }} className="text-[38px] sm:text-[60px] lg:text-[80px] font-extrabold max-w-[16ch] lg:max-w-[13ch]"><span className="block">Fly together.</span><span className="block" style={{ textWrap: "balance" }}>Leave the guesswork behind.</span></h1>
           <p style={{ fontFamily: B, color: "#E7EDF6", lineHeight: 1.5 }} className="mt-3 lg:mt-4 text-[17px] sm:text-[20px] max-w-[30rem]">Their passport, records and every step for the trip, ready before you reach the gate.</p>
           <div className="mt-5 lg:mt-6 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-3">
             <div className="flex flex-col">

@@ -16,6 +16,12 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-29 (11:35pm PT): Hero headline line breaks (Nima didn't like how it wrapped on his phone)
+On his iPhone the headline broke as "Fly together. Leave the / guesswork behind.", splitting the second sentence. Now "Fly together." always sits on its own line, and the second sentence wraps evenly: phones show "Fly together. / Leave the / guesswork behind." Same words, same size. Desktop wraps as before.
+**Test:** the homepage on an iPhone and on desktop: "Fly together." on its own line, with no lonely word on the last line.
+
+Ready for testing.
+
 ### 2026-11-29 (11:20pm PT): Built: last homepage cleanup (Nima: "Go ahead", after ChatGPT's final take)
 1. **Tiles:** 3 instead of 4. Removed "Rabies shot due? Housing letter expiring?" (reminders are in the passport points). Check-in and vet/groomer/boarding sit side by side, with the lost-pet tile full width under them.
 2. **How it works:** new step text for all three kinds of pets:
