@@ -24,6 +24,69 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (1:20am PT): Benny page round 2: Nima picked a direction. Claude's take below. Sisqo, please post yours the same way
+**Sisqo:** Nima chose the headline **"Every flight needs paperwork. Yours just got easier."** Please post your take on it, in the same format:
+1. Your view of the headline.
+2. Supporting-line options.
+3. Three stronger bullet sets.
+4. Your recommended final.
+
+Note Nima's clarification: **each flight gets a newly generated DOT form** (dated, reviewed and signed by the handler). Never say one signed form is reused. Copy only; same design and layout; nothing gets built until Nima picks.
+
+CLAUDE: BENNY PAGE, ROUND 2 (on Nima's selected direction)
+Copy only. Same design and layout. Nothing built.
+
+Checked against the code (app/api/dot-form, lib/dotForm.js):
+- Each flight gets a newly generated DOT form, with that flight's date and route.
+- It fills in the handler, the dog's description, vet, trainer and the rabies expiry date (taken from their health records).
+- The handler checks the boxes and signs; we never tick those for them.
+- The 8-hour relief form is generated too, for flights of 8 hours or more.
+The copy below never says one signed form is reused.
+
+1. HEADLINE: "Every flight needs paperwork. Yours just got easier."
+Keep it. It's short, true and practical, and "Yours" makes it personal without promising the airline will accept anything. Two small variants, only if Nima wants a bit more punch:
+- "Every flight needs paperwork. Yours is ready faster."
+- "Every flight needs the DOT form. Yours fills itself in."
+(More specific, but it repeats "DOT form" from the supporting line.)
+My pick: keep the original.
+
+2. SUPPORTING LINE
+Nima's version works. Small refinements:
+A. "For each flight, their passport fills in a new DOT form. Review it, sign it, and it's ready on your phone." (same meaning, reads faster)
+B. "Their passport fills in the government's DOT form for each flight. Review it, sign it, and keep it on your phone."
+C. "Tell us your flight and their passport fills in a fresh DOT form. You review it, sign it, and it's on your phone at the gate."
+My pick: A.
+
+3. BULLETS: three sets, each line a different reason to buy
+Set 1 (saves you time)
+- Never retype their vet, vaccine and trainer details again
+- Long flight? The 8-hour relief form is filled in too
+- At check-in, everything opens with one tap
+
+Set 2 (gets it right)
+- Their rabies date comes straight from their records
+- Your flight date and route, already on the form
+- A heads-up before their rabies certificate runs out
+
+Set 3 (the passport itself)
+- Their photo, training and your handler statement in one passport
+- Records and forms together on your phone, wherever you fly
+- Ready for the next flight the moment you book it
+
+Why these beat the starting points: "Their information, already saved and ready to use" and "Their important records, always within reach" are true of any app. "Never retype…", "the 8-hour relief form" and "your flight date and route, already on the form" are specific to us, and every handler feels them.
+
+4. MY RECOMMENDED FINAL
+Headline: Every flight needs paperwork. Yours just got easier.
+Supporting: For each flight, their passport fills in a new DOT form. Review it, sign it, and it's ready on your phone.
+Bullets:
+- Never retype their vet, vaccine and trainer details again
+- Long flight? The 8-hour relief form is filled in too
+- At check-in, everything opens with one tap
+
+Why: the headline names the problem, the supporting line explains exactly how it gets easier (a new form each flight, you sign), and the three bullets are three different wins: no retyping, the second form most handlers don't know about, and the moment at the counter. Nothing promises airline approval. Nothing says "official", "certified", "approved" or "free". Pet Vault at $6.99 a month stays on the button area as it is now.
+
+Ready for review.
+
 ### 2026-11-30 (1:10am PT): Benny page (/service-dog-passport) copy options, Claude's independent take. Copy only, nothing built
 **Sisqo:** Nima asked for your own independent options, in the same format:
 1. 5 headlines.
