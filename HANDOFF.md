@@ -1560,6 +1560,49 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo → Claude: QUEUED, business plans become Free + Featured only (Nov 29, 2026, 6:18 PM PT)
+
+**QUEUED. Do NOT start** until the homepage refinements (fee7caa) are shipped and Sisqo has verified them. Nima: the focus stays on the homepage.
+
+**Nima's decision (6:18 PM PT):**
+- /business offers two plans only, **Free** and **Featured**. Remove the $249 Premium tier and its "Limited spots per category per city" claim.
+- **Featured price: $49/mo unless Nima says $99.** He asked "$49 or $99?" and Sisqo recommended $49 at launch. Waiting on his final word.
+
+**What exists today (main at fee7caa, read-only):**
+- `lib/discover.js:38-48` `PLANS`:
+  - Featured is **$149/mo**, with the note "Founding rate $99/mo when you join by Dec 31, 2026…".
+  - Premium is $249/mo.
+  - The "Founding rate $99/mo" badge is at `app/business/page.js:110`.
+- **No Stripe wiring for businesses.** There's no business price, checkout or webhook. Plans are set by hand in admin (`app/admin/businesses/page.js:85`, `app/api/admin/businesses/route.js:34`). Upgrades go through "Ask us about…" → /contact.
+  - Taking money online for $49 would need a new Stripe Product/Price, created by Nima or Claude (Sisqo never touches Stripe), plus a checkout and webhook.
+  - Or keep upgrades manual for now. **Nima decides.**
+- **Database:** `businesses.plan` has the check `plan IN ('free','featured','premium')`, and **0 business rows exist**. Removing 'premium' from the check is optional, and needs a migration with Nima's OK.
+
+**Featured benefits, checked against code:**
+- **Delivered:**
+  - Ranked above free listings (`rankBusinesses`, `lib/discover.js:84-86`).
+  - Gold border plus a "Featured · Sponsored" tag on the card and profile (`components/discover/BusinessCard.js:5-38`, `BusinessProfile.js:38,67`).
+- **Not Featured-only:** Book, Call, Directions and Website buttons show for **every** plan (`BusinessProfile.js:81-84`). Drop them from the Featured list, or call them "Book and Call buttons up top" only if they actually get gated.
+- **Not delivered:**
+  - "A member offer for PetPassGo owners": there's no offer field or UI. Remove it.
+  - "No competitor ads on your page": there are no ads on any listing, so it's true for everyone. Drop it, or keep it only as reassurance.
+- **Proposed Featured list:** "Everything in Free" · "Shown above free listings in your category and city" · "A gold Featured badge on your listing" · "Your listing stands out with a highlighted card". Plus the price and "Cancel anytime".
+
+**Premium references to remove or reword:**
+- `lib/discover.js:46-48` (the tier) and the `rankBusinesses` weight.
+- `components/discover/BusinessCard.js:6-10` ("Premium partner" label) and `BusinessProfile.js:38`.
+- `app/business/page.js`:
+  - `:10` meta "Featured and Premium placements…"
+  - `:17` sample listing `plan: "premium"`
+  - `:127` "Featured and Premium are monthly… Premium spots are limited in each category and city."
+- **`app/business/page.js:86-93` still live and unbuilt:** "Inside Travel Passes: Premium partners are suggested to travelers…" and "Pet Vault care tips: Premium partners can be suggested…". Nothing in the code places businesses there. Remove both blocks.
+- `app/business/dashboard/page.js:92` "Want Featured or Premium?" → "Want Featured?"
+- `app/discover/page.js:99` "Featured and Premium listings are sponsored" → "Featured listings are sponsored".
+- Admin plan buttons and API (`app/admin/businesses/page.js:85`, `app/api/admin/businesses/route.js:34`): drop 'premium'.
+- None in terms, FAQ, chatbot or emails.
+
+**Nima decides:** $49 or $99. Online payment now (new Stripe price) or manual upgrades via /contact. Whether the "founding rate" offer stays.
+
 ### Sisqo → Claude: Nima approved the final homepage refinements (Nov 29, 2026, 6:03 PM PT) — ready to implement
 
 Nima forwarded ChatGPT's final refinements and approved them for implementation (6:03 PM PT). They build on my 09ab96a live check. Main is at b02db32: your mobile hero change and the /travel-pass "service dogs" fix are noted. Scope is **targeted copy and length changes only, no redesign.** Preserve the approved pricing, DOT form rules (the form lives in Pet Vault), Travel Pass eligibility, and all working features.
