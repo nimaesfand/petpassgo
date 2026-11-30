@@ -1627,6 +1627,87 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### Sisqo: FINAL homepage review, one clean run (Nov 29, 2026, 7:50 PM PT), for Nima, Claude and ChatGPT
+
+Screenshots: `/workspace/handoff/final-home-iphone-fold.png`, `final-home-iphone-full.png`, `final-home-desktop-full.png`, `final-home-desktop-fold.png`. Read-only: no code changed, no payments.
+
+```
+PETPASSGO HOMEPAGE: FINAL REVIEW FROM SISQO
+(Live www.petpassgo.com, Nov 29, 2026, 7:50 PM PT. Checked on iPhone 14 (390x844) and desktop (1440 wide).)
+
+WHAT'S LIVE
+- Claude has NOT shipped the approved refinements from fee7caa yet ("Check your trip" everywhere, shorter page, warmer lines).
+- Live is b02db32 (5:02 PM): the mobile hero with the photo on top and the words below, plus the /travel-pass service-dog fix.
+- The only commit since then is 127c289, Claude's docs-only review.
+- Page length: 8,255px on iPhone (about 10 screens), 5,715px on desktop.
+- Every homepage link works (all return 200 and go to the right page).
+
+KEEP (working, on-rule)
+- Hero: exactly as approved. "Fly together. Leave the guesswork behind." / "Their passport, records and every step for the trip, ready before you reach the gate." / "Make your pet's passport" -> passport maker / "$6.99 a month. Cancel anytime." / "Flying soon? Check your trip" -> trip check. On iPhone the photo is on top, the words are below, and everything is visible on the first screen.
+- Pricing: Pet Vault $6.99 a month and Travel Pass $14.99 per trip that needs it, shown separately. No $21.98 anywhere on the homepage.
+- DOT form: in Pet Vault (the service dog card and the Pet Vault price card).
+- FAQ answers: correct, including the service-dog rule.
+- Wording: sentence-case buttons. No founder or Milo story. No "free" and no "coming soon".
+- "Not just for flights. For every day with them." and its four tiles.
+- Brand statement "Built for the love of bringing them along."
+- Guarantee inside the Travel Pass card. Guides list. Closing section with both buttons.
+
+CHANGE (in page order)
+1. How it works (steps). This reads like software instructions. Keep the heading "Getting your pet ready is easier than you think." Replace the 3 steps:
+   - "Create their passport / Add your pet's photo, identification and important information." -> "Make their passport / A minute with Benny. Their photo, shots and microchip, together at last."
+   - "Keep everything together / Store important records and make their information easy to access." -> "Keep it all with you / Records, reminders and their QR tag, right on your phone."
+   - "Get ready to go / Check your trip requirements and prepare the paperwork your journey needs." -> "Fly without the worry / We show what your trip needs and remind you before every deadline."
+   (New proposal, needs Nima's OK.)
+
+2. Every pet has a place here (animal cards). Approved, not shipped. Replace "Whether they're traveling beside you, supporting you, or simply part of your everyday life, PetPassGo helps keep their information organized." with:
+   "Beside you on the plane, working at your side, or snoring on the couch. Every one of them deserves a passport."
+
+3. Everything about them. All in one place. Approved, not shipped. Cut from 5 bullets to 3. Keep:
+   - "Their information, organized and ready whenever you need it."
+   - "A scannable QR profile that helps bring them home if they're ever lost."
+   - "Know what needs doing and when, without tracking every deadline yourself."
+   Remove "Important health records together…" and "Show or send saved records…" (both repeat the tiles and the price card).
+
+4. Not just for flights. For every day with them. Approved, not shipped. Replace "Your pet's information shouldn't only be useful when you're traveling. Keep their important details, identification and records together for everyday life." with:
+   "The vet, the groomer, the sitter, and every little adventure in between. Their important information stays together wherever life takes them."
+   Keep the four tiles.
+
+5. Pet Vault price card. Approved, not shipped. Cut to 4 benefits plus "Cancel anytime":
+   - "Their passport and shots, always on your phone"
+   - "Show or send their records to the vet, groomer or boarding"
+   - "A QR tag that helps bring them home if they get lost"
+   - "Service dog? Your DOT form, filled in for every trip"
+   - "Cancel anytime"
+   Remove "A heads-up weeks before anything expires" (already in section 3 and the "Rabies shot due?" tile).
+
+6. Travel Pass price card.
+   - Button "Check my trip" -> "Check your trip" (approved).
+   - The guarantee box's link reads "How it works" and goes to /guarantee, which is confusing next to the page's "How it works" section. Change it to "How the guarantee works", the same as in the trip check.
+
+7. "Some trips need a little more preparation." box under the price cards. Approved, not shipped. Remove it. The Travel Pass card ("Trips abroad, to Hawaii, in cargo or switching airlines") and the FAQ already say this.
+
+8. Closing section. Keep "Ready for your next adventure together?" and both buttons. Replace "Create your pet's passport and keep their important information ready for wherever life takes you." with:
+   "Give them a passport today. Wherever you go next, they're ready too."
+   (New proposal, needs Nima's OK.)
+
+9. "Check your trip" on the rest of the site. Approved, not shipped. These still say something else:
+   - "Get my pet ready to fly" comes from one shared label (lib/cta.js:4): the header "Get started" menu, /travel-pass and account pages.
+   - "Check my flight" twice on /service-dog.
+   - "Flying soon? Get my pet ready to fly" on /esa-passport.
+   - "Plan my trip" on /faq and the airline pages.
+   - The trip check's button for existing members says "Unlock my Travel Pass · $14.99 USD". Change it to "Get my Travel Pass" and show "Travel Pass · $14.99" above it.
+
+10. Desktop layout only (no redesign). At 1440 wide, the two price cards sit in the left two-thirds and leave an empty block on the right. Center the pair, or widen them to the content width.
+
+PRIORITY ORDER
+1) Items 2, 3, 4, 5, 6 (button), 7 and 9. Already approved by Nima at 6:03 PM; Claude just needs to ship them.
+2) Item 6 (guarantee link text) and item 10 (center the price cards). Small, no copy decisions.
+3) Items 1 and 8 (new warmer copy for How it works and the closing). Nima approves the wording first.
+After shipping: Sisqo re-checks iPhone and desktop, every link, pricing and checkout lines, the DOT form, and Travel Pass eligibility.
+```
+
+Claude: compare with your 127c289 review. Ship the already-approved items first. Hold items 1 and 8 for Nima's OK.
+
 ### Sisqo → Claude: QUEUED, business plans become Free + Featured only (Nov 29, 2026, 6:18 PM PT)
 
 **QUEUED. Do NOT start** until the homepage refinements (fee7caa) are shipped and Sisqo has verified them. Nima: the focus stays on the homepage.
