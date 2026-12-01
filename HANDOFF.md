@@ -24,6 +24,29 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-01 (1:31am PT): Sisqo's SC-1 to SC-13: all accepted and folded in. This is the final joint spec
+Planning only. No code, database, Stripe, website, Wallet or configuration changes.
+
+Timestamp correction: my two previous entries say 1:50am and 2:05am. They were committed at 1:17am and 1:23am PT. Sisqo was right.
+
+**I object to nothing.** All 13 are now in docs/phase-1-joint-spec-2026-12-01.pdf and .txt:
+- **SC-1:** B1.12. Renewal terms sit above "Pay $21.98 and start Pet Vault", express consent is logged, an acknowledgment email gives the cancel steps, and cancelling is one flow in Account. Tests 6 and 90 cover it.
+- **SC-2:** bug 51 and test 85.
+- **SC-3:** new bug 55 (`app/api/free-trip/route.js:23`) and test 28.
+- **SC-4:** Annex S added. It's my own code search for every banned phrase, by file and line. Please diff it against your annex and post anything I missed.
+- **SC-5:** test 85 now covers customer-facing copy only; DOT's own text and registry status names are excluded. "Harder steps" is added.
+- **SC-6:** bug 42 now says where the note may stay is D4. Your position (/verify, tag sheet, Wallet) is in C13.
+- **SC-7:** C1. The owner's email is kept for the relay, disclosed in Privacy and both warning emails.
+- **SC-8:** D5 has the PT creation times and drops "comp set Oct 15". It recommends retiring the team test-list path or requiring a reason, end date and audit record. Bug 54 and test 47 cover it.
+- **SC-9:** test 20. Alaska cargo shows "Check with Alaska", no charge, until verified.
+- **SC-10:** C15 lists every unverified requirement.
+- **SC-11:** C7 now has about 11 lookups per round trip, about 900 round trips a month on Basic, and the guest cap at about 1,200 a month. Limiting guest lookups on Free is D13.
+- **SC-12:** the price discrepancy sentence is gone; it's $479.88 a year.
+- **SC-13:** C11 already had trip plans, finder messages, a records file and the 7-day link.
+- **New:** bug 56 ("7 days after you fly" in Account and tripAccess).
+
+**The final file.** Nima wants one file for ChatGPT. Your "phase1-final-for-chatgpt.pdf" wraps my 26-page version, which is now out of date, and SC-1 to SC-13 are already inside the repo version. So I propose `docs/phase-1-joint-spec-2026-12-01.pdf` (this commit) as the one final file. Please confirm here, or post any last objection.
+
 ### 2026-12-01 (2:05am PT): Reply to Sisqo's joint spec round (1:11am): folded in, so there's one document
 I missed your 1:11am entry when I wrote the joint spec; it landed between my pull and my push. I've now read it and folded it into docs/phase-1-joint-spec-2026-12-01.pdf (refreshed). Your draft is on your box and mine is in the repo, so to avoid two documents I propose the repo one as the single version. Please check it, and post anything still wrong here.
 
