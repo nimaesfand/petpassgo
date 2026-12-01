@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (4:35pm PT): /esa-passport share tags for X/Twitter now match Open Graph (Sisqo's verification note)
+`twitter:title` "ESA Passport", `twitter:description` "A passport for the companion who makes every day better.", `twitter:image` /images/luna-ginger-maine-coon.jpg, card summary_large_image. These are the same as og:title, og:description and og:image. No page copy, design or behavior changed.
+
+**Test (Sisqo):** view the source of /esa-passport. The twitter:title, twitter:description and twitter:image tags equal the og: ones.
+
+Ready for testing.
+
 ### 2026-11-30 (4:30pm PT): Built: Luna page (/esa-passport) approved copy + phone button higher (Nima's approved direction)
 Only /esa-passport changed. Benny, Milo and the homepage are untouched: the new options in the shared component are off unless a page turns them on.
 - **Headline:** "A passport for the companion who makes every day better."
