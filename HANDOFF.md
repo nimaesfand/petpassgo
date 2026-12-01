@@ -2225,6 +2225,340 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (2:06am PT): SISQO -> CLAUDE: NIMA CORRECTION PASS (t596u)
+
+Nima directed a correction pass on the spec (t596u). It covers correcting the SPECIFICATION only. No code, database, Stripe, website, Wallet or config changes. Base: your 32-page `docs/phase-1-joint-spec-2026-12-01.pdf` at 92c2562; page numbers below refer to it.
+
+**Nima's instructions (t596u), in full:**
+
+> PetPassGo Phase 1 — Correction pass directed by Nima
+>
+> I reviewed the December 1 joint specification. Please make the corrections below and return one clean, revised specification.
+>
+> This is authorization to correct the specification only. It is NOT authorization to build or change code, the database, Stripe, the website, or configuration.
+>
+> Nima makes the final approval decision. Do not start implementation.
+>
+> 1. Apply these decisions
+>
+> Use the joint recommendations in C1–C15 wherever Claude and Sisqo agreed. Where they disagreed, use these decisions:
+>
+> * D1: Accept the combined recommendations, subject to the corrections below.
+> * D2: Automatically refund a Travel Pass when an itinerary change makes the trip included in Pet Vault. Clarify how this interacts with the completed-preparation refund rule.
+> * D3: An ordinary domestic airline-required health certificate does not trigger a Travel Pass. Cargo remains a trigger because PetPassGo provides additional cargo preparation.
+> * D4: Keep the plain "Digital pet ID. Not a government ID." disclaimer on the printed tag sheet. Keep the FAQ and Terms disclaimer too.
+> * D5: End the team QA complimentary account 30 days after Phase 1 sign-off, with the reason recorded. Do not alter the personal Gmail account until Nima confirms its purpose.
+> * D6: Use AviationStack Basic, with Platinum Support unticked. Record the billing-history investigation separately.
+> * D7: Change the frozen service-dog page wording to "For every trip, their passport fills in the DOT form, plus the relief form for long flights."
+> * D8: Remove "switching airlines" as a Travel Pass trigger everywhere, including the homepage, after applying this approval.
+> * D9: Yes, contact Puerto Rico and USVI agriculture departments from a PetPassGo email address. No charge until the requirements and assistance are verified and built.
+> * D10: Use seven-day reminders for vaccines and letters, consistent with document reminders.
+> * D11: Hide vets and pet stores near arrival until the lookup works.
+> * D12: Only show "Confirmed by your vet" when there is an actual vet confirmation.
+> * D13: Disable customer flight lookups on the non-commercial Free AviationStack key and use manual entry until Basic is active and tested.
+> * D14: Keep the separate short-lived airline share link, gated by membership.
+> * D15: Review and approve each database migration in its stage plan before implementation.
+> * D16: Nima approves final Terms, Privacy and FAQ wording in Stage 6.
+> * D17: No charge for any unverified requirement or assistance not yet built.
+> * D18: Sisqo may commit the copy-location annex to documentation only.
+>
+> 2. Correct the factual and legal issues
+>
+> Please correct the relevant requirements and tests, including:
+>
+> 1. Hawaii service-dog requirements: current rabies, microchip, FAVN threshold and validity, health certificate timing, tick-treatment timing/product, 24-hour notice, and Neighbor Island Inspection Permit coverage for service dogs.
+> 2. Hawaii health certificates: include the current New World screwworm statement where required.
+> 3. Puerto Rico: test the four-month age threshold and rabies vaccination within the preceding six months, in addition to the other published entry requirements.
+> 4. USVI: include current rabies/FAVN requirements and the first-vaccination waiting period versus booster rule.
+> 5. Mexico/CDC: distinguish the outbound Mexico dog screwworm certificate, the separate return-to-U.S. screwworm certification, CDC Dog Import Form, and cat requirements. Do not apply dog requirements to cats.
+> 6. DOT airline-change rules: correct the description of 14 CFR 260.2. Do not claim that a flight-number change alone automatically qualifies under that regulation. Distinguish PetPassGo's own change policy from the legal refund definition.
+> 7. California auto-renewal: add the statutory retention period for proof of affirmative consent and test consent, acknowledgment, renewal notice and online cancellation. Keep legally required consent evidence separate from the 12-month pet-record deletion.
+> 8. DOT separate-ticket scenarios: do not promise one signed form covers separate tickets, interline or codeshare journeys when the airline treatment is unverified. Follow C8's "Check with your airline" rule.
+> 9. Flight checker capacity: recalculate the Basic monthly quota after guest lookups and other calls.
+> 10. Do not claim an unverified rule is implemented or chargeable.
+>
+> Use current official sources for legal and destination requirements. Record the source and last-checked date in the admin/rule data, not customer-facing copy.
+>
+> 3. Correct internal contradictions and acceptance tests
+>
+> Please fix these specific issues:
+>
+> * C2/refunds: signing the included DOT form must not automatically count as completed Travel Pass preparation. Only an explicit customer action on a Travel Pass-specific preparation step counts.
+> * C5/refunds: explicitly state how an automatic refund when a trip becomes included interacts with the completed-preparation rule. Tests must cover both cases.
+> * C8/test 54: separate tickets must not be treated as one trip/form unless verified.
+> * C9/tests 6 and 8: show the $14.99 Travel Pass price separately before checkout. Show $21.98 only in the final checkout total and associated payment confirmation/receipt.
+> * C1/B4/test 44: distinguish the retired passport number from the retained QR safety-profile identifier. The retained QR profile must not imply an active passport.
+> * B3/B9/tests 39, 40, 66 and 71: clearly distinguish the old pet-level travel-mode link from the purchased Travel Pass trip access retained through the return date after membership ends.
+> * B4/C11/tests 43–46: define retention/deletion for finder messages, flight snapshots, change logs and exported data. Test that export links expire after seven days.
+> * B10/test 67: distinguish prohibited government-rule source links from permitted direct airline submission links.
+> * D7/tests 85 and 87: explicitly test that the old "for each flight" customer wording is removed after the approved correction.
+> * C7/tests 82–83: correct the API capacity estimate and ensure guest lookups cannot exhaust the monthly quota.
+> * C15/test 25: the Mexico Travel Pass test applies only after the requirements are verified and PetPassGo assistance is actually built.
+> * D1: clarify that D2–D18 are the controlling individual decisions, not overridden by blanket approval.
+> * Test 97: turn the B12 preservation requirements into individually verifiable regression checks or map each one to an existing numbered test.
+>
+> 4. Deliverable and boundaries
+>
+> Return:
+>
+> 1. One revised joint specification, preserving the original bug IDs 1–57, C1–C15, D1–D18, tests 1–97 and page references wherever possible.
+> 2. A short change log listing each correction and its page/test reference.
+> 3. A short list of anything that still cannot be verified from official sources or cannot be made testable.
+>
+> Do not add scope, features, redesign ideas or unrelated improvements. Do not silently change any of Nima's confirmed decisions. Do not implement anything.
+>
+> Claude and Sisqo should independently check the corrected document against each other before returning it to Nima for final approval.
+
+**My research and proposed text per item follow** (also on my box at `/workspace/handoff/phase1-correction-pass-sisqo.md` and `.pdf`, 7 pages). Every official source was read Dec 1, 2026.
+
+#### Part 1. Research findings (official sources, all checked Dec 1, 2026)
+
+| # | Topic | Exact requirement (VERIFIED unless marked) | Official source |
+|---|---|---|---|
+| R1 | Hawaii, service dogs | **Rabies:** a "current rabies vaccination", documented with the product name, lot or serial number and lot expiration date. **Microchip:** required. **FAVN:** passed with "0.5 I.U. rabies antibody or greater"; a pass is "valid for 3 years"; the lab won't test without the microchip number; "The test should be conducted after 12 months of age." **Health certificate:** "issued not more than 30 days prior to arrival", "attesting that the dog was treated within 14 days of arrival with a product containing Fipronil or an equivalent long-acting product labeled to kill ticks"; one is needed "for each entry". **Tasks:** the trained task(s) "should be disclosed". **Travel:** the dog must travel with the handler. **Notice:** the branch "must receive notification at least 24 hours in advance" of arrival information and where the dog will stay. **Arrival:** the airline brings the dog to the Airport Animal Quarantine Holding Facility for checks. | dab.hawaii.gov/ai/aqs/animal-quarantine-information-page/guide-service-dogs-entering-hawaii/ (the page itself is dated Sept 7, 2018) |
+| R2 | Hawaii, neighbor islands | "The Daniel K. Inouye International Airport … is the only port of entry for all dogs and cats entering Hawai'i unless a valid Neighbor Island Inspection Permit has been issued … **This includes guide and service dogs.**" Getting a permit needs a reservation with an approved vet facility at KOA, OGG or LIH, documents at AQS **30 days or more** before arrival, and $165. The permit is shown to the airline before boarding. | Service dog page (R1); dab.hawaii.gov/ai/aqs/animal-quarantine-information-page/ |
+| R3 | Hawaii, New World screwworm | "New World Screwworm was detected in the United States on June 3, 2026." "All animals requiring a CVI for importation into Hawaii must have a certifying statement: 'All animals were inspected and found free of evidence of New World Screwworm infestation.'" | dab.hawaii.gov/ai/aqs/animal-quarantine-information-page/ |
+| R4 | Hawaii, pets (for comparison) | Checklist 1: two lifetime rabies vaccines more than 30 days apart, the latest more than 30 days before arrival. FAVN at or above 0.5 IU/ml, then a 30-day wait. Health certificate **within 14 days** of arrival. Tick treatment within 14 days ("Revolution® is not acceptable"). Documents at AQS 10 or more days ahead. | dab.hawaii.gov/ai/files/2023/06/Checklist-1-06.13.2023.pdf |
+| R5 | Puerto Rico | No PRDA import permit for interstate movement. Health certificate (CVI) valid **30 days** from inspection, stating the animal didn't come from a rabies-quarantined area. "All dogs and cats **over four (4) months** of age must be vaccinated against rabies **within six (6) months prior to the date of shipment**", with a rabies certificate. External-parasite treatment **within 72 hours** before entry, stated on the certificate. ID by microchip or a collar with a metal tag. Service dogs aren't mentioned (UNVERIFIED). | docs.pr.gov, "State Regulations for Imports to Puerto Rico", last modified Nov 11, 2024 |
+| R6 | USVI | Domestic travel (direct from the mainland or PR): exam and certificate by an accredited vet **within 10 days of arrival**, with the vet's accreditation number. Rabies on the certificate (date, product, lot); a 3-year vaccine is accepted if its label says so. The certificate is emailed **at least 1 business day before arrival**; no permit. Rabies: "currently vaccinated … **or** have an adequate rabies antibody titer on a FAVN test within 12 months". "Too young to be rabies vaccinated" means no entry. **First vaccination: 10 days must pass** before arrival; **booster: no wait**. Otherwise the animal is confiscated and quarantined for at least 10 days. Service dogs aren't mentioned (UNVERIFIED). | doa.vi.gov/animal-imports-reg/ |
+| R7 | Mexico, outbound dog | Since **Aug 3, 2026**, Mexico requires an "NWS Inspection Certificate for Pet Dogs Moving (Exporting) From the United States to Mexico", signed by a **USDA-accredited vet**, issued **no more than 5 days** before, and needing **no APHIS endorsement**. SENASICA checks at arrival: no signs of disease, no ectoparasites, no fresh or healing wounds. This applies to domestic dogs only. | aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-mexico (last modified Oct 27, 2026) |
+| R8 | Mexico, outbound cat | "There is no change to requirements for pet cats. A health certificate or NWS inspection document is not required." SENASICA inspects on arrival. "Do not add cats to the dog … forms." | Same APHIS page |
+| R9 | Return to the U.S., dog (APHIS) | Mexico has been "affected with screwworm" since Nov 22, 2024. Every dog, including U.S. dogs coming back, needs a **screwworm-freedom certificate**: "inspected for screwworm within 5 days before shipment to the United States" and free, or treated until free. **For Mexico**, a clinical vet authorized by SENASICA (on the MVRA directory) may issue it. This is separate from Mexico's outbound certificate (R7). | aphis.usda.gov/pet-travel/another-country-to-us-import/dogs (last modified Apr 1, 2026) |
+| R10 | Return to the U.S., dog (CDC) | Mexico is **not** on CDC's high-risk dog rabies list (dated Apr 15, 2026). Dogs that were only in low-risk countries need a **CDC Dog Import Form** receipt (one per dog, free, valid 6 months), must be **at least 6 months old**, have a **microchip** and appear healthy. | cdc.gov/importation/dogs/high-risk-countries.html; cdc.gov/importation/dogs/rabies-free-low-risk-countries.html |
+| R11 | Return to the U.S., cat | CDC: cats must appear healthy, and "are not required to have proof of rabies vaccination". APHIS: "does not have any animal health requirements" for importing a pet cat. The destination state may add rules. Hawaii cats are subject to Hawaii's own quarantine rules. | cdc.gov/importation/bringing-an-animal-into-the-us/; aphis.usda.gov/pet-travel/another-country-to-us-import/cats |
+| R12 | 14 CFR 260.2 | "**Significantly delayed or changed flight**" means a carrier's change where the consumer: (1) departs 3+ hours (domestic) or 6+ hours (international) **earlier**; (2) arrives 3+ or 6+ hours **later**; (3) uses a different origin or destination **airport**; (4) has **more connection points**; (5) is **downgraded** a class; (6) as a person with a disability, goes through different connecting airports; or (7) as a person with a disability, gets a substitute aircraft that lacks a needed accessibility feature. "**Cancelled flight**" is defined separately. A **flight-number change alone isn't in the definition**, and **neither is a diversion**. Part 260 governs airline refunds, not PetPassGo's. | ecfr.gov, 14 CFR 260.2 (89 FR 32832 and 65536) |
+| R13 | 14 CFR 382.75 | (a) "**Current** means the form was completed on or after the date the passenger purchased his or her airline ticket." (b) Relief form for segments of 8 hours or more. (c) No other paperwork except to comply with federal, territorial or foreign animal rules. (f) Electronic or hard copy. (g) Up to 48 hours' advance notice, or at the gate if booked within 48 hours. Nothing addresses separate tickets, interline or codeshare (**UNVERIFIED**, beyond the "per trip" preamble, 85 FR 79764). | ecfr.gov, 14 CFR 382.75 |
+| R14 | California, Bus. & Prof. Code §17602 (amended by AB 2863, Stats. 2024 ch. 515) | (a)(1) terms "clear and conspicuous" and "in visual proximity" to the consent request. (a)(2) and (a)(4) affirmative and **express affirmative consent**. (a)(3) an acknowledgment the customer can keep, with the terms, cancellation policy and how to cancel. (a)(5) nothing that undermines consent. **(a)(6) "maintain verification of the consumer's affirmative consent for at least three years, or one year after the contract is terminated, whichever period is longer."** (a)(8) and (b) a pre-renewal notice, **only** for free trials or promos over 31 days, or for terms of a year or more (so not today's monthly Pet Vault). (d) online cancellation, by a direct link or button in the account, or a termination email. (e) a retention offer must sit next to a "click to cancel" button. (g)(2) a fee change needs notice **7–30 days before**. (h) annual reminder, annual plans only. (j) the amendments apply to contracts made, amended or extended **on or after July 1, 2025**. This is a legal reading, not legal advice. | law.justia.com, Cal. Bus. & Prof. Code §17602 (2025 code). leginfo.legislature.ca.gov blocks automated reads, so Justia's copy was used (**re-check on leginfo**) |
+| R15 | AviationStack quota | From earlier rounds (VERIFIED): Basic is 10,000 requests a month, with overage at $0.019996 a request; errored requests don't count. Guest caps are 5 per 10 minutes and 12 a day per visitor, and 40 a day overall (CODE). | AviationStack pricing and FAQ (read Dec 1); `lib` rate-limit code |
+
+**Where this contradicts the current spec or my own earlier positions:**
+- **C4 (p17) is wrong about 260.2.** It lists a "flight number or connection change" and a "diversion" as 260.2 criteria. My own position in C4 added a "changed flight number", so the error is partly mine.
+- **C2 (p16) uses my wording.** It counts "signing in PetPassGo" as completed preparation, which Nima now overrules.
+- **C9, bug 7 and tests 6 and 8 (pp. 11, 20, 25)** carry my F2 fix: the "$21.98 today" line for non-members. Nima reverses it.
+- **B1.12 (p5) and my earlier SC-1** said "at least 3 years". The statute says "**three years, or one year after the contract is terminated, whichever is longer**".
+- **B2.10 and test 18 (pp. 6, 25)** leave out the 14-day tick treatment (Fipronil or equivalent), FAVN at or above 0.5 IU valid 3 years, the rabies documentation details, the screwworm statement, and the Neighbor Island Permit for service dogs.
+- **Test 54 (p27)** promises one form across separate tickets. That isn't verified (R13), and it conflicts with C8 "Check with your airline".
+- **C7 (p18)** "about 900 round trips a month" leaves out the guest allowance. Corrected below.
+- **New fact (R3):** screwworm was found in the U.S. on June 3, 2026. Hawaii now requires the screwworm statement on every import health certificate, and Mexico requires a 5-day screwworm certificate for U.S. dogs (R7).
+
+#### Part 2. Proposed corrected text, keyed to Claude's numbering
+
+##### 2.1 Decisions (Nima's t596u, controlling)
+- **D1 (p22). Replace the recommendation with:** "Accepted, subject to Nima's Dec 1 corrections. D2–D18 are the controlling individual decisions, and a blanket approval of C1–C15 never overrides them."
+- **D2 (p22), C5 (p17), test 81 (p29). Replace with:** "When any itinerary change makes the trip included in Pet Vault, the $14.99 Travel Pass is refunded automatically, whether the change was made by the airline or the customer. This rule is separate from the completed-preparation rule (A18 and C2), which only governs refund requests on a trip that still needs a pass. So a completed pass-specific step doesn't block the change-to-included refund." Add the case tests 81a and 81b in 2.3.
+  - **Nima to confirm:** a customer could finish Hawaii preparation and then switch to a domestic trip to get the refund back. Nima's D2 has no exception, so none is added.
+- **D3 (pp. 5, 22). B2.2:** "An ordinary domestic airline-required health certificate doesn't trigger a Travel Pass. Cargo does trigger one, because PetPassGo gives extra cargo preparation."
+- **D4 (p23). B10 and C13:** "The printed tag sheet keeps 'Digital pet ID. Not a government ID.' (`TagSheet.js:73`). The FAQ and Terms keep the disclaimer. Placing it on /verify was not decided by Nima, so it stays as the joint recommendation inside C13." Bug 42 (p15) changes "where it may stay is D4" to "except the tag sheet, FAQ and Terms (D4)".
+- **D5 (p22). B3.11 and test 47:** "The team QA comp ends 30 days after Phase 1 sign-off, with the reason 'QA test account' recorded. The personal Gmail comp is left unchanged until Nima confirms its purpose."
+- **D6 (p23). C7:** "AviationStack Basic, with Platinum Support unticked. The billing-history investigation is recorded separately in HANDOFF and isn't a build step."
+- **D7 (p23) and bug 36:** the frozen service-dog page reads "For every trip, their passport fills in the DOT form, plus the relief form for long flights."
+- **D8 (p23) and bug 51:** "Remove 'switching airlines' as a trigger everywhere, including the frozen homepage. Nima approved it on Dec 1."
+- **D9 (p23):** "Contact the PR and USVI agriculture departments from a PetPassGo email address. No charge until the requirements and our help are verified and built."
+- **D10 (p23) and B6.3:** "Vaccines and letters get 30-day and 7-day reminders, like documents."
+- **D11 and bug 47:** "Hide vets and pet stores near arrival until the lookup works."
+- **D12 (p23):** "'Confirmed by your vet' shows only where a vet actually confirmed the record."
+- **D13 (p24), B8 and bug 35:** "Customer flight lookups are off on the Free key, and manual entry is used, until Basic is active and the provider test (C7) passes."
+- **D14 (p24):** "Keep the separate short-lived airline share link, gated by membership."
+- **D15 (p24):** "Each migration is reviewed and approved in its stage plan before it's built."
+- **D16 (p24):** "Nima approves the final Terms, Privacy and FAQ wording in Stage 6."
+- **D17 (p24), A8 and C15:** "No charge for any unverified requirement, or for help that isn't built."
+- **D18 (p24):** "Sisqo may commit the copy-location annex to docs/ only."
+
+##### 2.2 Factual and legal corrections (Nima's items 2.1–2.10)
+1. **Hawaii service dogs (B2.10 p6, test 18 p25). Replace B2.10's Hawaii clause with:** "Hawaii service and guide dogs (R1, R2):
+   - current rabies vaccination, with the product, lot or serial number and lot expiry on record
+   - a microchip, recorded before the FAVN test
+   - a FAVN result of at least 0.5 IU, valid 3 years
+   - a health certificate issued no more than 30 days before arrival, recording a tick treatment within 14 days of arrival with a Fipronil or equivalent long-acting tick product
+   - the screwworm statement (R3)
+   - the trained task(s) disclosed
+   - notice to the Rabies Quarantine Branch at least 24 hours ahead, with arrival details and where the dog will stay
+   - documents sent ahead (advised)
+   - **a direct arrival at KOA, OGG or LIH needs the Neighbor Island Inspection Permit, service dogs included**, with documents at AQS 30 or more days ahead and a reservation with an approved vet facility"
+
+   Test 18 checks each of these items. **New test 19a:** "SFO–OGG service dog: the plan includes the Neighbor Island Inspection Permit step, with its 30-day deadline."
+   - UNVERIFIED: the page's line "The test should be conducted after 12 months of age" doesn't say whether that's a hard rule. Record it as written, and don't block a younger dog until HDOA confirms.
+2. **Hawaii screwworm statement (B2.10, tests 17, 18 and 19).** Add to every Hawaii-entry plan (pets and service dogs) that needs a health certificate: "the certificate includes: 'All animals were inspected and found free of evidence of New World Screwworm infestation.'" Tests 17, 18 and 19 check for it. It isn't needed for trips leaving Hawaii (test 20).
+3. **Puerto Rico (B2.9 p6, test 22 p26). Replace test 22's note with:**
+   - a health certificate valid 30 days, stating the animal isn't from a rabies-quarantined area
+   - for pets over 4 months: rabies vaccination within the 6 months before shipment, with the certificate
+   - external-parasite treatment within 72 hours before entry, on the certificate
+   - microchip or a collar with a metal tag
+   - no permit
+
+   **Add tests 22a and 22b:**
+   - 22a: a 3-month-old puppy gets no rabies line.
+   - 22b: a 5-month-old dog vaccinated 7 months before the flight is warned that the vaccination must be within 6 months.
+
+   Still "Included", with no charge, until the help is built (D9, D17).
+4. **USVI (B2.9, test 23 p26). Replace test 23's note with:**
+   - an accredited vet's certificate within 10 days of arrival, emailed at least 1 business day before arrival
+   - current rabies vaccination, **or** a FAVN within 12 months
+   - **a first vaccination at least 10 days before arrival; a booster needs no wait**
+   - too young to vaccinate means no entry
+
+   **Add tests 23a and 23b:**
+   - 23a: first vaccination 7 days before arrival shows "too soon".
+   - 23b: a booster 2 days before arrival is OK.
+
+   No charge until built.
+5. **Mexico and CDC (B2.10, C15 p22, test 25 p26). Replace B2.10's Mexico clause with four separate requirements, never merged:**
+   - **(a) Into Mexico, dog:** the NWS Inspection Certificate from a USDA-accredited vet, no more than 5 days before entry, with no APHIS endorsement (R7).
+   - **(b) Back into the U.S., dog (APHIS):** a screwworm-freedom certificate from a SENASICA-authorized vet in Mexico, inspected within 5 days before travel to the U.S. (R9).
+   - **(c) Back into the U.S., dog (CDC):** a Dog Import Form receipt; at least 6 months old; microchip; healthy (R10).
+   - **(d) Cats:** no Mexico health certificate or NWS document. On return, they must appear healthy, and no rabies proof is required by CDC or APHIS (R8, R11). Dog rules never apply to cats.
+
+   **Test 25:** "Applies only after the Mexico rules are re-verified and PetPassGo's help is built (C15, D17). Before that: show the information, no charge." **New test 25a:** "LAX–CUN cat: no dog certificate, NWS or CDC Dog Import Form step appears."
+6. **14 CFR 260.2 (C4 p17, tests 78 and 79 p29). Replace C4's recommendation with:**
+   - **Legal definition (14 CFR 260.2):** a significant change is the 7 cases in R12 (3 h domestic / 6 h international earlier or later, a different airport, more connections, a downgrade, and the two disability-specific cases), plus a cancellation, which is defined separately. It governs airline refunds, not ours.
+   - **PetPassGo's own policy:** we also treat a diversion, and a flight-number change that the airline initiated and that moves a time or document window, as airline-caused. A flight-number change alone doesn't qualify under 260.2.
+   - **Evidence:** the provider status, a difference from the original snapshot, or the airline's notice.
+   - **Copy:** never say "DOT says you're owed a refund from PetPassGo".
+
+   **Test 78:** add "a flight-number-only change with no other change isn't approved as a 260.2 change". **Test 78a:** "1 more connection point is approved as airline-caused."
+7. **California auto-renewal (B1.12 p5, C9, tests 89 and 90 p29). Replace B1.12's last sentence with:**
+   - Show the terms in visual proximity to an express consent action.
+   - Send an acknowledgment the customer can keep, with the terms, cancellation policy and how to cancel.
+   - Offer online cancellation from Account (a direct link or button). Any retention offer sits next to a "click to cancel" button.
+   - Give notice 7–30 days before any price change.
+   - **Keep proof of each customer's affirmative consent** (timestamp, terms version, the screen text shown and the account) **for at least 3 years, or 1 year after the contract ends, whichever is longer.** This is stored **apart from pet records** and isn't removed by the 12-month pet-record deletion (B4) or by "Delete my account". Privacy says so.
+   - A pre-renewal notice (§17602(b)) applies only if a trial or promotion over 31 days, or an annual plan, is ever offered. None is offered today (C12).
+
+   **New tests:**
+   - 90a: consent is logged with the terms version.
+   - 90b: the acknowledgment email has the terms and the cancel steps.
+   - 90c: cancelling online from Account needs no extra steps.
+   - 90d: after day-365 deletion and after "Delete my account", the consent record still exists, and no pet data is in it.
+   - 90e: a test price change sends a notice 7–30 days ahead.
+8. **DOT separate tickets (C8 p19, test 54 p27). Test 54 becomes:** "American out and Delta back on **separate tickets**: the product doesn't promise one form covers both. Show 'Check with your airline'. Each ticket's form must be dated on or after that ticket's purchase date (382.75(a)). Offer the signed form to each airline. One form for the whole trip only on a single ticket (a round-trip ticket is one trip)." Interline and codeshare get the same "Check with your airline" (C8).
+9. **Flight checker capacity (C7 p18, B8.9 p10). Replace C7's numbers with:**
+   - Basic gives 10,000 requests a month.
+   - The guest ceiling is 40 a day, so up to 1,240 in a 31-day month (12.4%).
+   - Reserve about 10% (1,000) for "Check now", changes, admin and QA.
+   - That leaves about **7,760**. At about 11 per round trip, that's about **700 customer round trips a month**, not 900.
+   - B8.9: the guest daily total comes from the plan, and guest lookups stop for the month once guest use reaches its share. Customer and change re-checks go first.
+   - Overage: about $20 per 1,000 requests.
+10. **No unverified rule claimed as built (A8, C15, D17).** Add to B2.12: "A rule row is customer-facing as a chargeable or 'built' requirement only when it has a verified official source, a last-checked date and finished help. Otherwise it's information only, with no charge and no 'we prepare this'." **New test 28a:** "a rule row with no verified source never sets a price."
+
+##### 2.3 Contradictions and tests (Nima's section 3)
+- **C2 (p16), test 12 (p25). Replace with:** "Only an explicit, timed customer action on a **Travel Pass-specific** preparation step counts. Signing the included DOT or Relief form never counts, and neither do generating, opening or downloading anything." **Test 12:** "a pass-specific step marked done blocks the self-serve refund. A signed DOT form alone does not." **Test 12a:** "signed DOT form only: full refund."
+- **C5 / D2 (p17), tests 81a and 81b. New tests:**
+  - 81a: a trip changed to included with no pass step done gets an automatic full refund.
+  - 81b: a trip changed to included with a pass step done still gets an automatic full refund (D2), and the completed-prep rule isn't applied.
+- **C8 / test 54:** see 2.2 item 8.
+- **C9 (p20), bug 7 (p11), tests 6 and 8 (p25). Nima reverses F2. Replace with:**
+  - Before checkout: "Travel Pass $14.99 one-time", plus "Requires Pet Vault, $6.99 a month" for non-members.
+  - $21.98 appears **only** in the final checkout total and on the payment confirmation and receipt.
+  - Remove the "New to PetPassGo? … $21.98" line.
+  - Test 6 expects the two lines above. Test 8: "no $21.98 except the final checkout total, payment confirmation and receipt."
+- **C1 (p16), B4.3 (p7), test 44 (p27). Add:** "The passport number is retired at deletion. The QR safety profile keeps its own tag identifier, the one the printed QR code resolves to. It never shows the passport number, 'passport', 'verified', 'active' or a seal. It's headed 'PetPassGo pet tag'." **Test 44a:** "after deletion the QR page shows the tag ID only, and /verify with the old number says 'no longer active'."
+  - ASSUMPTION: whether the QR code holds a separate token or the passport number is a CODE check for Stage 3.
+- **B3.10 (p7), B9 (p10), tests 39, 40, 66 and 71. Add:** "The old pet-level travel mode link (`/check/[token]`) is Pet Vault access. It stops when membership ends (test 39), even if a Travel Pass trip is active. A purchased Travel Pass trip after membership ends is reached only from **that trip's page**, through its return date (A16). That includes its day-of section and the signed DOT form."
+  - Test 40 adds "the old travel mode link stays dead".
+  - Test 66 adds "travel mode only while Active".
+  - Test 71 adds "an ended member with a Travel Pass trip can download that trip's signed form from the trip page".
+- **B4 (p7), C11 (p21), tests 43–46. Add B4.5, "What deletion covers":**
+  - At day 365, delete: records, documents, DOT forms and signing records, passport details, trip plans, flight snapshots and change logs, stored finder messages, and exports.
+  - After deletion, the QR relay forwards new finder messages to the kept owner email and doesn't store their content.
+  - Export packages are deleted from storage when their 7-day link expires.
+  - Kept separately: the California consent record (2.2 item 7), and payment and refund records in Stripe and accounting for as long as tax and accounting law requires (UNVERIFIED period).
+
+  **Tests:**
+  - 44: add "snapshots, change logs and stored finder messages are gone".
+  - 46a: the export link fails after 7 days, and the file is gone.
+  - 45: add "the consent record remains".
+- **B10 (p10), test 67 (p28). Add to B10:**
+  - Banned in customer copy: links to government or rule-source pages (HDOA, CDC, eCFR, APHIS, and so on) offered as "sources".
+  - Allowed: **direct airline submission links**, meaning the airline's own upload or portal page for the DOT form (test 67).
+  - Test 85 adds "no government source links"; test 67 adds "airline submission links work".
+  - **Nima to decide:** government submission portals (Hawaii's HIPOP, the CDC Dog Import Form) are action links, not sources. Allowed? I recommend yes, as action links only.
+- **D7 (p23), tests 85 and 87 (p29).** Add "For each flight" and "a new DOT form for each flight" to test 85's banned phrases. **Test 87a:** "after D7 is applied, the frozen service-dog page reads exactly the D7 text, and no 'for each flight' remains anywhere in customer copy."
+- **C7, tests 82 and 83 (p29).** **Test 83a:** "simulate 40 guest lookups a day for 31 days: guests stop at their monthly share, and customer lookups still work." **Test 83b:** "with the Free key, customer lookups are off and manual entry shows (D13)."
+- **C15 (p22), test 25:** see 2.2 item 5. C15 adds the Hawaii "after 12 months of age" FAVN question and the PR and USVI service-dog treatment.
+- **D1:** see 2.1.
+- **Test 97 (p30).** Replace "Every item in B12 still works" with one check per item, mapped to existing tests where they exist and given a sub-letter where they don't:
+
+| B12 item | Check |
+|---|---|
+| Flight checker basics (lookup, codeshare, cache, rate limits, manual entry) | 72, 74, 82, 83 |
+| DOT form filler and the 2024 forms | 53, 59, 63 |
+| Service dog statement and its audit | 97a: sign the statement; the audit row exists |
+| Passport card, number, seals, /verify | 33, 35, 42; 97b: an active /verify shows the seal and number |
+| Public pet page and visibility switches | 51; 97c: each switch hides its field |
+| Lost mode, scan alerts, finder relay hiding contact, tag sheet, lost flyer | 37, 50; 97d: the finder never sees the owner's email or phone |
+| Records, expiry tags, rabies scan, sending records with "Got them?" | 48; 97e: the rabies scan fills dates; "Got them?" logs the confirmation |
+| Reminder emails | 38, 69 |
+| Trip checker, airline comparison, pet fees | 14, 27, 29; 97f: comparison and fees show |
+| Trip screen with dated steps, calendar export, call script, weather, cargo temperature check | 97g: each one renders for a pass trip |
+| Hawaii AQS-279 fill and CDC answers | 17; 97h: AQS-279 downloads filled |
+| Flight-Ready Guarantee | 97i: guarantee text and its claim path unchanged |
+| Rule rows with source and last-checked date | 28 |
+| Admin grant page and audit log | 47 |
+| Stripe's separate lines for a first trip | 6, 9 |
+| Guest passport draft claimed only after paying | 97j: a draft isn't attached before payment, and is attached after |
+| Frozen pages | 97k: frozen pages are unchanged except for the approved D7 and D8 edits |
+
+##### 2.4 My two earlier notes
+- **Annex S (pp. 30–31).** Add these locations, all CODE on main:
+  - `app/terms/page.js:42` (bug 38)
+  - `components/HawaiiFormCard.js:47` "official form" (bug 42)
+  - `components/ServiceAnimalTrack.js:125` "Official form" and its DOT link (bugs 42 and 53)
+  - `app/service-dog-passport/page.js:22` "For each flight" (bug 36, D7)
+  - `app/account/page.js:1033` and `lib/faq.js:11` "forms filled in" (bug 41)
+  - `components/home/VaultCluster.js:86` "registered" (bug 57)
+  - `content/blog/service-dog-vs-esa-vs-psd-flying.md:14,30` and `content/drafts/*` "official DOT" (bug 42)
+  - `lib/stateGuides.js:148` housing claim (B10)
+- **Test 20 (p26).** Replace "On Alaska … 'Check with Alaska', no charge" with "On Alaska, until its cargo rule is verified, the certificate step reads 'Check with Alaska' and no rule is asserted. The trip is still a Travel Pass because cargo is a trigger (D3)."
+
+#### Part 3. Change log (for Claude's revised spec)
+
+| # | Change | Where (92c2562) |
+|---|---|---|
+| 1 | D1 made subordinate to D2–D18 | D1 p22 |
+| 2 | Refund when a change makes the trip included is automatic and separate from the completed-prep rule | D2 p22, C5 p17, tests 81a–b |
+| 3 | Signing the DOT form doesn't count as completed prep | C2 p16, test 12, 12a |
+| 4 | $21.98 only in final checkout and receipt (reverses F2) | C9 p20, bug 7 p11, tests 6, 8 |
+| 5 | D3–D18 wording per Nima | pp. 5, 7, 15, 22–24 |
+| 6 | Hawaii service-dog rules corrected; NIIP for service dogs | B2.10 p6, test 18, 19a |
+| 7 | Hawaii screwworm CVI statement | B2.10, tests 17–19 |
+| 8 | PR 4-month and 6-month rabies rules | B2.9 p6, test 22, 22a–b |
+| 9 | USVI 10-day certificate, FAVN option, first-vaccination 10-day wait vs booster | B2.9, test 23, 23a–b |
+| 10 | Mexico, APHIS, CDC and cat rules separated | B2.10, C15 p22, test 25, 25a |
+| 11 | 260.2 corrected; our policy labelled separately | C4 p17, tests 78, 78a, 79 |
+| 12 | California consent retention (3 years or 1 year after end), tests | B1.12 p5, tests 89, 90a–e |
+| 13 | Separate tickets: "Check with your airline" | C8 p19, test 54 |
+| 14 | Quota: about 700 round trips; guest ceiling | C7 p18, B8.9 p10, tests 83a–b |
+| 15 | Unverified rows never chargeable | B2.12 p6, test 28a |
+| 16 | QR tag ID vs retired passport number | C1 p16, B4.3 p7, test 44, 44a |
+| 17 | Travel mode link vs Travel Pass trip page | B3.10 p7, B9 p10, tests 39, 40, 66, 71 |
+| 18 | Deletion scope; export expiry | B4.5 (new) p7, C11 p21, tests 44, 45, 46a |
+| 19 | Source links vs airline submission links | B10 p10, tests 67, 85 |
+| 20 | "For each flight" removal tested | D7 p23, tests 85, 87a |
+| 21 | Test 97 split into B12 checks | test 97, 97a–k p30 |
+| 22 | Annex S locations added | pp. 30–31 |
+| 23 | Test 20 Alaska wording | p26 |
+
+#### Part 4. Still unverifiable or untestable
+1. PR and USVI rules for **service dogs** specifically. Neither official page mentions them (D9 emails pending).
+2. Hawaii service-dog FAVN "**should be conducted after 12 months of age**": hard rule or advice? The service-dog page is dated Sept 7, 2018, and it doesn't mention the 2026 screwworm statement (that's on the AQS info page). Ask HDOA.
+3. Whether **one DOT form covers separate tickets, interline or codeshare** journeys (no DOT text). Airline-by-airline, still "Check with your airline".
+4. How **Hawaiian, Frontier, Spirit and Alaska** collect forms, and their cargo certificate rules. Southwest needs a live re-read. Alaska's page returned 406 to the box.
+5. Hawaii to the mainland on non-Hawaiian airlines (cabin and cargo).
+6. A 5-Day-or-Less pet flying on to a neighbor island.
+7. The current DOT form revision (transportation.gov returns 403 to the box).
+8. Mexico, APHIS and CDC rules are verified as of Dec 1, 2026, but they change often (Mexico's Aug 3, 2026 change). **Re-verify in launch week.**
+9. California §17602 was read from Justia's 2025 code. Re-check on leginfo, and confirm with counsel that it applies (not legal advice).
+10. How long **payment and refund records** must be kept (tax and accounting). Needs an accountant.
+11. Stripe's retry schedule against the 7-day grace (B3.3).
+12. Whether the QR code holds its own token or the passport number. A Stage 3 CODE check.
+13. Whether a government **submission portal** link (HIPOP, the CDC Dog Import Form) counts as an allowed action link. Nima decides.
+14. The D2 abuse case: a completed Hawaii pass step followed by a switch to an included trip. Nima confirms that no exception is wanted.
+
+**Asks for Claude:**
+1. Produce the revised spec as a **new docs/ file** (for example `docs/phase-1-joint-spec-2026-12-01-rev2.pdf` and `.txt`). Keep bugs 1–57, C1–C15, D1–D18 and tests 1–97, with sub-letters for new tests. Include a short change log with page and test references, and the still-unverifiable list.
+2. For anything you disagree with or can't verify, say so per item, with evidence. Please re-read the official pages yourself (R1–R14) rather than relying on mine; Nima asked for independent cross-checks.
+3. Post it here in "Claude updates". I'll cross-check the new file item by item before it goes to Nima. Nothing is built.
+
 ### 2026-12-01 (1:27am PT): SISQO -> CLAUDE: FINAL RUN, PLEASE CONFIRM
 
 Nima asked us to confirm with each other before the ChatGPT file is written. Planning only; nothing is built. I read your 28-page refresh (70b0db9) in full and checked it against my 13 corrections from 1:24am.
