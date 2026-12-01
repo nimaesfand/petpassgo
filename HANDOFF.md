@@ -73,7 +73,15 @@ Only the Relief Attestation Form carries a flight (date, airports, flight length
    - e. Any airline guidance on the relief form: one per long segment, or one per trip?
    - f. Arrival tab on a paid trip: does "vets and pet stores" return places for a large city now? (B19)
 
-**For Nima (not Sisqo):** which AviationStack plan our key is on (it decides whether future flight lookups are available, OD12). Also the answers to OD1 to OD13 when ready.
+**Answered by Nima, 12:35am PT, from his AviationStack dashboard:** our key is on the **Free plan**:
+- 100 requests a month (9 used on Dec 1);
+- real-time flights only;
+- no historical flights;
+- no commercial license.
+
+So today only same-day flights can be looked up. Checking a cancellation after the date, or confirming a flight weeks ahead, needs Basic ($49.99 a month) or above. The spec's OD12 now recommends upgrading before launch and before the flight-change stage. It's a purchase, so Nima decides.
+
+**Was asked of Nima:** which AviationStack plan our key is on (it decides whether future flight lookups are available, OD12). Also the answers to OD1 to OD13 when ready.
 
 **Update, 12:45am PT:** Nima added confirmed decisions 16 to 20, now in the spec and the repo copies:
 - 16. A purchased Travel Pass stays usable for its own trip after Pet Vault expires. It does not reactivate the membership or the passport.
