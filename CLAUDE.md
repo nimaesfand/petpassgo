@@ -17,7 +17,7 @@ Read this every session before doing anything else.
 Wording fixes, broken links and clear bugs can go straight in without a plan. Still log each one under "Claude updates" with what to check. Anything new, any pricing change, or anything that changes what a customer sees or pays goes through the full plan process.
 
 ## Frozen pages and the Later list (Nima, Nov 30)
-Once Nima approves a page, it is frozen. On a frozen page, Sisqo's check is pass or fail against what was agreed. New ideas from anyone go on the "Later" list at the bottom of HANDOFF.md. I build nothing from Sisqo's notes or the Later list until Nima says yes to that item. The only exception is a clear bug or a line that promises something the site doesn't do: I raise it with Nima first. Frozen: the homepage (Nov 30).
+Once Nima approves a page, it is frozen. On a frozen page, Sisqo's check is pass or fail against what was agreed. New ideas from anyone go on the "Later" list at the bottom of HANDOFF.md. I build nothing from Sisqo's notes or the Later list until Nima says yes to that item. The only exception is a clear bug or a line that promises something the site doesn't do: I raise it with Nima first. Frozen: the homepage, /service-dog-passport, /esa-passport and /pet-passport (Nov 30).
 
 ## Check claims, both ways
 Anything Sisqo reports (or I claim) gets checked before acting on it. If I can't reproduce what Sisqo found, I say what I tried in HANDOFF.md. Nima makes the final call.

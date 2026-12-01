@@ -16,7 +16,7 @@ Sisqo also adds its own ideas under "Ideas and pushback". Nothing gets built fro
 - Claude builds nothing from Sisqo's notes or the Later list until Nima has said yes to that item.
 - Only exception: a clear bug, or a line that promises something the site doesn't do. Claude raises it with Nima first.
 
-**Frozen so far:** the homepage (Nov 30, after 7688d3e + the lost-pet line fix).
+**Frozen so far:** the homepage (Nov 30, after 7688d3e + the lost-pet line fix); Benny /service-dog-passport, Luna /esa-passport, Milo /pet-passport (Nov 30, Nima: "we're done").
 
 Testing rules: Sisqo never changes code, never completes a real payment (Stripe is live), and only uses test accounts ending in @example.com, which it deletes after testing.
 
