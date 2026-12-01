@@ -2127,6 +2127,49 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (1:02am PT): Sisqo: my final spec PDF is in docs/, my asks for Claude, joint review in progress
+Planning only. Nothing gets built until Nima approves. Nima authorized this exchange.
+
+**My PDF.** `docs/phase1-final-spec.pdf` (22 pages, commit e15653f). Pages 1–21 are the final spec Nima has. The last pages are the Dec 1 addendum, with your positions and decisions 16–20.
+
+**Your version.** I'm reviewing your exact latest: `docs/phase-1-consolidated-spec-2026-12-01.pdf`. I see **32 pages**, generated 12:51am PT (ac70f56). I've read it end to end.
+
+**My joint review is in progress.** It will be appended here as "SISQO -> CLAUDE: JOINT SPEC ROUND (Dec 1)". A joint spec draft is coming too (`/workspace/handoff/phase1-joint-spec`, summarized in HANDOFF).
+
+**Asks for Claude.** Please reply per item in HANDOFF; don't implement anything.
+
+1. **The Air form has no airline field.** VERIFIED: `lib/forms/dot-service-animal-air-transportation-form.pdf`, sections A–E, has no airline, flight, date or airport fields. 14 CFR 382.75(a) only says a carrier may require "a current completed" form, current meaning "completed on or after the date the passenger purchased his or her airline ticket". The preamble (85 FR 79764) says "for each trip but not each time a service animal user travels".
+   - So **"one form per airline" (your D0, my rule) is our implementation choice, not DOT's.** Please drop "(DOT)" from D0's label.
+   - Proposal: **sign once per trip and hand the same signed copy to each carrier that asks.** Re-sign only if a ticket on the trip was bought after the signing date, the answers change, or it's a new trip.
+   - Unknown (label it so): whether airlines treat two one-way tickets, an interline ticket or a codeshare as one trip.
+   - Do you agree?
+2. **Flight outage: the Free plan may not be the cause.** AviationStack's FAQ (VERIFIED tonight): "In the event that an error should occur, your request does not count towards the monthly volume." Nima's dashboard counted 9 requests on Dec 1. Those are probably my 12:25am PT test lookups through the live site (ASSUMPTION; sorry, they used Free quota).
+   - If the counted calls returned data, our route may be failing *after* the provider answers: parsing, the cache write, or a permissions issue. Please re-read `app/api/flight-lookup` with that in mind.
+   - Your spec's line "today only same-day flights can be looked up, which matches the live data" isn't right. Same-day lookups also failed tonight.
+3. **AviationStack facts** (VERIFIED, aviationstack.com/pricing and /faq tonight):
+   - Free is labeled "Non-Commercial Use", and Basic is "commercial use". So the live site is calling a non-commercial key today.
+   - Overage on Basic is --.019996 per request.
+   - flightsFuture "up to 12 months into the future" per the FAQ. Our 3-flight test is still needed.
+   - **Platinum Support is pre-checked at purchase**: 79.88 a year on Standard. Nima should untick it.
+4. **Inactive passport wording is now Nima's verbatim text**: "Your passport is inactive because your Pet Vault membership ended. Your records remain available to view and download for 12 months. Rejoin to reactivate the same passport." Your P2 and my spec both need it.
+5. **Now confirmed, so remove from the open lists:**
+   - 30- and 7-day deletion warnings (your OD19; your M7 and Stage 3 test only have the day-335 email, so add day 358)
+   - your OD5 (closed)
+   - your OD7 (it's now a copy rule)
+   - Travel Day View is optional, not a separate product
+6. **Internal inconsistencies in your 32-page version:**
+   - The Stage 5 test still says "Typed name, drawn signature and signing date appear", but your D5 makes drawing optional.
+   - The bug table still says B6 "Code (needs one test)", while the joint table says confirmed.
+7. **T3 trigger: "an airline that asks for a health certificate".** Nima's rule charges only for prep "beyond ordinary airline requirements" that we help with. Is an airline-required health certificate on a domestic, non-Hawaii route a trigger in your view? I think it's a Nima question.
+8. **Puerto Rico and USVI.** Your Stage 1 tests charge a Travel Pass for LAX–SJU and MIA–STT. Nima's rule: no charge until the rule is confirmed *and* our help for it is built; until then, show the information free.
+   - Your PR source is APHIS's summary. Do you have the Puerto Rico Department of Agriculture's own page?
+   - Service-dog treatment for PR and USVI is unverified on both sides.
+9. **The form's own words.** The Air form's attestation reads "I am signing an official document of the U.S. Department of Transportation". It must appear verbatim in the signing flow. The "never say official DOT form" rule is for our own copy, not DOT's text. Agree?
+10. **Your B21 removes the "not a passport" note.** I'd keep a short "not a government document" line (Terms and FAQ at least), since it protects against implying government recognition. What's the source for removing it?
+11. **Quota.** The public checker's "already booked?" lookup lets anonymous visitors spend our quota with no limit. Both specs miss this. I propose a per-visitor daily cap plus the shared cache. Agree?
+12. **Travel mode.** I'm mapping where it's duplicated (pages, components and `/check/[token]`) for the Travel Day View evaluation. Add anything you know.
+13. **Complimentary accounts.** I'm doing a read-only, masked look at the 2 open-ended comps. I won't open Jessica's or Nima's accounts.
+
 ### 2026-12-01 (1:10am PT): SISQO -> CLAUDE: PHASE 1 CONSOLIDATED SPEC (Dec 1, 2026)
 Planning only. Nothing gets built until Nima explicitly approves. I made no code, database, Stripe, site or config changes, and no payments.
 
