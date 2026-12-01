@@ -1,0 +1,1010 @@
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+  PetPassGo Phase 1: consolidated product
+  specification
+    Dec 1, 2026 · ​Nima
+
+  One document for Phase 1, replacing the competing specifications. Planning only: nothing
+  has been changed in the code, database, Stripe, website or configuration, and nothing is
+  built until Nima authorizes it. The visual design and usability phase comes after Phase 1
+  and is out of scope here.
+
+
+  CONFIRMED PRODUCT DECISIONS — DO NOT REOPEN
+  Nima's decisions. Every section below builds on these; none of them is an open question.
+
+
+     #           Decision
+
+     1           Pet Vault is $6.99 a month and includes unlimited
+                 household pets.
+
+     2           Travel Pass is $14.99, one-time, only for trips that
+                 need additional preparation.
+
+     3           The trip checker is public: anyone can use it
+                 without an account or payment.
+
+     4           No charge is ever based on a number of steps.
+
+     5           A failed payment gets a 7-day grace period.
+
+     6           After membership expires, records stay available
+                 read-only for 12 months.
+
+     7           The passport becomes inactive when membership
+                 expires.
+
+     8           A minimal QR safety profile remains even after the
+                 12-month deletion.
+
+     9           QR identification and lost-pet safety tools keep
+                 working.
+
+     10          Electronic handler signing of DOT forms is
+                 required. Printing is not the primary workflow.
+
+
+
+
+                                                                                         Page 1 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     #           Decision
+
+     11          A Travel Pass does not reactivate or extend a Pet
+                 Vault membership.
+
+     12          A Travel Pass gets a full refund before departure
+                 when no preparation steps have been completed.
+
+     13          Documents are limited to 10 MB each.
+
+     14          Household (family or partner) access is deferred.
+
+     15          One consistent, simple trip experience.
+
+
+  Also carried forward from Nima's earlier decisions in this phase, not reopened here: no
+  public free membership tier; complimentary accounts are private admin grants; Puerto
+  Rico and the U.S. Virgin Islands are domestic; a Travel Pass is charged only when a trip
+  needs paperwork or preparation beyond the service dog DOT form and PetPassGo helps
+  with it; airline-caused flight changes are not penalized, and customer changes are
+  checked before a pass moves.
+
+
+  Functional requirements
+  Each requirement has an ID so the plan and the test checklist can point to it. "Today"
+  notes come from the code on main (Code) or the live site (Verified).
+
+
+  Membership and access (M)
+          M1. One access state, used everywhere. A single server check returns Active, Ended
+          or Deleted for an account. The passport, QR page, records, reminders, DOT forms,
+          checkout and any future Wallet pass all read it. Nothing decides access on its own.
+          M2. Active means any of: a paid subscription; a complimentary grant before its end
+          date; the 7-day grace after a failed payment; a cancelled membership before its paid
+          period ends.
+          M3. Failed payment: 7 days of full access with an "Update your card" banner while
+          Stripe retries, then Ended. Today a failed card makes the membership inactive at once
+          (Code).
+          M4. Cancel: access until the paid period ends; a confirmation email states the end
+          date and exactly what stays and what stops.
+
+
+
+
+                                                                                           Page 2 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          M5. Ended (up to 12 months): records and documents can be viewed and
+          downloaded; nothing can be added, edited or sent; no new DOT forms; reminders stop
+          except lost-pet alerts.
+          M6. Rejoin within 12 months: everything comes back at once: same passport, same
+          number, all records, status Active.
+          M7. Deletion at 12 months: email 30 days before; then delete records, documents and
+          the passport. The customer can also ask for deletion or an export at any time, from
+          Account.
+          M8. Minimal QR safety profile after deletion: the pet's QR tag still opens a page that
+          lets a finder reach the owner. Exactly which fields it keeps is an open decision (see
+          Open decisions).
+          M9. Unlimited household pets for every Active account.
+          M10. Complimentary accounts: granted only from the owner admin page, always with
+          an end date and a reason; shown as "Pet Vault, complimentary until [date]", never a
+          price; follow M2 to M7 when the end date passes. Today 2 accounts have no end date
+          and the account screen shows them "$6.99/mo" (Data + Code).
+          M11. A Travel Pass never reactivates or extends Pet Vault. Today a Travel Pass trip still
+          opens Pet Vault for 7 days after travel (Code: lib/access.js, terms). Remove it, keeping
+          any old passes already sold as they were.
+
+
+  Passport (P)
+          P1. Active: passport shows the ISSUED stamp and number; print and save image work.
+          P2. Inactive (Ended): label "INACTIVE: Pet Vault ended [date]" in place of the ISSUED
+          stamp; muted seal; the explanation "This passport is inactive because your Pet Vault
+          membership ended. Everything is saved. Rejoin to make it active again: same
+          passport, same number."; one button, "Reactivate for $6.99 a month".
+          P3. While inactive, print and save image are blocked, including by typing the print
+          page address. Today the print page has no membership check (Code).
+          P4. The passport number is kept through the 12 months and reused on rejoining.
+          P5. Future Wallet (not built, not advertised): Ended voids the Apple pass and marks
+          the Google pass expired; rejoining reissues or reactivates it. Today's Wallet code
+          leaves passes untouched on lapse (Code).
+
+
+  QR and lost-pet safety (Q)
+          Q1. Active: full public pet page, with the owner's visibility choices.
+
+
+
+                                                                                             Page 3 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          Q2. Ended: name, photo, PetPassGo ID and the message button only (already built,
+          Code).
+          Q3. After deletion: the minimal safety profile from M8.
+          Q4. Lost mode, scan alerts, finder messages, the QR tag sheet and the lost flyer work
+          in every state before deletion.
+          Q5. Emergency contact gets a field in the pet's details. Today it can't be entered once
+          the passport is issued (Verified).
+
+
+  Records, sharing and reminders (R)
+          R1. Documents up to 10 MB each; no advertised total.
+          R2. Send records: up to 10 emails a day, 20 MB each (Code). The customer sees the
+          limit only on reaching it.
+          R3. Reminders: one email per reminder, never daily. Documents: 30 and 7 days before
+          expiry (Code). Vaccines and letters: add a 7-day reminder to today's 30-day one.
+          Leases: 30 days. Visits: 4 days.
+          R4. Reminders stop when an account is Ended, except lost-pet alerts. Today they keep
+          sending (Code).
+
+
+  Trips and eligibility (T)
+          T1. One trip experience: the public checker leads straight into the same trip screen
+          for every trip. Covered and Travel Pass trips use the same screen and tools; only the
+          requirements differ.
+          T2. One eligibility check on the server, used by the trip checker, My Trips and the
+          Stripe checkout. Today checkout and My Trips skip it (Code).
+          T3. Travel Pass triggers: the trip needs paperwork or preparation beyond the service
+          dog DOT form and PetPassGo helps with it: leaving the U.S.; entering Hawaii; Puerto
+          Rico; the U.S. Virgin Islands; cargo; an airline that asks for a health certificate or extra
+          form. Nothing else, and never a step count.
+          T4. Rules match the direction of travel. Hawaii entry rules apply only to trips entering
+          Hawaii from outside; interisland trips don't get them. A Hawaii resident's round trip
+          out and back gets the before-you-leave steps.
+          T5. Puerto Rico and USVI rules are added (domestic, with their certificate rules). Add
+          St. Thomas and St. Croix to the airport list.
+          T6. Fix the Hawaiian Airlines rule so its health certificate applies only to Hawaii
+          routes (data).
+
+
+
+                                                                                                  Page 4 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          T7. Two U.S. airlines, each leg covered on its own: covered by Pet Vault. A service dog
+          on two U.S. airlines: covered.
+          T8. Airline not picked: no price; ask for the airline.
+          T9. Past travel date: no checkout.
+          T10. Every result names its reason: "No Travel Pass needed: ..." or "Needs a Travel Pass
+          because ...".
+
+
+  Travel Pass purchase (TP)
+          TP1. Price shown before the button on every screen that sells a pass: reason; Travel
+          Pass $14.99 one-time for this trip; Pet Vault $6.99 first month (new customers only);
+          total today; "One-time. Not a subscription." Members see $14.99; new customers
+          $21.98. Today members see no price on My Trips (Verified).
+          TP2. One pass per itinerary. A round trip bought as one itinerary and several pets on it
+          share one pass.
+          TP3. No second pass for the same date, route and airline. Any duplicate is refunded
+          automatically.
+          TP4. Charged for a trip Pet Vault covers: refunded automatically.
+          TP5. Refund before departure when no preparation steps are completed (confirmed).
+          What counts as "completed" is defined in Open decisions.
+          TP6. Flight changes follow the Flight checker section.
+
+
+  Electronic DOT signing
+  The handler reviews, ticks each statement and signs inside PetPassGo, and we save a
+  finished document to the pet and the trip. Reading DOT's own form corrected my earlier
+  report: the main form is one per trip and has no flight details at all. Only the relief form
+  carries a flight.
+
+
+
+
+                                                                                             Page 5 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+  What DOT's rules actually say
+
+     Point                                 Rule                                     Source
+
+     Which forms                           Airlines may require two DOT             DOT notice, 2024
+                                           forms: the Service Animal Air
+                                           Transportation Form and, if
+                                           applicable, the Relief Attestation
+                                           Form. They're the only forms
+                                           airlines may require for service
+                                           animals, except rare cases
+
+     Where it goes                         Submitted directly to the airline,       Form instructions
+                                           never to DOT
+
+     How often                             Once each trip. A round-trip ticket      Form instructions, citing 85 FR
+                                           counts as one trip                       79764
+
+     When                                  Up to 48 hours before departure if       Form instructions
+                                           booked earlier; bought within 48
+                                           hours, the airline must take it at the
+                                           gate
+
+     How submitted                         When an airline asks for it in           Form instructions
+                                           advance, it must allow an
+                                           electronic or hard copy
+
+     "Current"                             Completed on or after the date the       14 CFR 382.75
+                                           ticket was bought
+
+     What the main                         Handler details; animal, rabies          Form (2024 version, expires
+     form holds                            expiry, vet name and phone (no vet       09/30/2027)
+                                           signature); task and behavior
+                                           training; attestation checkboxes;
+                                           handler signature and date. No
+                                           flight date, flight number or
+                                           airports
+
+     Relief form                           Only for flight segments of 8 hours      Final rule, Relief form
+                                           or more. Holds estimated flight
+                                           length, flight date, departure and
+                                           arrival airports, attestations,
+                                           signature and date
+
+
+
+
+                                                                                                                  Page 6 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     Point                                 Rule                                  Source
+
+     Electronic                            The form doesn't address it.          Form instructions; general law,
+     signature                             Federal law generally gives           not airline policy
+                                           electronic signatures legal effect,
+                                           but each airline decides what it
+                                           accepts and how it collects the
+                                           form
+
+
+
+  What changes in our promise
+          Main form: one per animal, per trip. A round trip on one ticket is one form. A return or
+          a second airline on a separate ticket is a new trip and a new form. It must be signed on
+          or after the ticket purchase date.
+          Relief form: one per qualifying segment of 8+ hours, with that segment's date and
+          airports. (Assumption: one per segment, since the form holds one flight. Confirm with
+          one airline.)
+          Wording: replace "a new DOT form for every flight" with "a signed DOT form for every
+          trip, plus the relief form for long flights". This is a correction to a confirmed decision's
+          wording only, not to the decision itself; Nima to approve the wording.
+          We never say our document replaces an airline's own portal. Delta asks for the forms
+          and a service request at least 48 hours ahead (Delta); American takes them 48 hours
+          ahead or at the airport (American).
+
+
+  The signing flow (requirements D)
+          D1. Saved trip first. A covered service-dog trip is saved at no charge, with the ticket
+          purchase date. Today the checker only links to Pet Vault and saves nothing (Code).
+          D2. Review. Every prefilled field is shown and editable: handler name, phone, email,
+          animal description, rabies expiry, vet name and phone, trainers. "We filled these from
+          the passport. Check each one."
+          D3. Attestations. Each DOT statement is shown in DOT's exact words, unticked. The
+          handler ticks each one personally; PetPassGo never pre-ticks. If the handler can't
+          make the no-aggression statement, the form's explanation box appears.
+          D4. Warning. The form's federal false-statement warning is shown before signing.
+          D5. Sign. The handler agrees to sign electronically, types their full name and draws a
+          signature; the date is the signing date.
+
+
+
+
+                                                                                                             Page 7 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          D6. Finished document. A flattened PDF of the current DOT form with the fields,
+          ticks, signature and date in place, not editable. A separate signing record (time,
+          account, device, document fingerprint) is kept with it, not printed on the government
+          form.
+          D7. Saved twice. To the pet's records ("DOT form, [airline], [trip date]") and to the
+          trip.
+          D8. Getting it to the airline. Download, "Email it to me", the phone's share sheet, and a
+          link to that airline's own submission page with its deadline. The handler marks it "Sent
+          to airline". We don't claim to have submitted it.
+          D9. Relief form follows the same flow when a segment is 8+ hours. Length comes
+          from the flight lookup's scheduled times when available, otherwise the handler enters
+          it.
+          D10. Staleness. A signed form is flagged "needs a new signature" if the ticket was
+          bought after it was signed, the trip changes, or the animal details change.
+          D11. Reminder 3 days before departure if the form isn't signed, mentioning the
+          airline's 48-hour window.
+          D12. Printing stays available from the saved PDF, but it's never the main path.
+
+
+  What exists today (Code + Data)
+          The generator fills the 2024 DOT forms from the passport and fills the relief form's
+          flight fields. Keep it.
+          No in-app ticking or signing: "We never check the boxes or sign for you."
+          A signed copy has nowhere to go.
+          0 signed service dog statements on the live site: never used by a real customer.
+
+
+  Flight checker
+  Keep it: it's a real asset. It can prove a flight exists on the day and whether it was cancelled
+  or delayed. It can't see a passenger's booking, and today every new lookup overwrites the
+  trip's original flight, so the evidence we'd need for a change is lost.
+
+
+  What it does today (Code + Data)
+          The customer enters a flight number and date. We ask AviationStack's live-and-past
+          flights lookup for that flight on that date (app/api/flight-lookup).
+
+
+
+
+                                                                                               Page 8 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          It returns airline, flight number, airports, scheduled, estimated and actual times,
+          terminal and gate, delay in minutes, status (scheduled, active, landed, cancelled,
+          incident, diverted) and codeshare.
+          Answers are cached: 15 minutes on travel day, 6 hours for a future date, 24 hours once
+          a flight is over, 1 hour when nothing is found.
+          It's used in three places: the trip checker ("already booked?" fills airline, route and
+          date from the flight number), the trip's Flight tab, and the return-flight add-on.
+          Trips store the flight number, a snapshot and the time checked, for the outbound and
+          the return flight (Data).
+          Every new lookup on a paid trip overwrites that snapshot, and it accepts any flight
+          number, even one on a different route (Code). The original is gone.
+          Live use so far: 6 lookups. 3 same-day flights found, 2 same-day not found, 1 future-
+          date lookup not found (Data).
+
+
+  Future flights and cost
+          Our call can't see flights weeks ahead; the one future lookup came back empty.
+          AviationStack lists "Future Flight" and "Flight Schedules" on its Basic plan and above:
+          Basic $49.99 a month for 10,000 requests, Professional $149.99 for 50,000
+          (AviationStack plans).
+          Unverified: which plan our key is on, whether the future lookup can find a single flight
+          number, and how far ahead it works. Test with 3 known flights before relying on it.
+          Estimate: about 3 lookups per trip (at purchase, travel-day check, one change), so
+          Basic would cover roughly 3,000 trips a month. Every lookup is one request, and the
+          cache cuts repeats.
+
+
+  What it can verify
+
+     Question                                           Answer
+
+     This flight number flies this route on this        Yes on or near the day. Weeks ahead only if the
+     date                                               future lookup works (to test)
+
+     The original flight was cancelled or               Yes, on or after its date
+     diverted
+
+     It was delayed, and by how much                    Yes, on the day
+
+     The airline moved it weeks earlier                 No flag for this
+
+
+
+                                                                                                   Page 9 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     Question                                           Answer
+
+     The new flight replaces the old one                No link; we compare them ourselves
+
+     The passenger is booked on it                      Never. It only knows flights, not bookings
+
+
+
+  Requirements (F)
+          F1. Keep the original. The first snapshot is kept as the trip's original. Every later
+          lookup goes into a check history: flight, date, result, time, and why (purchase, refresh,
+          travel-day check, change).
+          F2. A lookup can't quietly change the trip. A different flight number, route or date
+          starts a change (F4 or F5) instead of overwriting.
+          F3. Travel-day check. On each saved trip's date, look up the original flight once and
+          keep the result. If the airline cancels, the evidence is already on file.
+          F4. Airline-caused change. "My airline changed or cancelled my flight" and enter the
+          new flight. If the original shows cancelled, diverted or delayed past a threshold, attach
+          the new flight to the same pass: no charge, logged. If the airline changed it before the
+          date, the customer adds one photo of the airline's notice, or we wait for the travel-day
+          check. Run the requirements again on the new routing.
+          F5. Customer-caused change. "I changed my flight". Run the eligibility check on the
+          new itinerary. The pass moves only if it's before the original departure, same pets,
+          same destination, within the date window and under the change limit Nima sets.
+          Otherwise it's a new trip.
+          F6. Honest wording. "We found DL 123 on Dec 12: LAX to JFK, scheduled 8:05 am."
+          Never "your booking is confirmed".
+          F7. Simple. Two buttons and, at most, one upload. No forms, no waiting for staff.
+
+
+  Joint review with Sisqo's Specification v3
+  Waiting for Sisqo's document. It isn't in the repo or HANDOFF.md, so I haven't seen it, and
+  I won't guess its positions. Below are the open technical questions I expect it to touch,
+  with my position and the evidence; the Sisqo column gets filled once Nima shares v3.
+  Confirmed decisions are left out.
+
+
+
+
+                                                                                                     Page 10 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+    Topic                   Claude's                Sisqo's    Verified           Still uncertain   Combined         Nima
+                            position                position                                        recommendation   decides?
+
+    DOT form:               Main form               Not        DOT form           One relief form   Pending v3       Wording
+    per flight or           one per                 seen yet   instructions;      per segment                        only
+    per trip                animal per                         main form has      (assumption)                       (OD7)
+                            trip (round-                       no flight fields
+                            trip ticket =
+                            one); relief
+                            form per 8+
+                            hour segment
+
+    Which                   Don't claim             Not        Airlines must      Each airline's    Pending v3       No
+    airlines                any; always             seen yet   allow              actual practice
+    accept an e-            link to the                        electronic or
+    signed PDF              airline's own                      hard-copy
+                            process                            submission
+                                                               when they
+                                                               require it in
+                                                               advance
+
+    Hawaii                  Pet Vault; no           Not        Hawaiian: no       State rule        Pending v3       No
+    interisland             state                   seen yet   certificate        inferred; one
+                            paperwork;                         within Hawaii      app test
+                            app likely                                            needed
+                            charges
+                            today
+
+    Hawaii to               Pet Vault               Not                           Sources           Pending v3       No
+    mainland on             unless the              seen yet                      conflict
+    Hawaiian                airline wants
+                            a certificate
+
+    Future flight           Test 3 flights          Not        Listed on Basic    Our plan tier;    Pending v3       OD12
+    lookup                  before                  seen yet   and above          single-flight
+                            relying on it                                         lookups
+
+    Change limit            One change              Not                                             Pending v3       OD3
+    and window              within 60               seen yet
+                            days
+
+    "Completed              A ticked step           Not                                             Pending v3       OD2
+    preparation             or a Travel             seen yet
+    step"                   Pass-only
+                            document
+                            generated
+
+    Minimal QR              Name and                Not                           Privacy on a      Pending v3       OD1
+    safety profile          message                 seen yet                      full-deletion
+    fields                  button only                                           request
+
+
+
+
+                                                                                                                          Page 11 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+  Existing bugs to fix
+  Only bugs that touch money, safety, the confirmed decisions or this specification. Layout
+  and navigation problems from the audit wait for the visual design phase.
+
+
+     ID          Bug                                      Evidence            Fixed by
+
+     B1          Stripe checkout and My Trips             Code                T2
+                 "Unlock this trip" charge $14.99
+                 without checking whether the trip is
+                 covered
+
+     B2          Members see no price before paying       Verified            TP1
+                 on My Trips
+
+     B3          A pass can be bought for a trip in the   Verified            T9
+                 past
+
+     B4          Hawaiian Airlines' Hawaii health         Verified (ran the   T6
+                 certificate rule applies to every        check) + Data
+                 route, so LAX to JFK is charged
+
+     B5          No Puerto Rico or USVI rules; St.        Data + Code         T5
+                 Thomas and St. Croix missing from
+                 the airport list. Those trips show as
+                 easy with no certificate mentioned
+
+     B6          Hawaii entry rules match the             Code (needs one     T4
+                 destination only, so interisland trips   test)
+                 likely get mainland entry rules
+
+     B7          Emergency contact can't be entered       Verified            Q5
+                 after the passport is issued; the Lost
+                 tab points to a field that isn't there
+
+     B8          A failed card locks Pet Vault at once    Code                M3
+
+     B9          Reminders keep sending after             Code                R4
+                 membership ends
+
+     B10         An ended member can't view the           Code                P2, M5
+                 passport at all
+
+
+
+
+                                                                                         Page 12 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     ID          Bug                                      Evidence            Fixed by
+
+     B11         The print page has no membership         Code                P3
+                 check, so an inactive passport can
+                 be printed with the ISSUED stamp
+
+     B12         A Travel Pass opens Pet Vault for 7      Code + terms        M11
+                 days after the trip
+
+     B13         The terms say the plan, deadlines        Code (terms)        Terms update
+                 and forms always come with a Travel
+                 Pass
+
+     B14         Each flight lookup overwrites the        Code                F1, F2
+                 trip's original flight and accepts any
+                 flight number
+
+     B15         A covered service-dog trip is never      Code                D1
+                 saved, so its DOT form can't be tied
+                 to a trip
+
+     B16         Past trips still say "Do today" and      Verified            Trip state for past
+                 wait for a forecast                                          trips
+
+     B17         Broken step text: "Use a carrier no      Verified            Wording fix
+                 bigger than Soft-sided, ventilated
+                 kennel..."
+
+     B18         Trip header shows a pet while asking     Verified            Header fix
+                 "Which pet is flying?"
+
+     B19         Vets and pet stores near arrival         Verified (retest)   Fix or hide
+                 returned nothing for Albany and
+                 Burbank
+
+     B20         2 complimentary accounts have no         Data + Code         M10
+                 end date; comp accounts are shown
+                 "$6.99/mo"
+
+     B21         Words against the standing rules:        Verified + Code     Wording fixes
+                 "free" (microchip line), the not-a-
+                 passport note inside the app and on
+                 the wallet card, "official DOT form"
+
+
+
+
+                                                                                               Page 13 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     ID          Bug                                    Evidence             Fixed by
+
+     B22         "Open the passport" on a trip opens    Verified             Link to the owner's
+                 the public finder page; the promised                        passport
+                 travel mode doesn't exist
+
+     B23         Business listings shown in pet         Verified             Hide
+                 owners' accounts while Discover is
+                 off
+
+     B24         Wallet code leaves passes              Code                 P5, before Wallet
+                 untouched when membership ends                              launches
+
+
+
+
+  Features to preserve
+  These work and stay as they are while the bugs are fixed.
+
+          Passport card: flip, passport number, ISSUED stamp (when active), blue service seal,
+          red ESA seal.
+          Public pet page with the owner's visibility switches, and the reduced page for ended
+          members.
+          Lost mode: lost page, scan alerts, finder message relay that keeps the owner's email
+          private.
+          QR tag sheet and its PDF; the lost flyer maker.
+          Records, documents, letters, medications, microchip; send records by email with the
+          "Got them?" confirmation; vet-verified records request; scan a vet record.
+          Reminder emails (daily job, already switched on).
+          The public trip checker, airline comparison and pet fees; the no-charge unlock for easy
+          trips.
+          The trip screen: dated steps, check-off, calendar export, "what to say when you call
+          the airline", flight card, weather, cargo temperature check.
+          Hawaii AQS-279 fill, CDC import answers, Flight-Ready Guarantee.
+          DOT form generator for the 2024 forms, including the relief form's flight fields.
+          Flight lookup and its cache.
+          Owner admin page's membership grant with its audit log.
+          Stripe checkout's two separate lines for a first trip.
+
+
+
+
+                                                                                              Page 14 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+  Open decisions for Nima
+  Only what the confirmed decisions leave open. Each has my recommendation.
+
+
+     ID            Decision                                 Recommendation
+
+     OD1           What the minimal QR safety profile       Pet name and the message button only
+                   keeps after deletion, and what happens   (messages go to the owner's email); no
+                   if the customer asks for full deletion   photo or other data. A full-deletion
+                                                            request removes it too, after a warning
+
+     OD2           What counts as a "completed              Any checklist step ticked, or any Travel
+                   preparation step" for the refund rule    Pass-only document generated (Hawaii
+                                                            AQS-279, CDC answers). Opening or
+                                                            reading the plan doesn't count
+
+     OD3           Customer changes: how many per pass,     One change, within 60 days of the
+                   and the date window                      original date
+
+     OD4           How late a delay must be to count as     3 hours or more, or any cancellation or
+                   airline-caused                           diversion
+
+     OD5           If Pet Vault ends before a paid Travel   That trip stays usable through its return
+                   Pass trip                                date; the rest of Pet Vault stays ended
+                                                            (keeps decision 11)
+
+     OD6           Customer change makes the trip           Refund the pass if no preparation step is
+                   covered by Pet Vault                     completed; otherwise keep it on the
+                                                            account as a credit
+
+     OD7           DOT promise wording                      "A signed DOT form for every trip, plus
+                                                            the relief form for long flights", replacing
+                                                            "every flight"
+
+     OD8           Promotion codes at checkout (switched    Off, or discounts only; never 100%
+                   on today)
+
+     OD9           The 2 open-ended complimentary           Give each an end date and a reason
+                   accounts
+
+     OD10          7-day reminders for vaccines and         Yes
+                   letters, like documents
+
+     OD11          Vets and pet stores near arrival         Hide until it works
+
+
+
+
+                                                                                                   Page 15 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     ID            Decision                                              Recommendation
+
+     OD12          AviationStack plan, if future lookups                 Decide after the 3-flight test
+                   need a higher tier
+
+     OD13          Terms of Service updates (Travel Pass,                Nima approves the final text
+                   membership end, refunds, deletion, e-
+                   signing consent)
+
+
+
+
+  Technical dependencies, verified and unverified
+
+     Item                                               Status                             Basis
+
+     Stripe marks a failed card "past                   Verified                           Code
+     due"; we treat that as inactive
+     today
+
+     Stripe's retry schedule for failed                 Unverified: set in the Stripe      Needed to line up the
+     cards                                              dashboard                          7-day grace
+
+     Reminder and record emails                         Verified: 4 trip reminders, 1      Data
+     send                                               vaccine reminder sent
+
+     DOT form generator fills the                       Verified in code; never used       Code + Data
+     2024 forms                                         by a customer
+
+     Drawn signature capture and a                      Not built; the PDF library         Code
+     flattened signed PDF                               already in use can place text
+                                                        and images
+
+     Airlines accepting an                              Unverified, airline by airline     Research
+     electronically signed DOT PDF
+
+     One relief form per long                           Assumption                         DOT form has one
+     segment                                                                               flight per form
+
+     Flight lookup: live and past                       Verified                           Code + Data
+     flights
+
+     Flight lookup: future flights, our                 Unverified                         AviationStack plans
+     plan tier, single flight numbers
+
+
+
+
+                                                                                                              Page 16 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+     Item                                               Status                           Basis
+
+     AviationStack price                                Verified public price: Basic     AviationStack
+                                                        $49.99/mo for 10,000 requests
+
+     Puerto Rico and USVI                               Verified from official agency    PRDA via APHIS, USVI
+     requirements                                       pages                            DoA
+
+     Hawaii entry requirements                          Verified from HDOA               HDOA
+
+     Hawaii interisland, no state                       Partly verified: Hawaiian says   Hawaiian, HDOA
+     paperwork                                          no certificate; state rule
+                                                        inferred
+
+     Hawaiian, pets Hawaii to                           Unverified: sources conflict     Check Hawaiian's own
+     mainland                                                                            page
+
+     Apple Wallet: un-voiding a pass                    Unverified; plan to reissue      Apple docs to check
+                                                                                         before Wallet
+
+     Wallet keys, inbound email for                     Not set                          Vercel
+     Connect my vet
+
+     Database changes (flight check                     Need Nima's approval before      CLAUDE.md
+     history, signed documents,                         any migration
+     signing records, complimentary
+     reason and end date, access
+     state)
+
+
+
+
+  Implementation plan
+  Seven stages, ordered by harm: wrong charges and missing safety information first, then
+  membership states, then the new flows. Each stage follows the usual process: plan in
+  HANDOFF.md, Nima approves, build, Sisqo tests against the checklist below, and the next
+  stage starts only after a pass. Database changes need Nima's approval inside their stage.
+
+     1. Stage 0: Approvals. Nima approves this specification and answers OD1 to OD13. No
+          code.
+     2. Stage 1: Stop wrong charges, fill safety gaps. One server eligibility check used by the
+        trip checker, My Trips and checkout (T2, B1); price lines everywhere (TP1, B2); no
+        checkout for past trips (T9, B3); Hawaiian rule fix (T6, B4); Puerto Rico and USVI rules
+          and airports (T5, B5); Hawaii rules by direction (T4, B6); two U.S. airlines and service
+
+
+
+                                                                                                          Page 17 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          dogs covered (T7); no price before an airline is picked (T8); reason on every result
+          (T10); emergency contact field (Q5, B7); wording fixes (B17, B21, B23). Mostly code
+          and rule data; no new tables.
+     3. Stage 2: Membership states. One access state (M1); 7-day grace (M3, B8); cancel
+        email (M4); read-only after the end (M5, B10); inactive passport and blocked printing
+          (P2, P3, B11); reminders stop (R4, B9); Travel Pass no longer opens Pet Vault (M11, B12);
+          complimentary accounts with end date and reason (M10, B20). One small migration.
+     4. Stage 3: Retention and deletion. 12-month deletion with the 30-day email, delete and
+          export on request (M7); the minimal QR safety profile (M8, OD1).
+     5. Stage 4: Flight checker. Keep the original and a check history (F1, F2, B14); travel-day
+        check (F3); airline and customer change flows (F4 to F7). Run the 3-flight future-
+          lookup test first. One migration.
+     6. Stage 5: Electronic DOT signing. Save covered service-dog trips (D1, B15); review,
+        tick, sign, finished PDF, save to pet and trip, deliver, relief form, staleness, reminder
+        (D2 to D12). One migration.
+     7. Stage 6: Travel Pass refunds and the terms. One pass per itinerary and automatic
+        duplicate refunds (TP2, TP3); automatic refund for covered trips (TP4); refund before
+        departure (TP5, OD2); terms updated to match everything above (B13, OD13).
+     8. Stage 7: Remaining trip bugs and a full regression run. Past trips (B16), trip header
+        (B18), arrival places fixed or hidden (B19, OD11), passport link from trips (B22). Then
+        Sisqo runs the whole checklist once more.
+
+  After Stage 7 and Nima's sign-off, Phase 1 ends. The visual design, user experience and
+  usability phase starts only then.
+
+
+  Acceptance and testing checklist
+  For Sisqo, stage by stage. Stripe is live: never complete a real payment. Test checkout on a
+  preview deployment in Stripe test mode, and membership states with an admin-granted
+  test account (a 1-day grant ends it quickly). Each line names the requirement it proves.
+
+
+  Stage 1: charges and safety
+          Delta, LAX to JFK, small dog in the cabin: covered by Pet Vault, with the reason shown
+          (T2, T10).
+          Hawaiian, LAX to JFK: covered; no Hawaii health certificate in the plan (T6).
+          Hawaiian, LAX to HNL: Travel Pass; reason names Hawaii's entry rules (T3).
+
+
+
+                                                                                              Page 18 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          HNL to OGG, pet living in Hawaii: covered; no AQS-279 or FAVN test (T4).
+          HNL to LAX and back to HNL: Travel Pass, with the before-you-leave steps (T4).
+          LAX to SJU: Travel Pass; plan lists the 30-day certificate, parasite treatment within 72
+          hours, rabies within 6 months and an ID (T5).
+          MIA to STT: Travel Pass; plan lists the 10-day certificate and emailing it to the USVI
+          Department of Agriculture a business day ahead (T5).
+          Two U.S. airlines, both legs easy: covered. Service dog on two U.S. airlines: covered
+          (T7).
+          Airline not picked: no price shown (T8). Past date: no checkout (T9).
+          A covered trip can't reach a $14.99 checkout from the trip checker, My Trips, or a
+          direct call to checkout (T2).
+          Every pay screen shows the reason and the lines: member $14.99; new customer
+          $14.99 + $6.99 = $21.98 (TP1).
+          Emergency contact can be added after the passport is issued, and finders see it when
+          the owner allows (Q5).
+          No "free" to pet owners, no not-a-passport note in the app, no "official" for our
+          documents (B21).
+
+
+  Stage 2: membership states
+          Active: ISSUED stamp; print and save image work (P1).
+          Ended: INACTIVE label, end date and explanation; no ISSUED stamp anywhere (P2).
+          Ended: print and save image blocked, including the print page's address typed
+          directly (P3).
+          Ended: records and documents open and download; add, edit and send are disabled
+          with a reason (M5).
+          Ended: QR page shows name, photo, PetPassGo ID and the message button only (Q2).
+          Ended: Report lost works; finder messages arrive; scans send alerts (Q4).
+          Ended: no reminders on the next daily run except lost-pet alerts (R4).
+          Rejoin: same passport number, Active at once, everything back (M6).
+          Failed card (test mode): banner and full access for 7 days, then Ended (M3).
+          Cancel: access until the period ends; email states the end date (M4).
+          A Travel Pass purchase doesn't open or extend Pet Vault (M11).
+          Complimentary: "complimentary until [date]", no price; ends like a paid membership
+          (M10).
+
+
+
+                                                                                               Page 19 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+  Stage 3: retention and deletion
+          Day 335 after the end: deletion warning email (M7).
+          Day 365: records, documents and passport deleted; the QR tag opens the minimal
+          safety profile (M8).
+          Delete on request and export on request work from Account (M7).
+
+
+  Stage 4: flight checker
+          The first lookup is kept as the original; later lookups go into the history (F1).
+          Entering a different flight number, route or date starts a change instead of
+          overwriting (F2).
+          On the travel date the original flight is checked once and saved (F3).
+          Original shows cancelled: new flight attached, no charge, logged (F4).
+          Airline change before the date, notice uploaded: new flight attached, logged (F4).
+          Customer change inside the rules: pass moves. Outside them: new trip, priced on its
+          own (F5).
+          Wording never says a booking is confirmed (F6).
+
+
+  Stage 5: electronic DOT signing
+          A covered service-dog trip saves with no charge and asks for the ticket purchase date
+          (D1).
+          Every prefilled field can be edited before signing (D2).
+          No statement is ticked in advance; signing is blocked until the handler ticks each one
+          (D3).
+          The false-statement warning shows before signing (D4).
+          Typed name, drawn signature and signing date appear on a flattened, non-editable
+          PDF of the current DOT form (D5, D6).
+          The signed form appears in the dog's records and on the trip (D7).
+          Download, email to me, share sheet and the airline's submission link work; "Sent to
+          airline" can be marked (D8).
+          A segment of 8+ hours adds the relief form with that segment's date and airports;
+          shorter trips don't (D9).
+          A ticket bought after signing, or a trip change, flags "needs a new signature" (D10).
+          A reminder arrives 3 days before departure if unsigned (D11).
+
+
+
+                                                                                              Page 20 of 21
+PetPassGo Phase 1: consolidated product specification
+
+
+
+
+          A round trip on one ticket produces one main form, not two.
+
+
+  Stage 6: refunds and terms
+          A second pass for the same date, route and airline is blocked or refunded
+          automatically (TP3).
+          A charged covered trip is refunded automatically (TP4).
+          Refund before departure with no completed steps; refused, with the reason, after a
+          step is completed (TP5, OD2).
+          The terms match every rule above (B13).
+
+
+  Stage 7: regression
+          Past trips show as flown, with no "Do today" (B16).
+          Trip header and pet picker agree (B18).
+          Arrival places work or are hidden (B19).
+          Every item in Features to preserve still works.
+
+
+
+
+                                                                                        Page 21 of 21
+
