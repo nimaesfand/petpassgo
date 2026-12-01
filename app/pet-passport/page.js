@@ -3,9 +3,10 @@ import PassportLanding from "../../components/PassportLanding";
 
 export const metadata = {
   title: "Pet Passport",
-  description: "Their records, their airline's rules and every reminder, in one place.",
+  description: "Their photo, ID, vaccines and records on your phone, ready for the vet, the groomer, the sitter and the next trip.",
   alternates: { canonical: "/pet-passport" },
-  openGraph: { title: "Pet Passport", description: "Your best friend deserves a passport too.", images: ["/images/milo-dachshund-park.jpg"] },
+  openGraph: { title: "Pet Passport", description: "Everywhere they go, their passport goes too.", images: ["/images/milo-dachshund-park.jpg"] },
+  twitter: { card: "summary_large_image", title: "Pet Passport", description: "Everywhere they go, their passport goes too.", images: ["/images/milo-dachshund-park.jpg"] },
 };
 
 export default function PetPassportPage({ searchParams }) {
@@ -16,15 +17,17 @@ export default function PetPassportPage({ searchParams }) {
       track="pet_passport"
       searchParams={searchParams}
       eyebrow="PET PASSPORT"
-      title="Your best friend deserves a passport too."
-      sub="Their records, their airline's rules and every reminder, in one place."
+      title="Everywhere they go, their passport goes too."
+      sub="Their photo, ID, vaccines and records on your phone, ready for the vet, the groomer, the sitter and the next trip."
+      ctaFirst
       items={[
-        { icon: <Icon name="plane" size={20} />, text: "What your airline requires, before you book" },
-        { icon: <Icon name="send" size={20} />, text: "Groomer or boarding asking for records? We send them for you." },
-        { icon: <Icon name="tag" size={20} />, text: "If they ever get lost, anyone who scans their tag can message you. Your number stays hidden." },
+        { icon: <Icon name="send" size={20} />, text: "Need to share records with your groomer or boarding facility? Send them in a tap and get confirmation when they're received." },
+        { icon: <Icon name="calendar" size={20} />, text: "Stay ahead of important dates with reminders for expiring documents and upcoming requirements." },
+        { icon: <Icon name="tag" size={20} />, text: "Their own QR ID, making it easy for someone who finds them to get in touch with you." },
+        { icon: <Icon name="plane" size={20} />, text: "Flying? See what your airline needs before you book." },
       ]}
       button="Get your Pet Passport"
-      after={<>Flying with a small pet in the cabin? <a href="/assessment?pet=dog" style={{ color: "#fff", fontWeight: 800 }}>Check my pet&apos;s trip</a></>}
+      after={<>Flying soon? <a href="/assessment?pet=dog" style={{ color: "#fff", fontWeight: 800 }}>Check your trip</a></>}
     />
   );
 }

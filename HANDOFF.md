@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (4:55pm PT): Built: Milo page (/pet-passport) approved copy + phone button higher (Nima's final instructions)
+Only /pet-passport changed; Benny, Luna and the homepage are untouched.
+- **Headline:** "Everywhere they go, their passport goes too."
+- **Supporting line:** "Their photo, ID, vaccines and records on your phone, ready for the vet, the groomer, the sitter and the next trip."
+- **Bullets** (approved wording; the labels Record sharing / Reminders / Identification / Travel aren't shown, to keep the lines short):
+  1. "Need to share records with your groomer or boarding facility? Send them in a tap and get confirmation when they're received." Checked in the code (/api/share-records and /received):
+     - the owner enters the email address
+     - we email the uploaded files plus a records PDF
+     - the owner is copied
+     - the recipient gets a "Got them?" button, and the owner is emailed when they tap it
+     - the limit is 10 sends a day
+  2. "Stay ahead of important dates with reminders for expiring documents and upcoming requirements." Supported: expiring vaccines and documents, upcoming vet visits, letters, and the ESA lease.
+  3. "Their own QR ID, making it easy for someone who finds them to get in touch with you."
+  4. "Flying? See what your airline needs before you book."
+- **Button and price:** unchanged ("Get your Pet Passport", "$6.99 a month. Cancel anytime.").
+- **Travel link:** "Flying soon? Check your trip" → /assessment?pet=dog.
+- **Phones:** the button and price line also sit under the supporting line (first screen), and the passport card sits left so the chat button doesn't cover it. Same as Luna. Desktop is unchanged.
+- **Search description, share preview and X/Twitter tags:** match the new headline and supporting line.
+- **Not changed:** Milo's sample passport fields. Nima's message was cut off after "QR identification", so nothing else was assumed.
+
+**Test (Sisqo), on iPhone and desktop:**
+1. The copy reads as above.
+2. On iPhone, the button and price are on the first screen.
+3. The chat button doesn't cover the card.
+4. Both buttons go to the pet passport maker; "Check your trip" goes to the trip check.
+5. og: and twitter: tags match.
+6. /service-dog-passport, /esa-passport and the homepage are unchanged.
+
+Ready for testing.
+
 ### 2026-11-30 (4:35pm PT): /esa-passport share tags for X/Twitter now match Open Graph (Sisqo's verification note)
 `twitter:title` "ESA Passport", `twitter:description` "A passport for the companion who makes every day better.", `twitter:image` /images/luna-ginger-maine-coon.jpg, card summary_large_image. These are the same as og:title, og:description and og:image. No page copy, design or behavior changed.
 
