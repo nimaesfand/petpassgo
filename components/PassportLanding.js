@@ -18,7 +18,10 @@ export function cleanSrc(v) {
   return typeof s === "string" && /^[a-z0-9_-]{1,32}$/i.test(s) ? s.toLowerCase() : "";
 }
 
-export default function PassportLanding({ kind, eyebrow, title, sub, caption, items, button, preset, track, searchParams, after }) {
+// ctaFirst: on phones, also show the button and price right under the headline, so it's on the first screen
+// (the passport card is tall). The card is then left-aligned and a little narrower on phones so the
+// chat button doesn't sit on top of it. Desktop is unchanged. note: one small line under the bullets.
+export default function PassportLanding({ kind, eyebrow, title, sub, caption, items, button, preset, track, searchParams, after, note, ctaFirst = false }) {
   const t = THEMES[kind];
   const src = cleanSrc(searchParams?.src);
   const start = `/passport/create?for=${preset}${src ? `&src=${src}` : ""}`;
@@ -35,9 +38,15 @@ export default function PassportLanding({ kind, eyebrow, title, sub, caption, it
           <span className={`ppg-badge ${t.badge} inline-flex`} style={{ borderRadius: 10, padding: "7px 12px", color: "#fff", fontWeight: 900, fontSize: 12, letterSpacing: ".14em", textShadow: "0 1px 1px rgba(0,0,0,.35)" }}>{eyebrow}</span>
           <h1 className="mt-4 text-[38px] sm:text-[52px] font-extrabold" style={{ fontFamily: font.display, color: "#fff", lineHeight: 1.04, letterSpacing: "-.02em", maxWidth: "15ch" }}>{title}</h1>
           <p className="mt-3 text-[17px] sm:text-[19px]" style={{ color: t.sub, lineHeight: 1.45, maxWidth: "32rem" }}>{sub}</p>
+          {ctaFirst ? (
+            <div className="ppg-landing-cta-top" style={{ marginTop: 20 }}>
+              <a href={start} className="btn-primary flex items-center justify-center text-center w-full" style={{ minHeight: 58, padding: "0 18px", borderRadius: 999, background: tokens.primary, color: "#fff", fontWeight: 800, fontSize: 17, textDecoration: "none", boxShadow: "0 14px 30px rgba(0,0,0,.35)" }}>{button}</a>
+              <div className="text-center" style={{ fontSize: 14, color: t.muted, marginTop: 8 }}>{P.member} a month. Cancel anytime.</div>
+            </div>
+          ) : null}
         </div>
 
-        <div className="ppg-landing-card flex flex-col items-center" style={{ marginTop: 24 }}>
+        <div className={`ppg-landing-card flex flex-col items-center${ctaFirst ? " ppg-landing-card-clear" : ""}`} style={{ marginTop: 24 }}>
           <div style={{ transform: `rotate(${t.rot}deg)`, width: "100%", display: "flex", justifyContent: "center" }}>
             <SamplePassportCard kind={kind} />
           </div>
@@ -53,6 +62,7 @@ export default function PassportLanding({ kind, eyebrow, title, sub, caption, it
               </li>
             ))}
           </ul>
+          {note ? <div style={{ fontSize: 14.5, lineHeight: 1.5, color: t.sub, marginTop: 16 }}>{note}</div> : null}
           <a href={start} className="btn-primary flex items-center justify-center text-center w-full sm:w-auto sm:inline-flex sm:px-10" style={{ marginTop: 28, minHeight: 60, padding: "0 18px", borderRadius: 999, background: tokens.primary, color: "#fff", fontWeight: 800, fontSize: 17, textDecoration: "none", boxShadow: "0 14px 30px rgba(0,0,0,.35)" }}>{button}</a>
           <div className="text-center sm:text-left" style={{ fontSize: 14, color: t.muted, marginTop: 10 }}>{P.member} a month. Cancel anytime.</div>
           {after ? <div className="text-center sm:text-left" style={{ fontSize: 15, color: t.sub, marginTop: 18 }}>{after}</div> : null}

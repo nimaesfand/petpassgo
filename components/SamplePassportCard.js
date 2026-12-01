@@ -24,7 +24,7 @@ const SAMPLES = {
     photo: "/images/luna-ginger-maine-coon.jpg",
     pos: "70% 42%",
     alt: "Luna, a ginger Maine Coon on a sofa",
-    fields: [["SPECIES", "Cat"], ["BREED", "Maine Coon"], ["SEX", "Female"], ["BORN", "Mar 3, 2022"], ["WEIGHT", "14 lb"], ["TRAINING", "Leash trained"], ["MICROCHIP", "•••• 4410", true], ["ISSUED", "Nov 1, 2026"]],
+    fields: [["SPECIES", "Cat"], ["BREED", "Maine Coon"], ["SEX", "Female"], ["BORN", "Mar 3, 2022"], ["WEIGHT", "14 lb"], ["COLOR", "Ginger"], ["MICROCHIP", "•••• 4410", true], ["ISSUED", "Nov 1, 2026"]],
     mrz: ["P<PPGLUNA<<MAINE<COON<<<<<<<<<<<<", "PPGSAMPLE<CAT<220303<ESA<<<<<<<"],
     badge: "esa",
   },
@@ -52,7 +52,7 @@ function Label({ children }) {
 // Samples render with the exact card customers keep (components/PetPassport.js).
 const SAMPLE_PETS = {
   service: { id: "sample-service", name: "Benny", handler_name: "Alex Morgan", animal_type: "Dog", role: "Service animal", breed: "Golden Retriever", sex: "Male", date_of_birth: "2021-04-12", weight_lb: 68, training: { levels: ["tasks"] }, service_attested_at: "2026-11-01T12:00:00Z", passport_no: "PPG-SAMPLE", passport_issued_at: "2026-11-01T12:00:00Z", chip: "•••• 6789" },
-  esa: { id: "sample-esa", name: "Luna", handler_name: "Jamie Cruz", animal_type: "Cat", role: "Emotional support animal", breed: "Maine Coon", sex: "Female", date_of_birth: "2022-03-03", weight_lb: 14, training: { levels: ["leash"] }, passport_no: "PPG-SAMPLE", passport_issued_at: "2026-11-01T12:00:00Z", chip: "•••• 4410" },
+  esa: { id: "sample-esa", name: "Luna", handler_name: "Jamie Cruz", animal_type: "Cat", role: "Emotional support animal", breed: "Maine Coon", sex: "Female", date_of_birth: "2022-03-03", weight_lb: 14, color: "Ginger", passport_no: "PPG-SAMPLE", passport_issued_at: "2026-11-01T12:00:00Z", chip: "•••• 4410" },
   pet: { id: "sample-pet", name: "Milo", handler_name: "Sam Rivera", animal_type: "Dog", role: "Pet", breed: "Dachshund", sex: "Male", date_of_birth: "2020-06-02", weight_lb: 11, training: { levels: ["house"] }, passport_no: "PPG-SAMPLE", passport_issued_at: "2026-11-01T12:00:00Z", chip: "•••• 2048" },
 };
 

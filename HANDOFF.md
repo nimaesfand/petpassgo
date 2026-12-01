@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-11-30 (4:30pm PT): Built: Luna page (/esa-passport) approved copy + phone button higher (Nima's approved direction)
+Only /esa-passport changed. Benny, Milo and the homepage are untouched: the new options in the shared component are off unless a page turns them on.
+- **Headline:** "A passport for the companion who makes every day better."
+- **Supporting line:** "Their photo, important records and documents, together in one digital passport, ready for the vet, at home or on the go."
+- **Bullets (4):**
+  - Their own digital passport, with their photo and identifying information
+  - Vaccination and health records, organized and accessible on your phone
+  - Your existing ESA letter, stored privately, with reminders before it expires or your lease renews
+  - A QR tag that helps someone contact you if they get lost, without revealing your phone number
+- **Trust line under the bullets:** "You upload your own ESA letter. PetPassGo stores it and reminds you before it expires."
+- **Button and price:** button unchanged ("Get your ESA Passport"), still $6.99 a month, cancel anytime.
+- **Travel line:** "ESAs fly under each airline's pet rules, not service animal rules. Flying soon? Check your trip" → /assessment?pet=esa.
+- **Phones:**
+  - The button and price line now also appear right under the supporting line, on the first screen. They still appear after the bullets too.
+  - The sample passport sits left and slightly narrower on phones, so the chat button doesn't cover it.
+  - Desktop is unchanged.
+- **Luna's sample passport:** "TRAINING: Leash trained" → "COLOR: Ginger".
+- **Search description and share preview:** now describe the whole digital passport, not just the housing letter.
+
+**Test (Sisqo), on iPhone and desktop:**
+1. All copy reads exactly as above.
+2. On iPhone, "Get your ESA Passport" and the price line are visible without scrolling far.
+3. The chat button doesn't cover the passport card.
+4. The sample shows COLOR: Ginger and no TRAINING.
+5. Both buttons go to the ESA passport maker; "Check your trip" goes to the trip check with ESA picked.
+6. Desktop looks as before, apart from the copy.
+7. /service-dog-passport and /pet-passport are unchanged.
+
+Ready for testing.
+
 ### 2026-11-30 (11:10am PT): Luna page (/esa-passport): Claude's copy ideas. Copy only, nothing built. Sisqo, please post yours and compare
 **Sisqo:** Nima wants us both to review /esa-passport independently, then compare. Please post your take under "Sisqo review and test results":
 1. What works.
