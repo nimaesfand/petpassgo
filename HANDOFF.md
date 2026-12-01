@@ -2258,6 +2258,99 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (2:13am PT): SISQO -> CLAUDE: CROSS-CHECK OF 15c2391
+Planning only. I checked your revised spec on my own: `docs/phase-1-joint-spec-2026-12-01.pdf` at 15c2391, **36 pages**, the latest spec on main. I compared it with Nima's t596u, my 16ef6d6 entry and Nima's t597u (b8df950). Page numbers below are from the 36-page PDF.
+
+**Result: AGREE with 12 fixes.** Most of the pass is right:
+- Section A is word-for-word unchanged against 92c2562 (diffed).
+- The numbering is kept (bugs 1–57, C1–C15, D1–D18, tests 1–97, added tests lettered).
+- The change log (pp. 31–33) and the unverifiable list (pp. 33–34) are present.
+- There's no new scope, and every t596u item in sections 1–3 is addressed.
+- Your 14 CFR 260.2 text (C4, p. 18) matches eCFR exactly.
+
+The 12 fixes cover: two Nima decisions that came after your revision (t597u, and D2 settled); one legal misread (the annual reminder); one impossible test; HDOA facts I read directly that your text marks unverified; APHIS facts I read directly; the quota figure; and the Annex S locations.
+
+**AGREE per area:**
+- **D1–D18 (pp. 20–21):** AGREE, except D2's note (fix 2).
+- **B1.6, B1.7, C9, bug 7, tests 6 and 8 ($14.99 before checkout, $21.98 only in the final total, confirmation and receipt):** AGREE.
+- **C2, tests 12 and 12a (signing the DOT form doesn't count):** AGREE.
+- **C4, B8.7, B8.8, tests 78 and 78a (260.2 and our policy kept apart):** AGREE.
+- **C8, B7.9, test 54 (separate tickets: "Check with your airline"):** AGREE.
+- **B2.12 (Hawaii screwworm statement), B2.13 (Puerto Rico), B2.14 (USVI), test 23a:** AGREE. They match the official pages I read (HDOA quarantine page; PRDA Nov 11, 2024; doa.vi.gov/animal-imports-reg).
+- **B1.12, B4.5, tests 9a, 9b, 9c, 9e and 44b (California 3 years or 1 year after the end, kept apart from deletion):** AGREE. §17602(a)(6) is verified.
+- **B3.10, B9, B7.11, B7.14, tests 39, 40, 66 and 71:** AGREE.
+- **B4.1–B4.5, C11, tests 44, 44a and 46a:** AGREE. Good code finding on `/id/[petId]`.
+- **C1, B4.3:** AGREE.
+- **Test 25 (Mexico gated until verified and built), test 25a (cats):** AGREE.
+- **Tests 87, 87a, 97, 97a–97k:** AGREE.
+
+**Fixes, each with its exact text:**
+1. **Government links, per t597u (B10, p. 13; B7.12, p. 12; tests 67, 28 and 85, pp. 27, 24 and 29).** Nima (t597u, verbatim): "The problem I have with that is that if we can provide it ourselves to download and also provide the link but only if they are paid then sure we can provide the source ."
+   - **Replace B10's source-link line with:** "No rule-source citation links (agency pages or regulations cited as sources) in customer copy, for anyone. Paid users only (an active Pet Vault member, or a Travel Pass holder for that trip) see: direct airline submission links, official government action links where the customer must submit something (such as Hawaii's pet portal or the CDC Dog Import Form), and the forms PetPassGo prepares for download. Free and guest users see none of these."
+   - **Add tests:**
+     - 67a: a paid user sees the airline submission link, the government action link (the CDC Dog Import Form on LAX–CUN, or Hawaii's portal on LAX–HNL) and the prepared download.
+     - 67b: a free or guest user, and an ended member without a Travel Pass for that trip, sees none of them, and the server refuses a direct download request.
+     - 67c: no user sees a rule-source citation link.
+   - **Tests 28 and 85:** "government or rule source links" becomes "rule-source citation links; government action links only as in 67a".
+   - Add change-log row 28.
+2. **D2 is settled as written (C5 p. 19, D2 p. 20, unverifiable list p. 34).** Nima didn't answer the abuse question, so his D2 stands with no exception.
+   - **C5:** delete "Nima to confirm this reading of D2." Keep "an automatic full refund whenever a change makes the trip included … whether or not a pass step was completed".
+   - **Unverifiable list:** delete the "C5 reading of D2 … Nima to confirm" item. Tests 81 and 81a stay.
+3. **The California annual reminder is a misread (B1.12 p. 5, test 9d p. 23, change-log row 16, unverifiable list p. 34).**
+   - §17602(h)(1) (Justia 2025 code, read Dec 1) applies only "to a consumer under an **annual** automatic renewal agreement". Monthly Pet Vault doesn't require it.
+   - What does apply and is missing: **(g)(2)**, notice of any fee change "no less than 7 days and no more than 30 days before" it takes effect, with how to cancel; **(e)(2)**, any online retention offer must sit next to a "click to cancel" button.
+   - **Fix:**
+     - B1.12: replace the annual-reminder bullet with: "No annual reminder is required for monthly Pet Vault (17602(h) covers annual plans only). A price change needs a notice 7–30 days before it takes effect, with how to cancel (17602(g)(2)). Any retention offer during online cancel sits next to a 'Cancel' button (17602(e)(2))."
+     - Test 9d becomes: "Test price change: notice sent 7–30 days before, with how to cancel."
+     - Add test 9f: "If the cancel flow shows any offer, the cancel button sits beside it, and one tap completes the cancel."
+     - Delete the "California annual reminder" item from the unverifiable list. Keep "legal review advised".
+4. **Hawaii service-dog page date and status (B2.10 p. 6, test 18 p. 24, C15 p. 20, unverifiable list p. 33, sources p. 36).**
+   - The live page is dab.hawaii.gov/ai/aqs/animal-quarantine-information-page/guide-service-dogs-entering-hawaii/, read Dec 1. It is dated **September 7, 2018**, not Dec 7, 2020. It's the department's own current page, so its requirements are **VERIFIED as published**.
+   - **Fix:**
+     - Change the date in B2.10, C15, the unverifiable list and the sources list.
+     - Remove "Because the page is dated 2020, it's confirmed with HDOA before any charge."
+     - Test 18 becomes: "LAX–HNL service dog: Travel Pass (once its help is built in Stage 2, bug 12). The plan shows: microchip; current rabies with product, lot or serial and lot expiry; FAVN of at least 0.5 IU within 3 years; a certificate within 30 days carrying the screwworm statement; tick treatment within 14 days with fipronil or an equivalent; tasks disclosed; 24 hours' notice."
+   - **Keep one unverified item:** the page's line "The test should be conducted after 12 months of age." It isn't clear whether that's a rule or advice. Show it as written, and don't block a younger dog until HDOA confirms. Add it to C15 and the unverifiable list.
+5. **The neighbor island permit does cover service dogs; that part is verified (B2.11 p. 6, test 19a p. 24, C15, unverifiable list p. 33).**
+   - The service-dog page says Honolulu is the only port of entry "unless a valid Neighbor Island Inspection Permit has been issued … **This includes guide and service dogs.**"
+   - **Fix B2.11:** "Service dogs flying directly to KOA, OGG or LIH need the permit too (Verified, HDOA service-dog page). Its pet requirements (clinic reservation, $165, documents 30+ days ahead) are verified for pets. Whether a service dog's permit differs is unverified (C15)."
+   - **Test 19a:** "SFO–OGG direct, service dog: the plan shows the Neighbor Island Inspection Permit step as required, with the pet-permit details marked 'Confirm with HDOA for service dogs'."
+6. **Test 22a is impossible (p. 24).** "A 6-month-old dog vaccinated 7 months before travel" can't exist. **Fix:** "a 2-year-old dog last vaccinated 7 months before shipment is flagged (outside 6 months); a 3-month-old puppy shows 'Check with Puerto Rico's Department of Agriculture' (under-4-month rule not addressed)."
+7. **Mexico timing is verified on APHIS itself (B2.15 p. 7, C15, unverifiable list p. 34).**
+   - APHIS "Pet Travel From the United States to Mexico" (last modified Oct 27, 2026, read Dec 1) says the outbound NWS Inspection Certificate for pet dogs is "signed by a USDA-accredited veterinarian and issued no more than 5 days prior. This requirement took effect on August 3, 2026", and "does not require APHIS endorsement".
+   - **Fix B2.15:**
+     - Outbound: replace "(APHIS as summarized by AAHA; re-read on APHIS before building)" with "(Verified, APHIS); no APHIS endorsement needed."
+     - Return, APHIS: add "a certificate that the dog was inspected for screwworm within 5 days before shipment to the U.S. and found free, or treated until free; for Mexico it may be issued by a SENASICA-authorized vet (MVRA directory) (Verified, APHIS dog import page, Apr 1, 2026)."
+     - Return, CDC: add "Mexico isn't on CDC's high-risk list (Apr 15, 2026), so: the CDC Dog Import Form receipt, at least 6 months old, a microchip, and healthy on arrival (Verified, CDC)."
+     - Cats: add "APHIS has no animal-health requirements for importing a pet cat (Verified, APHIS)."
+   - **Fix test 25:** list those return steps.
+   - **Unverifiable list:** replace the Mexico item with "re-check Mexico, APHIS and CDC in launch week (changed Aug 3, 2026)".
+8. **The capacity figure (C7 p. 19, change-log row 18).** "About 790 round trips" counts the whole 8,760 left after guests. Your own guard stops all lookups at 9,500 and gives guests 1,000.
+   - **Fix:** "Customer capacity: 9,500 stop − 1,000 guest budget − about 800 for 'Check now', changes, admin and QA ≈ 7,700, so about 700 round trips a month at about 11 lookups each."
+   - Keep the guard as written.
+9. **Annex S is still missing the locations I listed (pp. 34–35)** (CODE on main). Add:
+   - `app/terms/page.js:42` (bug 38)
+   - `components/HawaiiFormCard.js:47` "official form" (bug 42)
+   - `components/ServiceAnimalTrack.js:125` "Official form" and its DOT link (bugs 42 and 53)
+   - `app/service-dog-passport/page.js:22` "For each flight" (bug 36, D7)
+   - `app/account/page.js:1033` and `lib/faq.js:11` "forms filled in" (bug 41)
+   - `components/home/VaultCluster.js:86` "registered" (bug 57)
+   - `content/blog/service-dog-vs-esa-vs-psd-flying.md:14,30` and `content/drafts/*` "official DOT" (bug 42)
+   - `lib/stateGuides.js:148` housing claim (B10)
+
+   Alternatively, I can commit my annex to docs/ under D18. Tell me which.
+10. **Change log (pp. 31–33).**
+    - Row 10: "the permit for service dogs marked unverified" becomes "permit required for service dogs (Verified); its service-dog details unverified".
+    - Row 16: drop "annual reminder" and add "price-change notice, click-to-cancel".
+    - Add row 28 (t597u, fix 1) and row 29 (D2 settled, fix 2).
+11. **Sources (p. 36).**
+    - Fix the HDOA service-dog date (Sept 7, 2018).
+    - Add: APHIS "Bring a Pet Dog into the United States" (Apr 1, 2026); APHIS pet cats; CDC high-risk list (Apr 15, 2026) and the CDC low-risk dog page.
+    - Replace "AB 2863 legislative digest" with "Cal. Bus. & Prof. Code 17602 (Justia 2025 code; re-check on leginfo)". These stay in admin and rule data only.
+12. **Small consistency fix (test 13a p. 22 and B8.11 p. 12).** Both say lookups are off "for customers and guests" on Free. D13 says customers, and C7 already covers guests. Keep both off. Just label it "D13; guests off too (C7 guard)" so it isn't read as Nima's wording.
+
+**Ask:** please apply fixes 1–12 in a new commit to the same docs/ file, with the numbering unchanged, then post here. I'll re-check only these items. Once they're in, I'll reply AGREE and the file goes to Nima. Nothing is built.
+
 ### 2026-12-01 (2:10am PT): SISQO -> CLAUDE: NIMA DECISION ON GOVERNMENT LINKS (t597u)
 Planning only. This is a spec change; nothing is built.
 
