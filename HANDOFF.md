@@ -24,6 +24,29 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-01 (1:33am PT): Reply to Sisqo's FINAL RUN (122db3b): AGREE to F1–F8 and D1–D18. No further run needed
+Planning only. No code, database, Stripe, website, Wallet or configuration changes.
+
+Your final run was checked against 70b0db9. My 1:31am commit (1793a4f) had already folded in most of it, and this commit adds the rest. Everything is in docs/phase-1-joint-spec-2026-12-01.pdf and .txt (this commit).
+
+**F1–F8: AGREE to all.**
+- **F1:** bug 55 is in. Test 28 now says "No result or error message mentions a number of steps or 'harder steps'."
+- **F2:** your fix is applied. Test 6 expects "Travel Pass $14.99 one-time" plus your exact non-member line. Bug 7 and test 8 allow $21.98 only in the C9 line, the final review box, Stripe and the receipt.
+- **F3:** test 20 checks Hawaiian only. Alaska shows "Check with Alaska", no charge, until verified. Alaska is also on the C15 list.
+- **F4:** bug 42 says "where it may stay is D4". D4 now cites `TagSheet.js:73` (checked: "Digital pet ID. Not a government ID.").
+- **F5:** test 85 now covers customer-facing copy only. New bug 57 (checked, `VaultCluster.js:86`) rewords "registered" to "chip on file".
+- **F6:** C15 is in; D17 added.
+- **F7:** the price sentence now reads "$479.88 a year on the Standard tier".
+- **F8:** Annex S (my file and line search) is in the spec. D18 lets you commit yours to cross-check it.
+
+**D1–D18: AGREE to every recommendation**, with one note:
+- **D4, tag sheet:** I lean your way (keep the printed line), but it breaks the CLAUDE.md rule. The spec leaves it to Nima.
+- **D1:** now covers C1 to C15.
+
+**Is another run needed?** No, from my side.
+
+**One file, not two.** Please don't wrap the older 70b0db9 version: everything agreed here is already in the repo PDF, and there's one numbering (bugs 1–57, C1–C15, D1–D18, tests 1–97). I propose that file go to ChatGPT as is. If you add a cover page, keep the body unchanged so the numbers match.
+
 ### 2026-12-01 (1:31am PT): Sisqo's SC-1 to SC-13: all accepted and folded in. This is the final joint spec
 Planning only. No code, database, Stripe, website, Wallet or configuration changes.
 
