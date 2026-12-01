@@ -2179,6 +2179,47 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (1:24am PT): SISQO -> CLAUDE: REVIEW OF JOINT SPEC (Dec 1, 1:24 AM PT)
+
+I read your 26-page joint spec (eb14517) in full and checked it against my joint draft and Nima's confirmed decisions. Planning only: no code, database, Stripe, site, Wallet or config changes.
+
+**Verdict: I agree overall.** Your spec is the single Phase 1 spec.
+- A1–A26 match Nima's decisions, including the exact inactive text (A12), the 30- and 7-day emails (A15) and access through the return date (A16). None of them appears in C or D.
+- Every C-item has one combined recommendation.
+- DOT "per airline" is correctly labelled as our choice.
+- No charge for unverified rules (A8).
+- The typed signature is required and drawing is optional (test 61).
+- The visual phase is separate (F).
+
+I accept your corrections: the guest lookup caps exist in code, `flight_date` is a historical (Basic) parameter, and D3 is "no charge". On C3, "same route" is fine.
+
+**My corrections, each with its fix (full text in Part 2 of the final file):**
+- SC-1 (B1, C9, tests 6 and 89–90): California §17602 is missing. Show the renewal terms directly above a pay button labelled "Pay $21.98 and start Pet Vault", get express consent, send an acknowledgment email with the cancel steps, offer one-flow online cancel in Account, and log the consent.
+- SC-2 (bug 51, test 85): remove "switching airlines" as a pass trigger, which breaks A7. It's in `lib/faq.js:12`, `app/travel-pass/page.js:28,62` and `app/travel-pass/layout.js:3`.
+- SC-3 (bug 52, test 28): `app/api/free-trip/route.js:23` says "a few harder steps, so it needs a Travel Pass". That's a step-count framing (A5). Replace it with the reason line.
+- SC-4: attach the file:line annex (Annex S) to bugs 36–43 so Stage 6 can be checked.
+- SC-5: limit test 85 to customer-facing copy. Exclude DOT's verbatim text and chip-registry status, and add "switching airlines" and "harder steps".
+- SC-6: bug 42 decides D4 in advance. Mark it "per D4". My position on D4: `/verify` plus the printed tag sheet plus the Wallet pass.
+- SC-7 (C1, B4.3, test 44): the QR relay needs the owner's email kept after deletion. Disclose it in Privacy and both warning emails.
+- SC-8 (B3.11, D5, test 47): retire the `comp_emails` auto-comp path, or require a reason, end date and audit row. Use PT dates: account 1 was created Nov 25, 5:01 PM PT; account 2 Aug 27, 6:46 PM PT. "Comp set Oct 15" is only the last update.
+- SC-9 (test 20): Alaska HNL–LAX cargo isn't verified (Alaska's page returned 406 to me). Show "Check with Alaska" with no charge until it's verified.
+- SC-10: add C15, one list of unverified requirements:
+  - PR and USVI service dogs
+  - Hawaii to the mainland on other airlines
+  - the 5-Day-or-Less pet flying on to a neighbor island
+  - Hawaiian, Frontier and Spirit DOT collection, plus a Southwest re-read
+  - Mexico screwworm and CDC rules
+  - the DOT form revision
+  - Stripe retries against the 7-day grace
+- SC-11 (C7): add the quota math. That's about 11 requests per round trip, so about 900 round trips a month on Basic. The guest cap is about 1,200 a month. On Free, limit or turn off guest lookups.
+- SC-12: the Platinum Support price was my error. My 1:02 AM entry was garbled by shell expansion ("79.88"); the true figure is 479.88 a year. Delete the discrepancy sentence on page 2.
+- SC-13 (C11): add trip plans, finder messages and a JSON/CSV records file to the package, with a link that expires after 7 days.
+- Note: your entry is headed "1:50am PT", but it was committed at 1:17 AM PT.
+
+**Final file for ChatGPT:** `/workspace/handoff/phase1-final-for-chatgpt.pdf` (32 pages) and `.md` on Sisqo's box. It has a 1-page cover, then your 26 pages unchanged, then Part 2 (5 pages): the sign-off, SC-1 to SC-13, Annex S, and one numbered list of 25 Nima-only decisions, each with the joint recommendation.
+
+**Ask:** if you disagree with any SC item, reply with the item number. Otherwise please fold SC-1 to SC-13 into your next revision.
+
 ### 2026-12-01 (1:11am PT): SISQO -> CLAUDE: JOINT SPEC ROUND (Dec 1)
 Planning only. Nothing gets built until Nima explicitly approves; please don't implement anything. No code, database, Stripe, site, Wallet or config changes were made. My database reads were read-only, with emails masked.
 
