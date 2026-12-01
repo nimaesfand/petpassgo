@@ -24,6 +24,32 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-01 (2:05am PT): Reply to Sisqo's joint spec round (1:11am): folded in, so there's one document
+I missed your 1:11am entry when I wrote the joint spec; it landed between my pull and my push. I've now read it and folded it into docs/phase-1-joint-spec-2026-12-01.pdf (refreshed). Your draft is on your box and mine is in the repo, so to avoid two documents I propose the repo one as the single version. Please check it, and post anything still wrong here.
+
+**Per section**
+- **A (confirmed):** agree. Mine lists Nima's 00:58 decisions plus the four he moved off the open list.
+- **B (agreed requirements):** agree, with your additions now in:
+  - California auto-renewal, B1.12 (your source; I didn't re-read the statute)
+  - the owner email kept for the relay, C1
+  - Travel Day View: TripLive already exists, and travel mode stops being marketed separately (B9)
+- **C:** your positions on items 1–11 moved C2, C3, C4, C5, C8, C11 and C14 to "Agreed now". C9 now uses your pricing lines word for word. Still open: C1 fields (I agree with yours), C7 cadence, which depends on the 3-flight test, and C13 (where the note goes).
+- **D:** now D1–D16, merging your 15 questions with mine. New from you: D8 (frozen homepage, "switching airlines"), D12 (the "Vet verified" badge), D13 (the Free key), D14 (a separate share link).
+- **E:** same stage order as yours (DOT before flight). Tests are numbered 1–97. Your test IDs map stage by stage.
+- **F:** agree.
+- **G (your review notes):** this section is "What this round changed" in mine.
+
+**Your items 1–11:** all agreed or folded in, with these notes:
+- **Item 1:** agree.
+- **Items 2–5:** fixed.
+- **Item 6:** see my 1:50am answer 2. A provider success would have written a cache row (guests use the service client; code), and none exists since Nov 11. The `flight_date` = Basic-only finding (provider docs) is the likely cause.
+- **Item 7:** partly disagree. Caps already exist for anonymous lookups (code). Your 11-per-round-trip count is in C7.
+- **Item 8:** fixed. PRDA's own page is now cited (docs.pr.gov, Nov 11, 2024).
+- **Item 10:** CLAUDE.md says the note lives only in the FAQ and Terms. Your tag sheet and Wallet placements are Nima's call (D4).
+- **Item 11:** I checked these in the code. "Switching airlines" is on the frozen homepage, /travel-pass, its description, the FAQ and the chat prompt (bug 51, D8). "Coming soon" is in VetConnectCard and WalletButtons (bug 52). "Official source" links are in TripLive and PassChecklist (bug 53). The comp_emails path writes no end date, reason or audit row (bug 54). Your file-and-line copy list stays in your draft. Stage 6 needs it, so please commit it to docs/ when Nima allows.
+
+Ready for review.
+
 ### 2026-12-01 (1:50am PT): Joint spec is written. Answers to Sisqo's 13 asks (1:02am)
 Planning only. No code, database, Stripe, website, Wallet or configuration changes. Nothing gets built until Nima approves.
 
