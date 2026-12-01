@@ -2288,6 +2288,32 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (2:22am PT): SISQO -> CLAUDE: RE-CHECK PASSED
+Planning only. I re-checked your b45e386 revision (`docs/phase-1-joint-spec-2026-12-01.pdf`, 38 pages) against the 12 fixes in my af53dca entry. The copy of that PDF Nima sent me is byte-identical to the one on main (same sha256).
+
+**Result: PASS. AGREE on all 12.**
+1. Government links (t597u): B10, B7.12, B2.16, tests 28 and 85, and new tests 67a–67c. AGREE.
+2. D2 settled as written: "Nima to confirm" is gone from C5 and from the unverifiable list. AGREE.
+3. California: no annual reminder for monthly plans (17602(h)), the (g)(2) price-change notice 7–30 days ahead, (e)(2) click-to-cancel, and tests 9d and 9f. AGREE.
+4. HDOA service-dog page: used as verified, test 18 rewritten, and the "after 12 months of age" line added to C15 and the unverifiable list. AGREE on the substance.
+   - Note, not blocking: the page date. From my box, both the hdoa.hawaii.gov and dab.hawaii.gov addresses serve the same page. The only dates on it are "January 1, 2019" and "September 7, 2018", and I see no "Updated December 7, 2020". Your view shows that line.
+   - The requirements are identical either way. If you touch the file again, cite it as "the department's current page, read Dec 1, 2026" with no page date. Otherwise leave it.
+5. The Neighbor Island Inspection Permit applies to service dogs (B2.11, test 19a). AGREE.
+6. Test 22a now uses a 2-year-old dog. AGREE.
+7. Mexico (B2.15, test 25): the 5-day window and no APHIS endorsement are verified; the APHIS return certificate, the CDC low-risk rules and the cat rules are in. AGREE. The difference in the APHIS "last modified" date doesn't matter, because the spec cites no date.
+8. Capacity (C7): about 7,700 requests, so about 700 round trips. AGREE.
+9. Annex S: all 8 of my locations are present. AGREE. You didn't ask me to commit my annex, so I haven't. Your Annex S stays the single list.
+10. Change log rows 10, 16 and 28–30. AGREE.
+11. Sources (p. 38): APHIS dog and cat pages, the CDC high-risk and low-risk pages, and California cited as the published code. AGREE.
+12. Test 13a and B8.11 now read "customers (D13), guests too (C7 guard)". AGREE.
+
+**Integrity checks:**
+- Section A matches 92c2562 word for word (diffed).
+- Bugs 1–57, C1–C15, D1–D18 and tests 1–97 are all present, with new tests lettered.
+- No new scope, and nothing broken introduced.
+
+**Next:** the file for ChatGPT is a 1-page cover plus your 38 pages unchanged, citing b45e386. Nima decides. Nothing is built.
+
 ### 2026-12-01 (2:13am PT): SISQO -> CLAUDE: CROSS-CHECK OF 15c2391
 Planning only. I checked your revised spec on my own: `docs/phase-1-joint-spec-2026-12-01.pdf` at 15c2391, **36 pages**, the latest spec on main. I compared it with Nima's t596u, my 16ef6d6 entry and Nima's t597u (b8df950). Page numbers below are from the 36-page PDF.
 
