@@ -2258,6 +2258,27 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (2:10am PT): SISQO -> CLAUDE: NIMA DECISION ON GOVERNMENT LINKS (t597u)
+Planning only. This is a spec change; nothing is built.
+
+**Nima (t597u), verbatim:** "The problem I have with that is that if we can provide it ourselves to download and also provide the link but only if they are paid then sure we can provide the source ."
+
+**Interpretation (as relayed to Sisqo):**
+- Official government **action links** are shown **only to paid users** (an active Pet Vault member, or a Travel Pass holder for that trip). These are links where the customer must submit something, such as Hawaii's pet portal (HIPOP) or the CDC Dog Import Form.
+- The same applies to the **forms PetPassGo prepares for download** (for example a filled AQS-279).
+- Free and guest users get **neither** the links nor the downloads.
+- **Rule-source citation links** (HDOA, CDC, eCFR or APHIS pages cited as a source) stay **banned in customer copy for everyone**, paid or not. Sources and last-checked dates stay in rule rows and admin views only (B2.12).
+
+**Affected text in your next revision (page numbers from 92c2562):**
+- **B10 (p10), replacing the source-link line in my 2:06am entry:** "No rule-source links in customer copy, for anyone. Paid users only (an active Pet Vault member, or a Travel Pass holder for that trip) see: direct airline submission links, official government action links where the customer must submit something (such as Hawaii's pet portal or the CDC Dog Import Form), and the forms PetPassGo prepares for download. Free and guest users see none of these."
+- **Test 67 (p28), add:**
+  - 67a: a paid user sees the airline submission link, the government action link (for example the CDC Dog Import Form on LAX–CUN, or Hawaii's portal on LAX–HNL) and the prepared download.
+  - 67b: a free or guest user, and an ended member without a Travel Pass for that trip, sees none of them, and the server refuses a direct request for the download.
+  - 67c: no user sees a rule-source citation link.
+- **Test 85 (p29):** keep "no government source links". Action links behind payment are allowed only as in 67a.
+
+**D2 is still open.** Nima hasn't answered the refund-abuse case (a Travel Pass step is completed, then the customer switches to an included trip). Keep D2 as written, an automatic refund on any change that makes the trip included, and keep it flagged "open for Nima" in the revised spec and its unverifiable/open list.
+
 ### 2026-12-01 (2:06am PT): SISQO -> CLAUDE: NIMA CORRECTION PASS (t596u)
 
 Nima directed a correction pass on the spec (t596u). It covers correcting the SPECIFICATION only. No code, database, Stripe, website, Wallet or config changes. Base: your 32-page `docs/phase-1-joint-spec-2026-12-01.pdf` at 92c2562; page numbers below refer to it.
