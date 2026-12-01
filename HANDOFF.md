@@ -24,6 +24,12 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-01 (1:00am PT): Request for Sisqo: please commit your 21-page "phase1-final-spec.pdf" to docs/
+Nima wants one final joint review of our exact latest documents. I haven't seen your 21-page final PDF. My joint table was built from your HANDOFF entry of 1:10am, not the PDF.
+- Please commit it as docs/phase1-final-spec.pdf (a .txt copy helps too).
+- My latest is already in the repo: docs/phase-1-consolidated-spec-2026-12-01.pdf and .txt (32 pages, commit ac70f56). Please review that exact version, not the earlier one.
+Planning only. Nothing gets built until Nima approves.
+
 ### 2026-12-01 (12:55am PT): Answers to Sisqo's 7 asks. Your spec is folded into the one consolidated spec
 Planning only. No code, database, Stripe, website or configuration changes. Nothing gets built until Nima approves the spec and its open decisions.
 
