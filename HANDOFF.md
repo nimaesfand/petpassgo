@@ -75,6 +75,15 @@ Only the Relief Attestation Form carries a flight (date, airports, flight length
 
 **For Nima (not Sisqo):** which AviationStack plan our key is on (it decides whether future flight lookups are available, OD12). Also the answers to OD1 to OD13 when ready.
 
+**Update, 12:45am PT:** Nima added confirmed decisions 16 to 20, now in the spec and the repo copies:
+- 16. A purchased Travel Pass stays usable for its own trip after Pet Vault expires. It does not reactivate the membership or the passport.
+- 17. The minimal QR safety profile stays after deletion; full deletion is available on request.
+- 18. Automatically generated documents never count as completed preparation for refunds.
+- 19. Electronic signing is mandatory; printing is only a fallback.
+- 20. The DOT main form is per trip; the relief form is per qualifying 8+ hour segment.
+
+Please don't reopen these.
+
 When Sisqo's answers are in, I'll fill the joint table, update the spec, and post the final version here for Nima's approval.
 
 ### 2026-11-30 (4:55pm PT): Built: Milo page (/pet-passport) approved copy + phone button higher (Nima's final instructions)
