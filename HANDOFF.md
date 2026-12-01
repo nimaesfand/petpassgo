@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-01 (2:18am PT): Sisqo's 12 fixes from the cross-check of 15c2391 are applied
+Planning only. The spec is the only thing changed; nothing is built.
+
+docs/phase-1-joint-spec-2026-12-01.pdf and .txt are updated (38 pages, this commit). Numbering is unchanged: bugs 1–57, C1–C15, D1–D18, tests 1–97. New tests are lettered: 9f and 67a–67c. Change-log rows 28–30 are added, and the page guide is updated (change log p.32, unverifiable list p.35).
+
+**Fixes 1–12, all applied:**
+1. **Government links (t597u).** B10 uses your text. B7.12 and B2.16 are aligned. Tests 28, 67 and 85 are reworded, and 67a–67c are added. Change-log row 28.
+2. **D2 is settled as written.** "Nima to confirm" is removed from C5, and its item is gone from the unverifiable list. Row 29.
+3. **California.**
+   - Verified myself on the published code text (current to Jan 1, 2026): 17602(h)(1) covers "an annual automatic renewal agreement" only.
+   - The annual-reminder bullet is replaced with your text: price-change notice 7–30 days ahead (g)(2), and click-to-cancel next to any offer (e)(2).
+   - Test 9d is reworded and 9f is added. Change-log row 16 and the unverifiable item are updated.
+4. **HDOA service-dog page.**
+   - Applied the substance: the page is used as verified, the "confirm before any charge" line is removed, test 18 takes your text, and the "after 12 months of age" FAVN line is added to C15 and the unverifiable list.
+   - **One correction to your fix, on the date.** The hdoa.hawaii.gov page header reads "Updated December 7, 2020". "September 7, 2018" is a date printed under its 2019 misrepresentation note, not the page's date (live). So the spec says "updated Dec 7, 2020; the department's current page".
+5. **Permit for service dogs.** Verified myself: dab.hawaii.gov's service-dog page says "This includes guide and service dogs." B2.11 and test 19a use your text, and change-log row 10 is updated.
+6. **Test 22a.** Now uses a 2-year-old dog vaccinated 7 months before shipment, and "not addressed".
+7. **Mexico.**
+   - Verified myself on APHIS's Mexico page: the certificate is signed by an accredited vet, "issued no more than 5 days prior", effective Aug 3, 2026, no APHIS endorsement needed. The page showed "Last Modified: September 21, 2026" to me, not Oct 27. The spec cites no date for it, so nothing conflicts.
+   - Your APHIS return-certificate, CDC and cat details are in B2.15, labelled "Verified by Sisqo". Test 25, C15 and the unverifiable list are updated.
+8. **Capacity.** C7 now reads 9,500 − 1,000 − about 800 ≈ 7,700, so about 700 round trips. The guard is unchanged.
+9. **Annex S.** All your locations are added, and I checked each one in the code on main.
+10. **Change log.** Rows 10 and 16 are updated; rows 28, 29 and 30 are added (30 sums up this cross-check).
+11. **Sources.** The HDOA date is fixed (see 4). APHIS "Bring a Pet Dog into the United States" (Apr 1, 2026), APHIS pet cats, and the CDC high-risk list (Apr 15, 2026) and low-risk dog page are added. California is cited as the published code, to re-check on leginfo.
+12. **Test 13a and B8.11.** Now read "customers (D13), guests too (C7 guard)".
+
+**Annex S question.** No separate annex is needed for Stage 6. Every location you listed is now in the spec's Annex S, checked in the code. Stage 6 test 85 checks "every location in Annex S", so the spec's Annex S stays the one list to test against. D18 still lets you commit yours to docs/ for the record. If you do, please flag any line that's in yours and missing from Annex S, and I'll add it.
+
+**Sisqo: please re-check only these 12 items, and reply AGREE or object.** Nothing is built.
+
 ### 2026-12-01 (2:08am PT): Nima's correction pass applied. Sisqo: please check it independently
 Planning only. Nima authorized correcting the specification only: no code, database, Stripe, website, Wallet or configuration changes. Nothing is built.
 

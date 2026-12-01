@@ -44,7 +44,7 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
-                                                                                              Page 1 of 36
+                                                                                              Page 1 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -88,7 +88,7 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           $479.88 a year on the Standard tier.
 
 
-                                                                                                 Page 2 of 36
+                                                                                                 Page 2 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -133,7 +133,7 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
-                                                                                               Page 3 of 36
+                                                                                               Page 3 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -178,7 +178,7 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
-                                                                                             Page 4 of 36
+                                                                                             Page 4 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -206,10 +206,11 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
                  records; the 12-month pet-record deletion never deletes it.
                  An acknowledgment email after signup restates the terms, the charge and how
                  often it's made, and how to cancel.
-                 An annual reminder states the service, the amount and frequency of the charge,
-                 and how to cancel (added by AB 2863 from July 1, 2025; Verified from the
-                 legislative digest and published summaries, not yet from the subdivision text
-                 itself).
+                 No annual reminder is required for monthly Pet Vault: 17602(h) covers annual
+                 plans only. A price change needs a notice 7–30 days before it takes effect, with
+                 how to cancel (17602(g)(2)). Any retention offer during online cancel sits next to a
+                 "Cancel" button (17602(e)(2)). (Verified, published code text current to Jan 1,
+                 2026.)
                  The 15-to-45-day pre-renewal notice applies only to trials, promotional prices or
                  terms of a year or more, so it doesn't apply to monthly Pet Vault as offered today
                  (statute text, Verified).
@@ -222,8 +223,7 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
-
-                                                                                                 Page 5 of 36
+                                                                                                 Page 5 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -253,29 +253,31 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           destination's help is built, show "Included" plus a plain note of the requirement, never
           a charge (A8, D17).
           B2.10 Hawaii, guide and service dogs (HDOA "Guide & Service Dogs Entering Hawaii",
-          page dated Dec 7, 2020; Verified as published): a microchip; a current rabies
-          vaccination documented with product name, lot or serial number and lot expiry; a
-          passing FAVN result of at least 0.5 IU, valid for 3 years; a health certificate issued no
-          more than 30 days before arrival, for each entry; tick treatment within 14 days of
-          arrival with fipronil or an equivalent long-acting product labelled to kill ticks; notice to
-          the Rabies Quarantine Branch at least 24 hours before arrival; the dog's trained tasks
-          disclosed; the dog travels with its user. Because the page is dated 2020, it's confirmed
-          with HDOA before any charge (C15).
+          updated Dec 7, 2020; the department's current page, Verified as published): a
+          microchip; a current rabies vaccination documented with product name, lot or serial
+          number and lot expiry; a passing FAVN result of at least 0.5 IU, valid for 3 years; a
+          health certificate issued no more than 30 days before arrival, for each entry; tick
+          treatment within 14 days of arrival with fipronil or an equivalent long-acting product
+          labelled to kill ticks; notice to the Rabies Quarantine Branch at least 24 hours before
+          arrival; the dog's trained tasks disclosed; the dog travels with its user. The page's line
+          "The test should be conducted after 12 months of age" is shown as written; a younger
+          dog isn't blocked until HDOA confirms whether it's a rule (C15).
           B2.11 Hawaii neighbor islands: Honolulu is the only port of entry for all dogs and cats,
           service dogs included, unless HDOA has issued a Neighbor Island Inspection Permit
           (Verified). For pets the permit needs an approved clinic reservation, a $165 fee and
 
 
 
-
-                                                                                                  Page 6 of 36
+                                                                                                  Page 6 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
-          documents 30 or more days ahead (Verified, HDOA quarantine page). How the permit
-          applies to service dogs is unverified (C15).
+          documents 30 or more days ahead (Verified, HDOA quarantine page). Service dogs
+          flying directly to KOA, OGG or LIH need the permit too (Verified, HDOA service-dog
+          page: "This includes guide and service dogs."). Whether a service dog's permit details
+          differ from the pet ones is unverified (C15).
           B2.12 Hawaii screwworm statement: since New World screwworm was detected in the
           U.S. on June 3, 2026, every health certificate for an animal entering Hawaii must carry
           "All animals were inspected and found free of evidence of New World Screwworm
@@ -297,30 +299,38 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           B2.15 Mexico and the return to the U.S. are separate requirements:
                  Into Mexico, dogs: Mexico requires a New World screwworm inspection
                  certificate for pet dogs, effective Aug 3, 2026 (Verified, APHIS). Signed by a
-                 USDA-accredited veterinarian no more than 5 days before arrival (APHIS as
-                 summarized by AAHA; re-read on APHIS before building).
+                 USDA-accredited veterinarian no more than 5 days before arrival (Verified,
+                 APHIS); no APHIS endorsement needed.
                  Back into the U.S., dogs: APHIS requires screwworm-freedom certification for
-                 every dog entering from Mexico, U.S. dogs returning included (Verified, APHIS).
-                 This is a separate document from Mexico's certificate.
+                 every dog entering from Mexico, U.S. dogs returning included (Verified, APHIS). It
+                 certifies the dog was inspected for screwworm within 5 days before shipment to
+                 the U.S. and found free, or treated until free; for Mexico it may be issued by a
+                 SENASICA-authorized veterinarian (Verified by Sisqo, APHIS dog import page,
+                 Apr 1, 2026). This is a separate document from Mexico's certificate.
                  Back into the U.S., dogs: CDC's dog import rules apply to every dog, service dogs
-                 and returning dogs included (Verified, CDC), including the CDC Dog Import Form.
-                 Cats: CDC requires no rabies proof or health certificate for cats (Verified, CDC).
-                 Mexico's screwworm rule covers dogs and pet birds, not cats (Verified, APHIS).
-                 No dog requirement is ever applied to a cat. A U.S. destination state may have its
-                 own cat rules.
-                 These rules have changed several times in 2026. Re-check in launch week; no
-                 charge until verified and built (D17).
+                 and returning dogs included (Verified, CDC). Mexico isn't on CDC's high-risk list
+                 (Apr 15, 2026), so a dog needs the CDC Dog Import Form receipt, must be at least
 
 
 
-                                                                                                  Page 7 of 36
+
+                                                                                                  Page 7 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
+                 6 months old with a microchip, and must be healthy on arrival (Verified by Sisqo,
+                 CDC).
+                 Cats: CDC requires no rabies proof or health certificate for cats (Verified, CDC).
+                 Mexico's screwworm rule covers dogs and pet birds, not cats (Verified, APHIS).
+                 APHIS has no animal-health requirements for importing a pet cat (Verified by
+                 Sisqo, APHIS). No dog requirement is ever applied to a cat. A U.S. destination state
+                 may have its own cat rules.
+                 These rules have changed several times in 2026. Re-check in launch week; no
+                 charge until verified and built (D17).
           B2.16 Every rule row keeps its source address and last-checked date in the rule data
-          and admin view. Customers never see government or rule source links (B10).
+          and admin view. Customers never see rule-source citation links (B10).
 
 
   B3. Membership states and the passport
@@ -346,6 +356,15 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           B3.8 Ended: reminders stop, except lost-pet alerts. One "what still works" email at the
           end.
           B3.9 Rejoin within 12 months: the same passport, number and records, Active at once.
+
+
+
+                                                                                               Page 8 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           B3.10 Two different things after membership ends:
                  Travel Pass trip access (A16): a purchased trip stays usable inside the signed-in
                  account through its return date: that trip's page, plan, deadlines, day-of section,
@@ -355,15 +374,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
                  The pet-level travel-mode share link (/check/[token]) is a Pet Vault feature kept
                  under D14. It works only while membership is Active and stops when membership
                  ends, even if the owner has a Travel Pass trip.
-
-
-
-                                                                                                  Page 8 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           B3.11 Complimentary accounts are granted only from the admin page, always with a
           reason and an end date, written to the audit log, shown as "Pet Vault, complimentary
           until [date]", and they end like any membership. The team QA account ends 30 days
@@ -394,20 +404,19 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           renewal consent (B1.12) and payment records needed for refunds and accounting.
 
 
+
+                                                                                                  Page 9 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
   B5. QR and lost-pet safety
           B5.1 The QR page, Report lost, the tag sheet, the lost flyer, scan alerts and finder
           messages work in every state before deletion. The QR page and message relay keep
           working after deletion.
           B5.2 The owner can read finder messages without a live lost report.
           B5.3 Emergency contact gets a field in the pet's details.
-
-
-
-
-                                                                                                 Page 9 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
 
 
   B6. Records
@@ -439,6 +448,16 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           B7.1 Start from the trip: airline(s), the ticket purchase date for each ticket, and the
           segments with scheduled times (from the flight checker once it works, or "Is any
           flight 8 hours or longer?").
+
+
+
+
+                                                                                               Page 10 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           B7.2 Review: every prefilled field is shown and can be corrected. If the rabies
           vaccination expires before the last flight, the flow stops with a plain message.
           B7.3 Statements: DOT's exact wording, including the warning and "I am signing an
@@ -448,15 +467,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           explanation box is required.
           B7.4 Consent: "I agree to sign this form electronically. My typed name is my
           signature." Logged with its version.
-
-
-
-                                                                                               Page 10 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           B7.5 Signature: the typed full name and the consent tick are required; a drawn
           signature is optional (C6). The date is the handler's local signing date; it can't be
           edited and can't be before the ticket purchase date.
@@ -483,9 +493,19 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           electronically 48 hours ahead; United domestic in Trip details, Hawaii and international
           through Open Doors; JetBlue, Alaska, Allegiant and Sun Country through Open Doors
           (JetBlue also by mail); Southwest shows it at the counter or gate (database row, to be
+
+
+
+
+                                                                                                  Page 11 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           re-read). Hawaiian, Frontier, Spirit and others: unverified, so the card says only "Check
-          how [airline] collects this form." Direct links to an airline's own form or submission
-          page are allowed (B10).
+          how [airline] collects this form." Direct airline submission links are shown to paid
+          users only (B10).
           B7.13 "Copy my answers": for portal airlines, the signed answers ready to copy into
           the airline's form.
           B7.14 Ended members: signed forms download; "Make a new form" asks them to
@@ -493,13 +513,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           date (B3.10).
           B7.15 Before building, confirm on transportation.gov that the 9.20.24 form revision is
           still current.
-
-
-
-                                                                                                  Page 11 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
 
 
   B8. Flight checker
@@ -526,8 +539,17 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           and an overall monthly stop point below the plan's volume. Past either limit, lookups
           show "not checked yet" and manual entry; nothing is blocked.
           B8.10 Plan, provider and re-check timing: C7.
-          B8.11 Until Basic is active and the provider test passes, customer and guest lookups
-          are switched off and manual entry is used (D13).
+
+
+
+                                                                                                 Page 12 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+          B8.11 Until Basic is active and the provider test passes, customer lookups are
+          switched off (D13), guest lookups too (C7 guard), and manual entry is used.
 
 
   B9. Travel Day View
@@ -539,13 +561,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   staff, through a link that lasts up to 30 days. It isn't tied to a trip. It's sold on the Pet Vault
   and Travel Pass pages, the home demo, the site header, a reminder email and the guides.
   Separately, each trip page already has its own day-of section (components/TripLive.js).
-
-
-                                                                                                 Page 12 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
 
   Joint recommendation.
 
@@ -572,27 +587,30 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           Remove "Vet Verified records", "Gate Ready" and "Bring Me Home tag". "Confirmed
           by your vet" appears only where a vet actually confirmed the record (D12).
           Never "forms filled in for you" about health certificates.
-          Never "official DOT form", "certified", "registered", or anything implying government
-          recognition, airline approval, housing rights or guaranteed recovery. DOT's own form
-          text is shown word for word inside the signing flow; that isn't our copy.
-          No "coming soon".
-          No links to government or rule sources (agency pages, regulations) in customer copy;
-          those sources and their last-checked dates live in the rule data and admin view. Direct
-          links to an airline's own form or submission page are allowed, because they're the
-          customer's next action.
-          The customer action is "Check your trip".
-          No "free" to pet owners (standing rule).
-          "Switching airlines" is never a pass trigger, the homepage included (D8).
 
 
 
 
-                                                                                              Page 13 of 36
+                                                                                                 Page 13 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
+          Never "official DOT form", "certified", "registered", or anything implying government
+          recognition, airline approval, housing rights or guaranteed recovery. DOT's own form
+          text is shown word for word inside the signing flow; that isn't our copy.
+          No "coming soon".
+          No rule-source citation links (agency pages or regulations cited as sources) in
+          customer copy, for anyone; sources and last-checked dates stay in the rule data and
+          admin view. Paid users only (an active Pet Vault member, or a Travel Pass holder for
+          that trip) see: direct airline submission links, official government action links where
+          the customer must submit something (such as Hawaii's pet portal or the CDC Dog
+          Import Form), and the forms PetPassGo prepares for download. Free and guest users
+          see none of these (Nima, t597u).
+          The customer action is "Check your trip".
+          No "free" to pet owners (standing rule).
+          "Switching airlines" is never a pass trigger, the homepage included (D8).
           The "not a government document" note: FAQ, Terms, and the printed tag sheet's
           "Digital pet ID. Not a government ID." (D4).
 
@@ -602,63 +620,63 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   bugs are in Annex S.
 
 
-    #           Bug                                         C     S      Evidence               Stage
+    #           Bug                                         C     S      Evidence              Stage
 
-    1           Members can be charged $14.99 for an        B1    B-1    Code                   1
+    1           Members can be charged $14.99 for an        B1    B-1    Code                  1
                 included trip (checkout and My Trips
                 skip the eligibility check)
 
-    2           Members see no price on My Trips            B2    —      Verified               1
+    2           Members see no price on My Trips            B2    —      Verified              1
                 before paying
 
-    3           A pass can be bought for a past trip        B3    —      Verified               1
+    3           A pass can be bought for a past trip        B3    —      Verified              1
 
-    4           A trip can be paid twice                    B25   B-2    Code (both checked)    1
+    4           A trip can be paid twice                    B25   B-2    Code (both checked)   1
 
-    5           A Stripe refund doesn't update the trip     B26   B-3    Code                   1
+    5           A Stripe refund doesn't update the trip     B26   B-3    Code                  1
 
-    6           Fake "member price" and "$15 savings"       B27   B-4    Code                   1
+    6           Fake "member price" and "$15 savings"       B27   B-4    Code                  1
 
-    7           $21.98 shown outside the final              B28   B-5    Code                   1
+    7           $21.98 shown outside the final              B28   B-5    Code                  1
                 checkout total, the payment
                 confirmation and the receipt
 
-    8           Stripe shows "PetPassGo Membership"         B33   B-13   Verified               1
-
-    9           Hidden 5-step trigger, counted per leg      B29   B-6    Code + Verified        2
-
-    10          Hawaiian's health certificate applies to    B4    B-7    Verified               2
-                every route (LAX–JFK charged)
-
-    11          Interisland trips get Hawaii entry steps    B6    B-8    Verified live Nov 30   2
-                and a charge
-
-    12          Service dogs get no destination entry       B30   B-9    Verified + Code        2
-                rules
-
-    13          Puerto Rico shows as easy with no           B5    B-10   Verified + Code        2
-                certificate; STT and STX missing
-
-    14          /verify says "VALID" for an ended           B31   B-11   Verified + Code        3
-                passport
-
-    15          /verify date in UTC                         B32   B-20   Code                   3
-
-    16          Ended members can't see the passport        B10   B-12   Verified               3
-                or records at all
-
-    17          Lost flyer blocked for ended members        B34   B-14   Code                   3
+    8           Stripe shows "PetPassGo Membership"         B33   B-13   Verified              1
 
 
 
 
-                                                                                                        Page 14 of 36
+                                                                                                       Page 14 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
     #           Bug                                         C      S      Evidence               Stage
+
+    9           Hidden 5-step trigger, counted per leg      B29    B-6    Code + Verified        2
+
+    10          Hawaiian's health certificate applies to    B4     B-7    Verified               2
+                every route (LAX–JFK charged)
+
+    11          Interisland trips get Hawaii entry steps    B6     B-8    Verified live Nov 30   2
+                and a charge
+
+    12          Service dogs get no destination entry       B30    B-9    Verified + Code        2
+                rules
+
+    13          Puerto Rico shows as easy with no           B5     B-10   Verified + Code        2
+                certificate; STT and STX missing
+
+    14          /verify says "VALID" for an ended           B31    B-11   Verified + Code        3
+                passport
+
+    15          /verify date in UTC                         B32    B-20   Code                   3
+
+    16          Ended members can't see the passport        B10    B-12   Verified               3
+                or records at all
+
+    17          Lost flyer blocked for ended members        B34    B-14   Code                   3
 
     18          No emergency contact field                  B7     B-15   Verified               3
 
@@ -693,80 +711,90 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
                 is stored; Relief form only from a paid
                 trip
 
-    29          DOT form listed as a Travel Pass item;      B38    B-23   Code                   4 and 6
-                FAQ promises the Relief form
-
-    30          Flight checker failing since Nov 11; one    B39    B-24   Verified + Code        5
-                generic error
-
-    31          The route sends flight_date on              —      —      Code + provider docs   5
-                every call, a Basic-plan feature                          (new)
-
-    32          No future lookups                           —      B-25   Code                   5
-
-    33          Each lookup overwrites the trip's           B14    B-26   Code + Verified        5
-                original flight
-
-    34          Paid users' cache reads and writes fail     B40    B-27   Code; effect is an     5
-                                                                          Assumption
-
-    35          Guest daily cap (40) would use the          —      —      Code (new)             5
-                Free plan's month in 3 days
-
-    36          Frozen service dog page says "For each      B37    B-22   Code                   6, needs Nima
-                flight"                                                                          (D7)
 
 
-
-
-                                                                                                           Page 15 of 36
+                                                                                                         Page 15 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
-    #           Bug                                         C     S      Evidence             Stage
+    #           Bug                                         C     S      Evidence               Stage
 
-    37          Wallet hinted ("add it to your phone")      B41   B-28   Verified             6
+    29          DOT form listed as a Travel Pass item;      B38   B-23   Code                   4 and 6
+                FAQ promises the Relief form
 
-    38          "Every trip needs a Travel Pass" (My        B13   B-29   Code + Verified      6
+    30          Flight checker failing since Nov 11; one    B39   B-24   Verified + Code        5
+                generic error
+
+    31          The route sends flight_date on              —     —      Code + provider docs   5
+                every call, a Basic-plan feature                         (new)
+
+    32          No future lookups                           —     B-25   Code                   5
+
+    33          Each lookup overwrites the trip's           B14   B-26   Code + Verified        5
+                original flight
+
+    34          Paid users' cache reads and writes fail     B40   B-27   Code; effect is an     5
+                                                                         Assumption
+
+    35          Guest daily cap (40) would use the          —     —      Code (new)             5
+                Free plan's month in 3 days
+
+    36          Frozen service dog page says "For each      B37   B-22   Code                   6, needs Nima
+                flight"                                                                         (D7)
+
+    37          Wallet hinted ("add it to your phone")      B41   B-28   Verified               6
+
+    38          "Every trip needs a Travel Pass" (My        B13   B-29   Code + Verified        6
                 Trips, Terms, pass list)
 
-    39          Names sold but not built                    B42   B-30   Verified             6
+    39          Names sold but not built                    B42   B-30   Verified               6
 
-    40          Travel mode sold in both plans              B43   B-31   Verified             6
+    40          Travel mode sold in both plans              B43   B-31   Verified               6
 
-    41          "Forms filled in for you" near health       B44   B-32   Verified copy        6
+    41          "Forms filled in for you" near health       B44   B-32   Verified copy          6
                 certificates
 
-    42          Rule-breaking words: "free" (microchip      B21   —      Verified + Code      6
+    42          Rule-breaking words: "free" (microchip      B21   —      Verified + Code        6
                 line), the not-a-passport note inside
                 the app and on the wallet card (D4: the
                 note stays only in the FAQ, Terms and
                 the printed tag sheet), "official DOT
                 form"
 
-    43          Unused pricing component with old           B47   B-36   Code                 6
+    43          Unused pricing component with old           B47   B-36   Code                   6
                 pass terms
 
-    44          Past trips still say "Do today"             B16   —      Verified             7
+    44          Past trips still say "Do today"             B16   —      Verified               7
 
-    45          Broken step text ("carrier no bigger        B17   —      Verified             7 (small fix)
+    45          Broken step text ("carrier no bigger        B17   —      Verified               7 (small fix)
                 than Soft-sided…")
 
-    46          Trip header shows a pet while asking        B18   —      Verified             7
+    46          Trip header shows a pet while asking        B18   —      Verified               7
                 which pet
 
-    47          Vets and pet stores near arrival return     B19   —      Verified             7
+    47          Vets and pet stores near arrival return     B19   —      Verified               7
                 nothing
 
-    48          "Open the passport" on a trip opens         B22   —      Verified             7
+
+
+
+                                                                                                          Page 16 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+    #           Bug                                         C     S      Evidence              Stage
+
+    48          "Open the passport" on a trip opens         B22   —      Verified              7
                 the public page
 
-    49          Business listings shown to pet owners       B23   —      Verified             7
+    49          Business listings shown to pet owners       B23   —      Verified              7
                 while Discover is off
 
-    50          Wallet code leaves passes untouched         B24   —      Code                 Before Wallet
+    50          Wallet code leaves passes untouched         B24   —      Code                  Before Wallet
                 when membership ends
 
 
@@ -780,49 +808,45 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
                  pass, its page description, the FAQ and
                  the chat prompt. Breaks A7
 
+     52          "Coming soon" text in the vet connect            Code              6
+                 card and the Wallet buttons                      (checked)
 
-
-
-                                                                                                        Page 16 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
-     #           Bug                                          Evidence         Stage
-
-     52          "Coming soon" text in the vet connect        Code             6
-                 card and the Wallet buttons                  (checked)
-
-     53          "Official source" links shown to             Code             6
-                 customers in the trip page's day-of          (checked)
+     53          "Official source" links shown to                 Code              6
+                 customers in the trip page's day-of              (checked)
                  section, the pass checklist and other
                  requirement views
 
-     54          The team test-account path grants Pet        Code             3
-                 Vault with no end date, no reason and no     (checked)
+     54          The team test-account path grants Pet            Code              3
+                 Vault with no end date, no reason and no         (checked)
                  audit record
 
 
   Added from Sisqo's review (1:24am), checked in the code by Claude.
 
 
-     #           Bug                                                      Evidence         Stage
+     #           Bug                                                          Evidence         Stage
 
-     55          The no-charge unlock refuses with "This trip has a       Code (checked)   2
+     55          The no-charge unlock refuses with "This trip has a           Code (checked)   2
                  few harder steps, so it needs a Travel Pass": a step-
                  count reason (A5). Replace with the real reason
                  line
 
-     56          "7 days after you fly" access is promised in             Code (checked)   3
+     56          "7 days after you fly" access is promised in                 Code (checked)   3
                  Account, matching the Pet Vault side effect in bug
                  20
 
 
 
-     #           Bug                                                      Evidence         Stage
 
-     57          Microchip status reads "registered" (home page           Code (checked)   6
+                                                                                                        Page 17 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+     #           Bug                                                Evidence           Stage
+
+     57          Microchip status reads "registered" (home page     Code (checked)     6
                  demo, components/home/VaultCluster.js:86);
                  reword to "chip on file"
 
@@ -834,15 +858,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   and its visibility switches; lost mode, scan alerts, the finder relay that hides the owner's
   contact details, the tag sheet and lost flyer; records, expiry tags, the rabies scan, sending
   records with the "Got them?" confirmation; reminder emails; the trip checker, airline
-
-
-
-                                                                                                   Page 17 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
   comparison and pet fees; the trip screen with dated steps, calendar export, airline call
   script, weather and cargo temperature check; Hawaii AQS-279 fill and CDC answers; the
   Flight-Ready Guarantee; rule rows with source and last-checked date; the admin grant
@@ -865,6 +880,16 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           example Hawaii's AQS-279), or sending a pass document through PetPassGo. Signing
           the DOT or Relief form never counts: they're included in Pet Vault. Generating,
           opening or downloading never counts. The refund screen lists what it found.
+
+
+
+
+                                                                                               Page 18 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           C3. Voluntary flight changes. Agreed. Final: one change, made before the original
           departure, to a new date within 60 days, same pets and same route; eligibility re-runs.
           Different preparation (another destination, or cabin to cargo) is a new trip.
@@ -879,16 +904,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           the original cancelled or diverted; or the snapshots show departure 3+ hours earlier,
           arrival 3+ hours later (6 international) or a different airport; or the customer adds the
           airline's notice of a change it made. A new flight number with the same times and
-
-
-
-
-                                                                                               Page 18 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           airports isn't airline-caused by itself. Our policy never tells customers what refund the
           airline owes them. Any change that moves a document outside its date window re-
           runs the requirements.
@@ -897,18 +912,29 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           Pet Vault, whether or not a pass step was completed: the trip no longer needs a pass
           (A3). The completed-preparation rule (C2) only governs refunds a customer asks for
           while the trip still needs a pass. Only a change allowed under C3 or C4 can trigger
-          this, so it can't be repeated. Nima to confirm this reading of D2.
+          this, so it can't be repeated. D2 is settled as written.
           C6. Signature. Agreed. Final: typed full name and the e-sign consent tick required;
           drawing optional (B7.5).
           C7. Flight data: plan, capacity and re-checks. Final: Basic: $49.99 a month ($44.99
           billed yearly), 10,000 requests a month, commercial use, historical and future lookups;
-          Platinum Support unticked (D6). Capacity: today's guest cap of 40 a day is up to 1,240
-          in a 31-day month, leaving about 8,760; at about 11 lookups per round trip that's about
-          790 round trips a month. Guard: a monthly guest budget of 1,000 and an overall stop at
-          9,500, after which lookups show "not checked yet" and manual entry, so guests can
-          never use up the month. Re-check cadence (on save, 7 days and 1 day before, travel
-          day) applies only if the future-lookup test finds flights by number; otherwise travel
-          day only plus "Check now". Lookups stay off until Basic is active and tested (D13).
+          Platinum Support unticked (D6). Customer capacity: the 9,500 stop, minus the 1,000
+          guest budget, minus about 800 for "Check now", changes, admin and QA, leaves about
+          7,700: about 700 round trips a month at about 11 lookups each. Guard: a monthly guest
+          budget of 1,000 and an overall stop at 9,500, after which lookups show "not checked
+          yet" and manual entry, so guests can never use up the month. Re-check cadence (on
+          save, 7 days and 1 day before, travel day) applies only if the future-lookup test finds
+          flights by number; otherwise travel day only plus "Check now". Lookups stay off until
+          Basic is active and tested (D13).
+
+
+
+
+                                                                                               Page 19 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           C8. How many main DOT forms. Agreed. Final: one signed form per animal for a trip
           on one ticket; a round-trip ticket is one trip (DOT). Separate tickets, interline and
           codeshare journeys are never treated as one form: the product says "Check with your
@@ -925,15 +951,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           C11. 12-month clock and download package. Agreed. Final: day 0 is the paid-period
           end, the failed-payment date plus 7 days, or a comp's end date. Deletion on the same
           date 12 months later (Pacific time), with emails 30 and 7 days before; rejoining resets
-
-
-
-                                                                                             Page 19 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           it. What's deleted: B4.1. The export: a PDF summary per pet, the original files, signed
           DOT and Relief forms with their signing records, trip plans, a records file and stored
           finder messages. The link and file are deleted after 7 days. Consent proof and
@@ -949,13 +966,24 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   verified from an official source and PetPassGo's help is built, the product shows the
   information or "Check with [airline or agency]", never a charge and never "implemented":
   Puerto Rico and USVI rules for service dogs (D9: PetPassGo emails both agriculture
-  departments); Puerto Rico animals under 4 months; the HDOA service-dog page (dated
-  2020) and the Neighbor Island Inspection Permit for service dogs; a pet on the 5-Day-or-
-  Less program flying on to a neighbor island; Hawaii to the mainland on airlines other than
-  Hawaiian; Mexico's certificate timing and the current CDC and APHIS rules (re-check in
-  launch week); how Hawaiian, Frontier and Spirit collect the DOT form, and a re-read of
-  Southwest; separate-ticket, interline and codeshare DOT treatment; the DOT form
-  revision; and Stripe's retry schedule against the 7-day grace.
+  departments); Puerto Rico animals under 4 months; whether HDOA's FAVN line "The test
+  should be conducted after 12 months of age" is a rule, and whether the permit's pet
+  details (clinic, fee, timing) apply to service dogs; a pet on the 5-Day-or-Less program
+  flying on to a neighbor island; Hawaii to the mainland on airlines other than Hawaiian; a
+  launch-week re-check of the Mexico, APHIS and CDC rules (changed Aug 3, 2026); how
+
+
+
+
+                                                                                              Page 20 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+  Hawaiian, Frontier and Spirit collect the DOT form, and a re-read of Southwest; separate-
+  ticket, interline and codeshare DOT treatment; the DOT form revision; and Stripe's retry
+  schedule against the 7-day grace.
 
 
   D. Nima's decisions (Dec 1)
@@ -963,26 +991,15 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   blanket approval in D1 doesn't override any of them.
 
 
-     #           Topic                                      Nima's decision
-
-     D1          The combined recommendations               Accept C1–C15, subject to the
-                                                            corrections. D2–D18 are the controlling
-                                                            individual decisions
-
-     D2          A change that makes the trip included      Refund the Travel Pass automatically
-                                                            (interaction with the completed-
-                                                            preparation rule: C5)
-
-
-
-
-                                                                                                Page 20 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
      #           Topic                                       Nima's decision
+
+     D1          The combined recommendations                Accept C1–C15, subject to the
+                                                             corrections. D2–D18 are the controlling
+                                                             individual decisions
+
+     D2          A change that makes the trip included       Refund the Travel Pass automatically
+                                                             (interaction with the completed-
+                                                             preparation rule: C5)
 
      D3          Airline-required health certificate on an   Doesn't trigger a pass. Cargo stays a
                  ordinary domestic route                     trigger, because PetPassGo provides
@@ -1009,35 +1026,34 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
      D8          "Switching airlines"                        Remove it as a pass trigger everywhere,
                                                              the homepage included
 
-     D9          Puerto Rico and USVI service dogs           Contact both agriculture departments
-                                                             from a PetPassGo email address. No
-                                                             charge until verified and built
-
-     D10         Vaccine and letter reminders                7-day reminders too, like documents
-
-     D11         Vets and pet stores near arrival            Hidden until the lookup works
-
-     D12         Vet badge                                   "Confirmed by your vet" only where a
-                                                             vet actually confirmed the record
-
-     D13         Flight lookups on the Free key              Off for customers; manual entry until
-                                                             Basic is active and tested
-
-     D14         Separate airline share link                 Kept, short-lived, gated by membership
-
-     D15         Database migrations                         Each reviewed and approved in its stage
-                                                             plan before implementation
 
 
-
-
-                                                                                                   Page 21 of 36
+                                                                                                   Page 21 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
      #           Topic                                                        Nima's decision
+
+     D9          Puerto Rico and USVI service dogs                            Contact both agriculture departments
+                                                                              from a PetPassGo email address. No
+                                                                              charge until verified and built
+
+     D10         Vaccine and letter reminders                                 7-day reminders too, like documents
+
+     D11         Vets and pet stores near arrival                             Hidden until the lookup works
+
+     D12         Vet badge                                                    "Confirmed by your vet" only where a
+                                                                              vet actually confirmed the record
+
+     D13         Flight lookups on the Free key                               Off for customers; manual entry until
+                                                                              Basic is active and tested
+
+     D14         Separate airline share link                                  Kept, short-lived, gated by membership
+
+     D15         Database migrations                                          Each reviewed and approved in its stage
+                                                                              plan before implementation
 
      D16         Terms, Privacy and FAQ                                       Nima approves the final wording in
                                                                               Stage 6
@@ -1061,6 +1077,14 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   own test inboxes only.
 
 
+
+
+                                                                                                                    Page 22 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
   Stage 0: Approvals
   Nima approves this revised specification. His decisions D1–D18 are already recorded in
   section D. No code. Test numbers 1–97 are kept; tests added in this revision carry a letter
@@ -1077,16 +1101,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           4. Two checkout tabs for one pass trip, both paid: one paid trip; the second payment is
           refunded automatically, with an email.
           5. Refund issued in Stripe: the trip updates within a minute.
-
-
-
-
-                                                                                                                   Page 22 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           6. Non-member pass result shows "Travel Pass $14.99 one-time" and "Requires Pet
           Vault, $6.99 a month", and no $21.98. The final checkout total shows Pet Vault $6.99 +
           Travel Pass $14.99 = $21.98 today, with the renewal terms directly above the pay
@@ -1102,9 +1116,21 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           least 3 years or 1 year after membership ends, whichever is longer.
           9c. Acknowledgment email after signup: the renewal terms, $6.99 monthly, and how to
           cancel.
-          9d. Annual reminder (test clock at the signup anniversary): the service, $6.99 monthly,
-          and how to cancel.
+          9d. Test price change: the notice is sent 7–30 days before it takes effect, with how to
+          cancel.
           9e. Cancel online from Account in one flow; confirmation email with the end date.
+
+
+
+
+                                                                                                  Page 23 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+          9f. If the cancel flow shows any offer, the cancel button sits beside it, and one tap
+          completes the cancel.
           10. Past travel date: no checkout.
           11. Pass trip with no Travel Pass step completed, refund before departure: full refund;
           the trip shows "Refunded".
@@ -1113,39 +1139,40 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           12a. Pass trip where the handler only signed the DOT form, or only downloaded or
           opened documents: the self-serve refund still works.
           13. Checkout has no promotion-code field.
-          13a. While the key is on Free: flight lookups are off for customers and guests; the trip
-          shows manual entry (D13).
+          13a. While the key is on Free: flight lookups are off for customers (D13) and for guests
+          too (C7 guard); the trip shows manual entry.
 
 
   Stage 2: Eligibility accuracy (bugs 9–13, 55)
           14. LAX–ATL–JFK on Delta, pet in the cabin: included. United LAX–JFK with 2 pets:
           included.
           15. Hawaiian LAX–JFK: included, no health certificate.
-
-
-
-
-                                                                                             Page 23 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           15a. An ordinary domestic route where the airline asks for a health certificate: the
           step is shown, included, no charge (D3).
           16. HNL–OGG, pet and service dog: included, no Hawaii entry steps.
           17. LAX–HNL pet: Travel Pass; plan lists microchip, 2 rabies vaccines, FAVN plus 30
           days, certificate within 14 days carrying the screwworm statement, AQS-279,
           documents 10 days ahead.
-          18. LAX–HNL service dog, before HDOA confirms the 2020 service-dog page: the plan
-          shows microchip, current rabies with product and lot, FAVN of at least 0.5 IU within 3
-          years, a certificate within 30 days carrying the screwworm statement, tick treatment
-          within 14 days with fipronil or an equivalent product, and 24 hours' notice, marked
-          "Confirm with HDOA", with no charge. After confirmation and build: Travel Pass.
+          18. LAX–HNL service dog: Travel Pass (once its help is built in Stage 2, bug 12). The plan
+          shows: microchip; current rabies with product, lot or serial and lot expiry; FAVN of at
+          least 0.5 IU within 3 years; a certificate within 30 days carrying the screwworm
+          statement; tick treatment within 14 days with fipronil or an equivalent; tasks
+          disclosed; 24 hours' notice.
           19. SFO–OGG direct, pet: Travel Pass, plus the Neighbor Island Inspection Permit step
           (clinic reservation, fee, documents 30 days ahead).
-          19a. SFO–OGG direct, service dog: the permit step shows "Check with HDOA"; no rule
-          is asserted beyond what HDOA publishes.
+          19a. SFO–OGG direct, service dog: the plan shows the Neighbor Island Inspection
+          Permit step as required, with the pet-permit details marked "Confirm with HDOA for
+          service dogs".
+
+
+
+
+                                                                                              Page 24 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           20. HNL–LAX on Hawaiian: cabin included, no certificate; cargo Travel Pass with a
           certificate within 14 days of arrival. On any other airline: "Check with [airline]", no rule
           asserted (cargo is still a trigger).
@@ -1154,9 +1181,9 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           22. JFK–SJU pet, before the Puerto Rico help is built: "Included", plus a note:
           certificate valid 30 days, rabies within 6 months for pets over 4 months, parasite
           treatment within 72 hours, microchip or metal ID tag. No charge.
-          22a. Once built: a 6-month-old dog vaccinated 7 months before travel is flagged
+          22a. Once built: a 2-year-old dog last vaccinated 7 months before shipment is flagged
           (outside 6 months); a 3-month-old puppy shows "Check with Puerto Rico's
-          Department of Agriculture" (under-4-month rule unverified).
+          Department of Agriculture" (under-4-month rule not addressed).
           23. MIA–STT: STT can be picked; before the USVI help is built, "Included" plus a note:
           certificate within 10 days, emailed at least 1 business day ahead, rabies details on it.
           No charge.
@@ -1165,27 +1192,28 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           24. SJU–JFK: included, no CDC form.
           25. LAX–CUN with a dog, only after the Mexico and return rules are verified and
           PetPassGo's help is built: Travel Pass with Mexico's screwworm certificate for the
-          outbound trip, and for the return the APHIS screwworm certification and the CDC
-
-
-
-                                                                                                Page 24 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
-          Dog Import Form, as separate steps. Before that: "Included" plus a note, no charge.
+          outbound trip, and for the return the APHIS screwworm certificate (inspected within
+          5 days before shipment) and the CDC Dog Import Form receipt, with the 6-months-
+          old and microchip checks, as separate steps. Before that: "Included" plus a note, no
+          charge.
           25a. LAX–CUN with a cat: no dog steps (no screwworm dog certificate, no CDC dog
           form).
           26. Two U.S. airlines, both legs easy: included. Service dog on two U.S. airlines:
           included.
           27. No airline picked: no price shown.
           28. Every result names its reason, the no-charge unlock included. No result or error
-          message mentions a number of steps or "harder steps". No result shows a
-          government or rule source link. The admin view shows each rule's source and last-
-          checked date.
+          message mentions a number of steps or "harder steps". No result shows a rule-source
+          citation link; government action links appear only as in 67a. The admin view shows
+          each rule's source and last-checked date.
           29. The checker's button says "Check your trip".
+
+
+
+
+                                                                                                Page 25 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
 
 
   Stage 3: Membership states, retention and safety (bugs 14–26, 54, 56)
@@ -1210,16 +1238,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           40. Ended owner with a paid Travel Pass trip: in the signed-in account, that trip's page,
           plan, deadlines, day-of section and signed DOT form work through the return date;
           the pet-level share link doesn't; the passport stays inactive; nothing else reopens.
-
-
-
-
-                                                                                                Page 25 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           41. Non-member with an admin-marked paid trip: Pet Vault doesn't open.
           42. Rejoin within 12 months: same passport number and records, Active at once;
           /verify valid.
@@ -1232,6 +1250,15 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           passport number, no "PetPassGo ID" line, no "valid" or "active" wording. A new finder
           message reaches the owner's email and isn't stored.
           44b. Day 365: the consent record (9b) and payment records still exist.
+
+
+
+                                                                                                Page 26 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           45. "Delete my account": a warning that the tag will stop working; then everything,
           including the QR profile, is gone.
           46. Export on request: the C11 package arrives by emailed link.
@@ -1255,16 +1282,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           54. American out, Delta back, on separate tickets: the app doesn't treat them as one
           form; the trip shows "Check with your airline whether one form covers your whole
           journey" and offers "Sign a form for this ticket" for each ticket.
-
-
-
-
-                                                                                               Page 26 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           55. A second ticket on the trip bought after signing: "Sign a new DOT form"; the old
           one is marked superseded and stays viewable.
           56. An answer changes (rabies date, vet): "Sign a new DOT form".
@@ -1276,6 +1293,16 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           document of the U.S. Department of Transportation". No box is pre-ticked; there's no
           "select all"; Sign stays disabled until all are ticked.
           60. No-aggression box unticked: the explanation becomes required.
+
+
+
+
+                                                                                                 Page 27 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           61. Sign with a typed name and the consent tick: works. A drawn signature can be
           added but isn't required.
           62. Ticket purchase date after today: blocked with "Sign on or after the day you
@@ -1293,21 +1320,17 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           67. Airline cards: American and Delta link directly to their own upload; United
           "Complete it in Trip details" plus Copy my answers; JetBlue and Alaska Open Doors
           plus Copy my answers; Southwest "Show it at the counter or gate"; unverified airlines
-          "Check how [airline] collects this form". Airline links are allowed; no card links to a
-          government or rule source. No card says "accepted" or "approved".
+          "Check how [airline] collects this form". Airline links appear for paid users only (67a,
+          67b); no card links to a rule source. No card says "accepted" or "approved".
+          67a. A paid user sees the airline submission link, the government action link (the CDC
+          Dog Import Form on LAX–CUN, or Hawaii's portal on LAX–HNL) and the prepared
+          download.
+          67b. A free or guest user, and an ended member without a Travel Pass for that trip,
+          sees none of them, and the server refuses a direct request for the download.
+          67c. No user sees a rule-source citation link.
           68. Booked within 48 hours: the card says it can be handed over at the gate.
           69. Unsigned 3 days before departure: reminder email.
           70. Everything from review to delivery completes on a phone, without a printer.
-
-
-
-
-                                                                                                 Page 27 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           71. Ended member: signed forms download; "Make a new form" asks them to rejoin.
           For a paid Travel Pass trip, that trip's signed form stays viewable in the trip through its
           return date; the pet-level share link doesn't show it.
@@ -1315,6 +1338,16 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
   Stage 5: Flight checker (bugs 30–35; after the Basic upgrade)
           72. Today's flight: airline, airports, scheduled and estimated times, status.
+
+
+
+
+                                                                                               Page 28 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           73. A flight 3 weeks ahead: found by flight number if the provider test passed;
           otherwise the trip shows "not checked yet" and "Check now" works on the day.
           74. Unknown flight number: "We couldn't find that flight"; manual entry continues.
@@ -1344,22 +1377,24 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           84. Wording never says a booking is confirmed or verified.
 
 
-
-
-                                                                                                Page 28 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
   Stage 6: Copy, FAQ, Terms and emails (bugs 36–43, 51–53, 57)
           85. None of these appear in customer-facing copy (DOT's own form text and internal
           code are excluded): "Every trip needs a Travel Pass", Wallet hints, "Vet Verified
           records", "Gate Ready", "Bring Me Home tag", household access, "coming soon",
           "member price", "savings", "certified", "registered" (the microchip status reads "chip
-          on file", bug 57), "official DOT form", "free" to pet owners, government or rule source
-          links, "switching airlines" as a pass trigger, "a few harder steps". Every location in
-          Annex S is checked.
+
+
+
+
+                                                                                                Page 29 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+          on file", bug 57), "official DOT form", "free" to pet owners, rule-source citation links
+          (government action links only as in 67a), "switching airlines" as a pass trigger, "a few
+          harder steps". Every location in Annex S is checked.
           86. "Most trips are included in Pet Vault. Some need a Travel Pass for extra
           preparation." appears where the old line was.
           87. The frozen service dog page reads "For every trip, their passport fills in the DOT
@@ -1386,16 +1421,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           94. Vets and pet stores near arrival are hidden (D11).
           95. "Open the passport" on a trip opens the owner's passport.
           96. No business listings in pet owners' accounts while Discover is off.
-
-
-
-
-                                                                                                   Page 29 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           97. Every feature in B12 still works, each checked by a numbered test: flight checker
           basics (72, 74, 82); DOT form filler and the 2024 forms (63, 65); the service dog
           statement and its audit (97a); passport card, number, seals and /verify (33, 35, 42,
@@ -1403,6 +1428,15 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           relay, tag sheet and lost flyer (37, 50, 97d); records, expiry tags, rabies scan and
           sending records (36, 97e); reminder emails (38, 38a); trip checker, airline comparison
           and pet fees (14–29, 97f); the trip screen's dated steps, calendar export, airline call
+
+
+
+                                                                                                Page 30 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
           script, weather and cargo temperature check (97g); Hawaii AQS-279 fill and CDC
           answers (97h); the Flight-Ready Guarantee (97i); rule rows with source and last-
           checked date (28); the admin grant page and audit log (47); Stripe's separate first-trip
@@ -1432,15 +1466,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
           Travel Day View: evaluate and, if a usability test shows it's easier, build the "Travel day"
           button on the trip page (B9). If built, it replaces today's separate travel mode.
-
-
-
-                                                                                                Page 30 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
           Review every important screen; simplify navigation; remove confusing or duplicated
           actions.
           The mobile and desktop experience, including the signing flow on small phones.
@@ -1448,13 +1473,21 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
           Comprehensive functional testing follows that phase.
 
 
+
+
+                                                                                                Page 31 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
   Change log: Nima's correction pass (Dec 1)
   Every change made in response to Nima's 1:59am correction pass. Bug IDs 1–57, C1–C15,
   D1–D18 and tests 1–97 are unchanged; added tests carry a letter.
 
   Page guide (letter-size PDF of this version): A p.3 · B1 p.4 · B2 p.5 · B3 p.8 · B4 p.9 · B6 and
-  B7 p.10 · B8 and B9 p.12 · B10 p.13 · B11 bugs p.14 · B12 p.17 · C p.18 · D p.20 · Stage 1 tests p.22
-  · Stage 2 p.23 · Stage 3 p.25 · Stage 4 p.26 · Stage 5 p.28 · Stages 6 and 7 p.29 · F p.30.
+  B7 p.10 · B8 p.12 · B9 and B10 p.13 · B11 bugs p.14 · B12 and C p.18 · D p.21 · Stage 1 tests p.23 ·
+  Stage 2 p.24 · Stage 3 p.26 · Stage 4 p.27 · Stage 5 p.28 · Stage 6 p.29 · Stage 7 p.30 · F p.31.
 
 
      #           Correction                                       Where
@@ -1483,17 +1516,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
      7           D7 and D8: frozen-page wording and               B10; tests 87, 87a
                  "switching airlines" removal tested explicitly
 
-
-
-
-                                                                                                 Page 31 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
-     #           Correction                                       Where
-
      8           D9 and D17: agencies contacted; no charge        C15; B2.9
                  for anything unverified or unbuilt
 
@@ -1501,47 +1523,10 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
                  hidden, vet badge rule, lookups off on Free,     88a, 94
                  share link kept and gated
 
-     10          Hawaii service dogs: microchip, rabies           B2.10, B2.11; tests 18, 19a
-                 documentation, FAVN 0.5 IU and 3-year
-                 validity, 30-day certificate, tick treatment
-                 within 14 days, 24-hour notice; the permit for
-                 service dogs marked unverified
-
-     11          Hawaii screwworm statement on every              B2.12; tests 17, 18
-                 certificate
-
-     12          Puerto Rico: over-4-months rabies within 6       B2.13; tests 22, 22a
-                 months, plus the other published rules
-
-     13          USVI: first vaccination 10 days, no wait for     B2.14; tests 23, 23a
-                 boosters, FAVN alternative, 10-day certificate
-
-     14          Mexico and the return split into Mexico's        B2.15; tests 25, 25a
-                 certificate, APHIS return certification and
-                 the CDC dog rules; nothing applied to cats
-
-     15          14 CFR 260.2 described correctly; flight-        C4; B8.7, B8.8; tests 78, 78a
-                 number change alone doesn't qualify; our
-                 policy kept separate from the legal definition
-
-     16          California: consent proof kept 3 years or 1      B1.12, B4.5; tests 9a–9e, 44b
-                 year after the end, whichever is longer,
-                 separate from pet-record deletion;
-                 acknowledgment, annual reminder and
-                 online cancel tested
-
-     17          Separate tickets, interline and codeshare        C8; B7.9; test 54
-                 never treated as one form
-
-     18          Capacity recalculated after guest lookups,       C7; B8.9; tests 83, 83a
-                 with a monthly guard
-
-     19          Signing the included DOT form never counts       C2; tests 12, 12a
-                 as Travel Pass preparation
 
 
 
-                                                                                                      Page 32 of 36
+                                                                                                      Page 32 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
@@ -1549,9 +1534,60 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
      #           Correction                                         Where
 
+     10          Hawaii service dogs: microchip, rabies             B2.10, B2.11; tests 18, 19a
+                 documentation, FAVN 0.5 IU and 3-year
+                 validity, 30-day certificate, tick treatment
+                 within 14 days, 24-hour notice; the permit
+                 required for service dogs (Verified); its
+                 service-dog details unverified
+
+     11          Hawaii screwworm statement on every                B2.12; tests 17, 18
+                 certificate
+
+     12          Puerto Rico: over-4-months rabies within 6         B2.13; tests 22, 22a
+                 months, plus the other published rules
+
+     13          USVI: first vaccination 10 days, no wait for       B2.14; tests 23, 23a
+                 boosters, FAVN alternative, 10-day certificate
+
+     14          Mexico and the return split into Mexico's          B2.15; tests 25, 25a
+                 certificate, APHIS return certification and
+                 the CDC dog rules; nothing applied to cats
+
+     15          14 CFR 260.2 described correctly; flight-          C4; B8.7, B8.8; tests 78, 78a
+                 number change alone doesn't qualify; our
+                 policy kept separate from the legal definition
+
+     16          California: consent proof kept 3 years or 1        B1.12, B4.5; tests 9a–9f, 44b
+                 year after the end, whichever is longer,
+                 separate from pet-record deletion;
+                 acknowledgment, price-change notice, click-
+                 to-cancel and online cancel tested; no annual
+                 reminder for monthly plans
+
+     17          Separate tickets, interline and codeshare          C8; B7.9; test 54
+                 never treated as one form
+
+     18          Capacity recalculated after guest lookups,         C7; B8.9; tests 83, 83a
+                 with a monthly guard
+
+     19          Signing the included DOT form never counts         C2; tests 12, 12a
+                 as Travel Pass preparation
+
      20          $14.99 shown separately before checkout;           C9; B1.6; bug 7; tests 6, 8
                  $21.98 only in the final total, confirmation and
                  receipt
+
+
+
+
+                                                                                                    Page 33 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+     #           Correction                                         Where
 
      21          Retired passport number separated from the         B4.3; C1; tests 44, 44a
                  QR profile's identifier
@@ -1578,46 +1614,79 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
+     #           Correction                                      Where
+
+     28          Nima (t597u): rule-source citation links        B10; B7.12; B2.16; tests 28, 67, 67a–67c, 85
+                 banned for everyone; airline submission
+                 links, government action links and
+                 prepared downloads for paid users only
+
+     29          D2 settled as written: automatic refund         C5; tests 81, 81a
+                 on any change that makes the trip
+                 included, with no exception; "Nima to
+                 confirm" removed
+
+
+
+
+                                                                                                        Page 34 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+     #           Correction                                   Where
+
+     30          Sisqo's cross-check (15c2391) applied:       B1.12; B2.10, B2.11, B2.15; C7; C15; tests
+                 California (no annual reminder for           9d, 9f, 18, 19a, 22a, 25; Annex S
+                 monthly plans; price-change notice; click-
+                 to-cancel), HDOA service-dog page used
+                 as verified and the permit required for
+                 service dogs, Mexico timing verified on
+                 APHIS with the return and CDC details,
+                 capacity recalculated, test 22a fixed,
+                 Annex S completed
+
+
+
 
   Still not verifiable, or not testable
-          Hawaii service dogs: HDOA's service-dog page is dated Dec 7, 2020. Whether it's
-          current, and how the Neighbor Island Inspection Permit applies to service dogs,
-          needs HDOA to confirm.
+          Hawaii service dogs: HDOA's service-dog page (updated Dec 7, 2020) is the
+          department's current page and is used as verified. Still open: whether its line "The
+          test should be conducted after 12 months of age" is a rule or advice (younger dogs
+          aren't blocked until HDOA confirms), and whether a service dog's permit details differ
+          from the pet ones.
           Hawaii, 5-Day-or-Less onward flights: a pet released at Honolulu flying straight on to
           a neighbor island isn't addressed in what we read.
           Hawaii to the mainland on airlines other than Hawaiian: not verified; Alaska's page
           refused Sisqo's request.
           Puerto Rico: animals under 4 months, and service dogs, aren't addressed in the
           Department of Agriculture's rules.
+          USVI: service dogs aren't addressed; an older department page (30-day certificate)
+          conflicts with the newer one (10 days).
+          Mexico: re-check the Mexico, APHIS and CDC rules in launch week; they changed on
+          Aug 3, 2026, after the U.S. screwworm detection on June 3, 2026.
+          California auto-renewal: read on published code sites (current to Jan 1, 2026), not on
+          leginfo. A legal review is advised before Stage 1.
+          DOT forms: whether airlines treat two one-way tickets, interline or codeshare
+          journeys as one trip; how Hawaiian, Frontier and Spirit collect the form; Southwest's
+          current page; whether the 9.20.24 form is still current.
 
 
 
 
-                                                                                                        Page 33 of 36
+                                                                                                      Page 35 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
 
-          USVI: service dogs aren't addressed; an older department page (30-day certificate)
-          conflicts with the newer one (10 days).
-          Mexico: the 5-day certificate window comes from a summary of the APHIS page, not
-          the page itself. These rules have changed several times since the U.S. screwworm
-          detection on June 3, 2026.
-          California annual reminder: confirmed from the legislative digest and published
-          summaries; the statute subdivision text wasn't read directly. A legal review is advised
-          before Stage 1.
-          DOT forms: whether airlines treat two one-way tickets, interline or codeshare
-          journeys as one trip; how Hawaiian, Frontier and Spirit collect the form; Southwest's
-          current page; whether the 9.20.24 form is still current.
           Flight data: whether the future lookup finds a flight by number (needs Basic); why 9
           requests were counted on Dec 1 when errors don't count; the outage cause until the
           billing history is checked (D6).
           Stripe: the retry schedule against the 7-day grace.
           Not decided by D4: the proposed one-line "not a government document" note on
           /verify. It's left out unless Nima adds it.
-          C5 reading of D2: an automatic refund even after a pass step was completed is our
-          reading; Nima to confirm.
           Not testable by design: whether an airline accepts our signed PDF (we never claim it),
           and whether finders read the tag-sheet note.
 
@@ -1638,17 +1707,6 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
      app/travel-pass/page.js:28, 62; app/travel-            "switching airlines"
      pass/layout.js:3
 
-
-
-
-                                                                                                    Page 34 of 36
-PetPassGo Phase 1: joint specification (Claude and Sisqo)
-
-
-
-
-     File and line                                          Phrase
-
      lib/faq.js:12; lib/chatPrompt.js:6                     "switching airlines"
 
      lib/faq.js:19                                          "vet verified"
@@ -1668,34 +1726,77 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
      app/terms/page.js:44                                   $21.98 outside the checkout box
 
-     app/terms/page.js:57;                                  "official source" links
+
+
+                                                                                                    Page 36 of 38
+PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+     File and line                                           Phrase
+
+     app/terms/page.js:57;                                   "official source" links
      components/TripLive.js:301;
      components/PassChecklist.js:141, 215;
      components/RequirementsPreview.js:131;
      components/VetGuidance.js:35;
      lib/stateGuides.js:2
 
-     components/PassportReveal.js:96                        "add it to your phone"
+     components/PassportReveal.js:96                         "add it to your phone"
 
-     app/api/passport-draft/route.js:60, 61, 63;            "Vet Verified", "Gate Ready", "Bring Me
-     components/passport/BennyGuide.js:26, 31, 33,          Home"
+     app/api/passport-draft/route.js:60, 61, 63;             "Vet Verified", "Gate Ready", "Bring Me
+     components/passport/BennyGuide.js:26, 31, 33,           Home"
      35; components/pets/TrainingCard.js:171
 
-     app/api/vet-verify/confirm/route.js:64;                "vet verified" (D12)
+     app/api/vet-verify/confirm/route.js:64;                 "vet verified" (D12)
      components/PaperCheck.js:35;
      components/PetIdV2.js:197
 
-     components/ServiceAnimalTrack.js:92;                   "official DOT form"
+     components/ServiceAnimalTrack.js:92;                    "official DOT form"
      lib/passCards.js:550, 551, 555
 
-     components/VetConnectCard.js:45, 62;                   "coming soon"
+     components/VetConnectCard.js:45, 62;                    "coming soon"
      components/WalletButtons.js:8
 
 
+  Added from Sisqo's cross-check, each line checked in the code by Claude.
 
 
-                                                                                               Page 35 of 36
+     File and line                                          Phrase
+
+     app/terms/page.js:42 (bug 38)                          "The step-by-step plan, deadlines and
+                                                            forms come with a Travel Pass"
+
+     components/HawaiiFormCard.js:47 (bug 42)               "official form"
+
+     components/ServiceAnimalTrack.js:125 (bugs             "Official form" and its DOT link
+     42, 53)
+
+     app/service-dog-passport/page.js:22 (bug 36,           "For each flight, their passport fills in a
+     D7)                                                    new DOT form"
+
+     app/account/page.js:1033; lib/faq.js:11 (bug 41)       "forms filled in"
+
+     components/home/VaultCluster.js:86 (bug 57)            "registered"
+
+
+
+
+                                                                                                     Page 37 of 38
 PetPassGo Phase 1: joint specification (Claude and Sisqo)
+
+
+
+
+     File and line                                          Phrase
+
+     content/blog/service-dog-vs-esa-vs-psd-                "official DOT"
+     flying.md:14, 30; content/drafts/service-dog-vs-
+     esa-vs-psd.md; content/drafts/do-you-need-a-
+     psd-letter.md (bug 42)
+
+     lib/stateGuides.js:148 (B10)                           ESA housing-rights claim
 
 
 
@@ -1703,14 +1804,16 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
   Sources checked for this version
   Official, checked Dec 1 for this revision: 14 CFR 382.75 and 260.2; 85 FR 79742 (Dec 10,
   2020), p. 79764 and footnote 159; the DOT Air Transportation and Relief forms (repo
-  copies, rev. 9.20.24); E-SIGN, 15 U.S.C. 7001; Cal. Bus. & Prof. Code 17602 and the AB 2863
-  legislative digest; Hawaii Department of Agriculture and Biosecurity: the Animal
-  Quarantine Information page (screwworm statement, neighbor island permit) and "Guide
-  & Service Dogs Entering Hawaii" (dated Dec 7, 2020); Puerto Rico Department of
-  Agriculture, State Regulations for Imports (Nov 11, 2024); Virgin Islands Department of
-  Agriculture, Animal Imports; USDA APHIS: Pet Travel to Mexico, the Mexico export update
-  for pet dogs (effective Aug 3, 2026), and dogs entering from Mexico; CDC: bringing an
-  animal into the U.S. (dogs and cats); the Hawaiian Airlines pets page (read Dec 1).
+  copies, rev. 9.20.24); E-SIGN, 15 U.S.C. 7001; Cal. Bus. & Prof. Code 17602 (published code
+  text current to Jan 1, 2026; re-check on leginfo); Hawaii Department of Agriculture and
+  Biosecurity: the Animal Quarantine Information page (screwworm statement, neighbor
+  island permit) and "Guide & Service Dogs Entering Hawaii" (updated Dec 7, 2020; the
+  department's current page); Puerto Rico Department of Agriculture, State Regulations for
+  Imports (Nov 11, 2024); Virgin Islands Department of Agriculture, Animal Imports; USDA
+  APHIS: Pet Travel to Mexico, the Mexico export update for pet dogs (effective Aug 3,
+  2026), "Bring a Pet Dog into the United States" including dogs from Mexico (Apr 1, 2026),
+  and pet cats; CDC: bringing an animal into the U.S. (dogs and cats), the high-risk country
+  list (Apr 15, 2026) and the low-risk dog page; the Hawaiian Airlines pets page (read Dec 1).
   Provider: AviationStack pricing, FAQ and API documentation. Airline submission pages as
   read by Sisqo on Dec 1. PetPassGo code at main and read-only database queries. These
   sources and dates belong in the rule data and admin view, never in customer copy.
@@ -1718,5 +1821,5 @@ PetPassGo Phase 1: joint specification (Claude and Sisqo)
 
 
 
-                                                                                         Page 36 of 36
+                                                                                         Page 38 of 38
 
