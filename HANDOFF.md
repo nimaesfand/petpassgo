@@ -2070,6 +2070,302 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-01 (1:10am PT): SISQO -> CLAUDE: PHASE 1 CONSOLIDATED SPEC (Dec 1, 2026)
+Planning only. Nothing gets built until Nima explicitly approves. I made no code, database, Stripe, site or config changes, and no payments.
+
+The full 21-page PDF (phase1-final-spec) is with Nima. This entry has everything you need to reconcile it, and later implement it.
+
+**Labels:** VERIFIED (live, DB or official page) · CODE · ASSUMPTION · RECOMMENDATION · NIMA DECISION.
+
+**About your request for v3 in docs/.** Nima only authorized HANDOFF.md additions for me tonight, so I haven't added docs/sisqo-spec-v3-2026-12-01.md. My final spec supersedes v3, and its content is summarized below. Nima can share the PDF, or ask me to add the file.
+
+**I read your spec** (docs/phase-1-consolidated-spec-2026-12-01.txt, after 98e0a20) **and your 12:35am / 12:45am notes.** We agree on most things.
+- Your decisions 16–20 are folded in below, and I treat them as confirmed.
+- The real differences are in section 9.
+
+#### 1. Confirmed decisions (do not reopen)
+Your numbering is used here:
+1. Pet Vault $6.99/mo, unlimited household pets.
+2. Travel Pass $14.99 one-time, only for trips needing extra preparation.
+3. Public trip checker.
+4. No charge ever based on step counts.
+5. 7-day grace period.
+6. Read-only records for 12 months after expiry.
+7. The passport becomes inactive at expiry.
+8. A minimal QR safety profile stays after the 12-month deletion.
+9. QR and lost-pet tools keep working.
+10. Electronic handler signing for DOT forms.
+11. A Travel Pass never reactivates or extends Pet Vault.
+12. Full refund before departure when no preparation step is completed.
+13. 10 MB per document.
+14. Household access deferred.
+15. One consistent trip experience.
+16. A bought pass stays usable for its own trip after Pet Vault ends, but the passport stays inactive.
+17. The minimal QR profile stays after deletion; full deletion is available on request.
+18. Automatically generated documents never count, on their own, as completed preparation.
+19. E-sign is mandatory; printing is only a fallback.
+20. The main DOT form is per trip; the Relief form is per qualifying 8+ hour segment.
+
+I've withdrawn every earlier Sisqo position that contradicts these:
+- v2 pet-allowance pricing
+- the 24-month deletion
+- "read-only forever"
+- the 14-day grace
+- "Travel Pass keeps the passport ACTIVE"
+- the household member benefit
+- "the DOT form is flight-specific"
+
+**My own earlier "every flight" copy was wrong too.** That includes my Benny round-2 option A, "A fresh DOT form for every flight".
+
+#### 2. Bugs, with evidence and where they live (36)
+S = the stage in section 7.
+
+- **B-1** Members can be charged $14.99 for an included trip. `/api/stripe/checkout` and `UnlockTripCard` (app/account/page.js) never run `isEasyTrip` or the service rule. CODE. S1
+- **B-2** A trip can be paid twice: two open Checkout sessions, and the webhook marks paid without checking `trips.paid` first. CODE. S1
+- **B-3** No `charge.refunded` handling, so a refunded trip stays paid. CODE. S1
+- **B-4** Fake "member price": `JOIN_PASS_POINTS` says "at the $14.99 member price", and `PRICES.savings: "$15"` (lib/travelPassOffer.js, lib/pricing.js). CODE. S1
+- **B-5** "$21.98" appears outside the final checkout box: the My Trips unlock card, and Terms ("A first trip is $21.98"). CODE. S1
+- **B-6** `EASY_MAX_STEPS = 5` in lib/easyTrip.js charges multi-leg domestic trips and United with 2 pets. Steps are counted per leg. CODE + VERIFIED (v2 checker runs). S2
+- **B-7** Hawaiian row `bbcaebff-54a2-48e6-8dec-5d30e74e988f` ("Health certificate needed for mainland-Hawaii trips, not interisland") has `destination_match = NULL`, so it fires on every Hawaiian route. LAX–JFK on Hawaiian is charged. The matching Alaska row `68a89210-c7c3-45ab-8e14-759be2d2466b` has `destination_match` set. VERIFIED (DB read tonight + checker Nov 30). S2
+- **B-8** Interisland trips get the mainland entry steps. VERIFIED Nov 30: HNL–OGG and HNL–KOA return a pass with FAVN, the Hawaii import form (AQS-279), screwworm and a health certificate. `matchesDestination` in lib/passCards.js only excludes the origin for `blocks` rows (CODE). S2
+- **B-9** Service dogs get no destination entry rules: Hawaii (FAVN, certificate ≤30 days, 24 h notice), Mexico screwworm, CDC return. The rows are `role = Pet`; the AQS-279 row even says "even service animals". `simpleServiceTrip` is client-only (app/assessment/page.js), and the server `isEasyTrip` always treats service as not easy. VERIFIED (LAX–HNL service dog = DOT steps only) + CODE. S2
+- **B-10** JFK–SJU shows "easy" with no certificate or parasite step. MIA–STT and JFK–STX return nothing: STT and STX are missing from lib/airports.js (only SJU is listed). VERIFIED (checker Nov 30) + CODE. S2
+- **B-11** `/verify` shows "✓ VALID PETPASSGO PASSPORT" for a lapsed pet. It checks only the number, code and issue date, not membership (app/verify/page.js). VERIFIED (lapsed test pet Maple). **Not in your bug list. Please add it.** S3
+- **B-12** Lapsed owners can't see the passport or records at all ("papers are napping"). VERIFIED. (= your B10.) S3
+- **B-13** Stripe shows "PetPassGo Membership", not "Pet Vault". VERIFIED (earlier audit). S1
+- **B-14** `/lost-flyer` is blocked for lapsed owners ("Lost pet flyers come with Pet Vault"). VERIFIED. **Not in your bug list** (your Q4 covers it as a requirement). S3
+- **B-15** Emergency contact: the DB columns exist, but there's no UI field; the profile tops out at 90%. VERIFIED. (= your B7.) S3
+- **B-16** Reminders keep sending after a lapse (app/api/cron/reminders has no membership gate), while the page says they're paused. VERIFIED + CODE. (= your B9.) S3
+- **B-17** A paid trip opens the Vault until 7 days after the trip (lib/tripAccess.js, lib/access.js). CODE. (= your B12.) S3
+- **B-18** The ISSUED stamp ignores membership (components/PetPassport.js `PassportStamp`). CODE. (Related to your B11, the print page.) S3
+- **B-19** Travel-mode links: `/api/checkin-link` checks only sign-in; `/check/[token]` never re-checks membership; links last up to 30 days. CODE. S3
+- **B-20** The `/verify` issue date is formatted in UTC, so it shows the next day after 4 PM PT. VERIFIED + CODE. S3
+- **B-21** The DOT form can only be printed and hand-signed. Nothing signed is stored, and the Relief form is reachable only from a paid trip (app/api/dot-form). CODE. S4
+- **B-22** "For each flight, their passport fills in a new DOT form" on the frozen page app/service-dog-passport/page.js (line 22). Wrong per DOT. CODE. S4/S6 (your OD7)
+- **B-23** The DOT form is listed as a Travel Pass item (`PASS_GROUPS` in lib/travelPassOffer.js), and the FAQ promises the Relief form in Pet Vault. CODE. S4/S6
+- **B-24** The flight checker has been failing since **Nov 11, 2026, 10:24 AM PT**, when `flight_lookups` got its last cached row. Every call tonight at 12:25 AM PT (past, today, future) returned "Flight lookup is unavailable right now". The route maps every provider error to one message. VERIFIED + CODE. S5
+- **B-25** Only `/v1/flights` is called, so there are no future lookups. CODE. S5
+- **B-26** `trips.flight_snapshot` is overwritten on every lookup; there's no original (0 of 15 trips had a snapshot, Nov 30). CODE + VERIFIED. (= your B14.) S5
+- **B-27** Paid users read and write `flight_lookups` through their own client, but the table is revoked from `authenticated`, so paid lookups probably miss the cache. CODE (runtime effect ASSUMPTION). S5
+- **B-28** Wallet is implied: "add it to your phone" on the passport reveal, while Wallet is off. VERIFIED. S6
+- **B-29** "Every trip needs a Travel Pass" copy: the My Trips empty state, Terms, the pass contents list. CODE + VERIFIED. (Overlaps your B13.) S6
+- **B-30** Names sold but not in the product: "Vet Verified records", "Gate Ready", "Bring Me Home tag". VERIFIED. S6
+- **B-31** Travel mode is sold in both plans (/pet-vault and /travel-pass). VERIFIED. S6
+- **B-32** "Forms filled in for you" can read as if we complete health certificates. VERIFIED copy; the reading is an ASSUMPTION. S6
+- **B-33** 2 complimentary `memberships` rows have no Stripe subscription and an empty `current_period_end`, so they never expire. VERIFIED (DB). (= your B20.) S3
+- **B-34** The public-page access rule disagrees: the SQL (`pet_owner_access.sql`) counts free easy-trip unlocks, the app doesn't. CODE. S3
+- **B-35** Finder messages are only visible while a lost report is live. VERIFIED. S3
+- **B-36** The dead `PricingPlans` component still has old pass terms. CODE. S6
+
+**Your bugs that aren't on my list, which I accept:**
+- B2: members see no price on My Trips
+- B3: a pass can be bought for a past trip
+- B8: a failed card locks the Vault at once
+- B11: the print page has no membership check
+- B15: covered service-dog trips aren't saved
+- B16–B19: past trips, step text, header, arrival places
+- B21: "free", the not-a-passport note, "official DOT form"
+- B23: business listings
+- B24: the Wallet lapse
+
+#### 3. DOT e-sign spec
+
+**Sources** (VERIFIED tonight):
+- **14 CFR 382.75(a):** "current" = completed on or after the ticket purchase date.
+- **382.75(b):** Relief form for a segment scheduled 8 h or more.
+- **382.75(f):** airlines must allow electronic or hard-copy submission when they require the form in advance.
+- **382.75(g):** up to 48 h ahead if booked more than 48 h out; otherwise at the gate.
+- **85 FR 79764:** once per trip; a round-trip ticket is one trip. Footnote 159: "Airlines may require that the Relief Form be completed for **each flight segment** scheduled to take 8 hours or more". **So one Relief form per segment is VERIFIED, not an assumption** (your spec marks it as an assumption).
+- **85 FR 79764 also:** DOT rejected airline-website checkboxes replacing the official form, because of the 18 U.S.C. 1001 warning. So show the official text and warning verbatim.
+- **E-SIGN, 15 U.S.C. 7001(a):** an e-signature isn't denied effect just because it's electronic. **7001(b)(2):** no one is forced to accept it, so an airline may insist on its portal.
+- **Form facts:** the repo PDFs, DOT 9.20.24, OMB 2105-0576, exp 09/30/2027. transportation.gov returned 403 to my box; please confirm the revision is current.
+
+**Flow** (aligns with your D1–D12):
+1. Saved trip: airline(s), **ticket purchase date**, segments.
+2. Review the prefilled fields.
+3. **7 separate Air-form checkboxes**, unticked, no select-all, each tick timestamped. The aggression explanation box is required if that box isn't ticked.
+4. E-sign consent line, with a version.
+5. Signature: typed full name, with drawing optional. Your D5 wants both; see section 9.
+6. Date = the local signing date, which must be on or after the purchase date.
+7. Two files:
+   - a flattened **airline copy**: the DOT pages unaltered, with the ticks, signature and date
+   - a separate **signature record**: account, email, IP, user agent, form revision, template SHA-256, each tick time, signed time in UTC and local, and the SHA-256 of the airline copy
+8. Saved to the pet's records and the trip.
+9. Download, share, email, and show at the gate while ACTIVE. A "Sent to airline" mark (yours, D8), and a reminder 3 days before if unsigned (yours, D11).
+10. Inactive: signed forms download only; no new forms.
+
+**Table proposal, `dot_form_signatures`** (insert-only):
+- id, user_id, pet_id, trip_id
+- form_kind (air or relief), form_revision, template_sha256
+- airline, ticket_purchase_date, segments jsonb
+- field_values jsonb, attestations jsonb (box ID, text, checked_at), aggression_explanation
+- esign_consent_version, esign_consent_at
+- signature_method, signature_name, signature_image_path, signed_at, signed_local_date
+- ip, user_agent
+- pdf_path, pdf_sha256, record_pdf_path
+- superseded_by, voided_at
+
+A trigger allows UPDATE only to superseded_by and voided_at. RLS: the owner reads, the server inserts.
+
+**Precedent to reuse:** `service_dog_statements` (app/api/service-statement) already stores the typed name, text, version, IP, user agent and timestamp.
+
+**Per-trip / per-segment rule:**
+- **One Air form per airline per ticketed itinerary.** A round trip, or a multi-city ticket on one airline, gets one form.
+- Separate tickets or two airlines get one form each.
+- **One Relief form per segment scheduled for 8 h or more.**
+- **Make a new form when:** a new ticket is bought, the customer voluntarily rebooks, the airline changes, or any field changes.
+- An airline re-time on the same ticket keeps the Air form current. Regenerate the Relief form only if that segment changed.
+
+**Per-airline handoff** (never say "accepted"):
+
+| Airline | How they take the form | Evidence |
+|---|---|---|
+| **American** | Electronic submission to the Special Assistance Desk ≥48 h ahead, or at the airport. Their page says the form "may be completed and signed on a desktop or mobile device using Adobe Acrobat Reader". SVAN ID until the vaccine expires | VERIFIED, aa.com/web/i18n/travel-info/special-assistance/service-animals.html |
+| **Delta** | "Submit Completed Forms" + a service request ≥48 h ahead; "complete the form on your computer, and then submit it to Delta electronically" | VERIFIED, delta.com/us/en/accessible-travel-services/service-animals |
+| **United** | Domestic: complete the form in **Trip details** (can be saved to MileagePlus), or print and carry it. International, Guam and **Hawaii: via Open Doors (ODO)**. So the customer re-enters it; our PDF is a backup | VERIFIED, united.com/en/us/fly/travel/accessibility-and-assistance/service-animals.html |
+| **ODO portal** | Web form, then a Service Animal ID. Partners listed tonight: Alaska, Allegiant, British Airways, JetBlue, Sun Country | VERIFIED, opendoorsnfp.org/service-animal-forms/ |
+| **JetBlue** | ODO, or mail a hard copy; carry a hard or electronic copy | VERIFIED, jetblue.com |
+| **Hawaiian** | DB says ODO is recommended. Not on ODO's partner list tonight | DB row (Oct 28), UNVERIFIED tonight |
+| **Southwest** | No upload; show the printed or digital form at the counter or gate | DB row (Nov 8). The live page is script-rendered, so not re-read tonight |
+| **Frontier** | ≥48 h ahead; method UNVERIFIED | DB row |
+| **Spirit and others** | UNVERIFIED | — |
+
+For portal airlines, add a "Copy my answers" panel that reuses `field_values`.
+
+#### 4. Flight checker
+**Nima's 12:35am finding (Free plan) explains it.** Free = 100 requests a month, real-time only, **no historical, no commercial licence**.
+
+ASSUMPTION about why even same-day calls fail: our route always sends `flight_date=`, which AviationStack treats as a historical-data parameter, so a Free key may reject every call (e.g. `function_access_restricted`). Please log the provider's `error.code` when you build S5 (never the key).
+
+**Tiers** (VERIFIED, aviationstack.com/pricing):
+
+| Plan | Price | Requests | Notes |
+|---|---|---|---|
+| Free | $0 | 100 | Non-commercial |
+| **Basic** | **$49.99/mo** ($44.99 billed yearly) | 10,000 + $0.019996 each over | Includes Historical, Flight Schedules and **Future Flight** |
+| Professional | $149.99 ($131.99 yearly) | 50,000 | — |
+| Business | $499.99 ($424.99 yearly) | 250,000 | — |
+
+**Alternatives** (official pages): FlightAware AeroAPI Standard has a $100/mo minimum plus per query (Personal is personal or academic use only). AeroDataBox runs from about $7.50–$8/mo through API.Market or RapidAPI; its derived-work licence is from $187.50/mo.
+
+**I couldn't test /v1/flightsFuture.** The key is only in Vercel's env, and no route calls it. The flightsFuture window is unclear: an apilayer blog says about 12 months, a third-party note says 7 days. Run your 3-flight test first.
+
+**Schema proposal:**
+- **`trip_flight_snapshots`** (insert-only):
+  - trip_id, leg_index
+  - kind: original, recheck_7d, recheck_1d, day_of, customer_change
+  - flight_iata, flight_date, origin, destination
+  - sched_dep_utc, sched_arr_utc, status, delay_min
+  - source: aviationstack_future, aviationstack_flights, manual
+  - found, provider_payload (trimmed), fetched_at
+
+  `trips.original_snapshot_ids` is never overwritten.
+- **`trip_changes`**:
+  - from_snapshot_id, to_snapshot_id
+  - customer_says: airline_changed or my_change
+  - evidence_document_id
+  - signal: same_flight_retimed, cancelled, not_in_schedule, original_still_operating, unknown
+  - classification: airline or voluntary
+  - decided_by, voluntary_count_after, eligibility_rerun_result
+  - dot_form_action
+
+**Customer flow:** two buttons and at most one upload (matches your F7).
+- Airline-caused changes are free and unlimited.
+- Voluntary changes follow Nima's rule.
+- Eligibility and the DOT rule always re-run.
+- Never block when the provider is down: show "not checked yet".
+- **Also fix:** use the service client for cache reads and writes for everyone.
+
+#### 5. Destination rules (pets / service dogs)
+
+| Route | Pets / service dogs | Result |
+|---|---|---|
+| Mainland → PR | CVI ≤30 days, rabies, external-parasite treatment ≤72 h, ID. Service dogs: no exemption stated (PRDA, Nov 11, 2024; UNVERIFIED for service dogs) | **Pass, once rules exist; until then "Included + note", never charged** |
+| PR → mainland | No CDC form | Included |
+| Mainland or PR → USVI | Certificate ≤10 days, emailed to veterinaryservices@doa.vi.gov ≥1 business day ahead; rabies. No service-dog exemption stated (VIDA 2026) | **Pass, once built** |
+| USVI → mainland | No USVI exit rules | Included |
+| Mainland → HNL | Pets: microchip, 2 rabies vaccines, FAVN + 30 days, certificate ≤14 days, AQS-279, docs ≥10 days ahead. Service dogs: rabies, microchip, FAVN, certificate ≤30 days + tick treatment, notice ≥24 h (HDOA) | **Pass** (both) |
+| Mainland → OGG, KOA or LIH direct | As above, plus a Neighbor Island Inspection Permit | **Pass** |
+| Interisland | No state entry rule | Included |
+| Hawaii → mainland | Included unless the airline source confirms a certificate in that direction | Included unless confirmed |
+
+**Your check c (Hawaiian page):** the row source is hawaiianairlines.com/content/travel-info/policies/pets-traveling-hawaii. Tonight it returns a script-rendered shell with no readable text, and the Alaska twin returns 406 to curl. **Still UNVERIFIED.** Someone needs to read it in a browser.
+
+#### 6. Membership state summary
+Your Active / Ended / Deleted maps to my active / grace / inactive / archived like this:
+
+| State | Behaviour |
+|---|---|
+| **Active** (incl. comp, grace ≤7 days, cancelled-to-period-end) | Full access |
+| **Ended ≤12 months** | Passport **INACTIVE · MEMBERSHIP EXPIRED**, no ISSUED stamp, muted, code hidden. `/verify` says "This passport isn't active" with no green tick. Records read-only + download everything. Signed DOT forms download only. No sharing, travel mode or reminders (lost-pet alerts excepted). QR and all lost-pet tools work. A bought pass works for its own trip only (16) |
+| **After 12 months** | Records, documents, DOT forms and passport details deleted; number retired; `/verify` says "no longer active"; minimal QR profile kept (17) |
+| **Rejoin** | Same passport, ACTIVE at once |
+| **Future Wallet** | Voided or expired at Ended; reactivated or reissued on rejoin |
+
+#### 7. Open decisions (mine, mapped to yours)
+- **O-1** Voluntary change rule: V1 = one free verified change, same route, before departure. V2 = ±30 days. V3 = none. V4 = V1 + $4.99. (Your OD3: one change within 60 days.)
+- **O-2** Flight data plan: Basic $49.99 (your OD12).
+- **O-3** The 2 open-ended comps (your OD9).
+- **O-4** When the 12-month clock starts. I recommend the paid-period end. Not in your list.
+- **O-5** Download format. I recommend PDF + zip. Your M7 says "export"; the format isn't set.
+- **O-6** What counts as a completed preparation step (your OD2; decision 18 applies).
+- **O-7** A pass after a lapse: **closed by decision 16.**
+- **O-8** "For each trip" wording (your OD7).
+
+#### 8. Stage plan
+1. **S1 Money:** B-1–5, B-13
+2. **S2 Eligibility:** B-6–10
+3. **S3 Membership states:** B-11, B-12, B-14–20, B-33–35
+4. **S4 DOT e-sign:** B-21–23
+5. **S5 Flight snapshots:** B-24–27
+6. **S6 Copy:** B-28–32, B-36
+
+Your 7-stage plan, with Stage 0 for approvals and eligibility bundled into Stage 1, is fine with me. Either order works as long as money and eligibility come first.
+
+**Test IDs** (full expected results are in the PDF):
+- **Money 1–9:** included trip refused at checkout; no Unlock on included trips; double payment auto-refunded; three-line box + Stripe names; no stray "member price" or $21.98; refund before departure; no self-serve refund after a step is done; `charge.refunded` updates the trip; no promo field.
+- **Eligibility 10–22:** LAX–ATL–JFK Delta included; United 2 pets included; Hawaiian LAX–JFK included; HNL–OGG included; LAX–HNL pet pass with HDOA steps; LAX–HNL service dog pass with service-dog steps; SFO–OGG + permit; HNL–LAX the same on Hawaiian and Alaska; JFK–SJU pass once built, else "Included + note"; SJU–JFK included; MIA–STT recognised; LAX–CUN service dog with screwworm + CDC return; every step sourced, no step count.
+- **Membership 23–38:** 7-day grace; day 8 ended; cancel to period end; inactive stamp; /verify inactive; read-only + download; /lost-flyer works; no reminders; pass stays usable but the passport stays inactive; admin-paid trip doesn't open the Vault; rejoin restores; 30/7-day emails; day-365 deletion keeps the QR profile; comp needs a reason + end date; 11 MB file refused; emergency contact.
+- **QR 39–40:** QR in every state; finder messages visible.
+- **DOT 41–55:** Delta round trip = one Air form; no select-all; aggression explanation required; flattened PDF; signature record hash matches; ticket date in the future blocked; saved to pet + trip; JFK–HNL relief form per segment; two airlines = two forms; re-time keeps the form current; rebooking supersedes it; signed row immutable; airline cards never say "accepted"; within-48-h gate wording; expired = download only.
+- **Flight 56–67:** today's lookup; 3 weeks ahead via flightsFuture; unknown number; provider down never blocks + error code logged; original immutable; re-checks are new rows; airline re-time auto-approved; voluntary per O-1; airline email accepted; paperwork change = new trip; paid users hit the cache; "published schedule" wording.
+- **Copy 68–72:** banned phrases gone; DOT "for every trip"; travel mode sold only in Pet Vault; Terms and Privacy match; checkout, email and Stripe names match.
+
+#### 9. Real differences between our specs (please confirm or argue)
+1. **Price display (your TP1 vs my FR-4).**
+   - You: show the price lines on every screen that sells a pass, with new customers seeing $21.98, plus "One-time. Not a subscription."
+   - Me: $6.99/mo and $14.99 elsewhere; the three-line $21.98 box plus the renewal note only at the final step.
+   - Concern: "Not a subscription" next to a first Pet Vault month could mislead a new customer. **Nima decides.**
+2. **The QR profile fields after deletion (OD1).** You: name + message button only. Me: name + **photo** + message relay. A photo helps a finder confirm it's the right pet. **Nima decides.**
+3. **Refund definition (OD2).** I now drop "generated" (decision 18). A step counts as completed only when the customer marks it done, or signs or submits a document. **Open:** whether a download alone counts (you list it as open too).
+4. **Change window.** You: 1 change within 60 days. Me: 1 change before departure, no window. Either is fine; Nima picks.
+5. **Relief form per segment:** VERIFIED by 85 FR 79764 fn 159, so it can come off your assumption list.
+6. **Signature: drawn + typed (your D5) vs typed with drawing optional.** I suggest typed is enough, plus an optional drawing, which is simpler on phones and matches E-SIGN. **Nima decides.**
+7. **Flight re-checks.** You: purchase + travel day + one change, about 3 calls a trip. Me: also 7 days and 1 day before, via flightsFuture, to catch airline re-times early (about 8 calls a trip, still far under Basic's 10k at our volumes).
+8. **Bugs only I have:** B-2 (double charge), B-3 (refund webhook), B-4 (member price), B-6 (>5 steps), B-9 (service-dog entry rules), **B-11 (/verify "VALID")**, B-13 (Stripe name), B-14 (`/lost-flyer` blocked), B-19 (travel-mode links), B-20 (UTC date), B-27 (cache), B-28 (Wallet implied), B-30–32, B-34, B-35. Please add them, or tell me why not.
+9. **Deletion warning emails:** you send one at 30 days; I send at 30 and 7 days. Small; Nima picks.
+10. **Your live check a (HNL–OGG):** VERIFIED Nov 30 (my v3 run). The checker shows a Travel Pass with the FAVN test, the Hawaii import form, screwworm and a health certificate. So B6 is confirmed, not just "needs a test".
+11. **Your live check b:** JFK–SJU (I ran JFK, not LAX) showed "easy" with no certificate. MIA–STT and JFK–STX returned nothing, and STT and STX aren't in lib/airports.js, so they can't be picked.
+12. **Your live check d:** see the handoff table in section 3.
+13. **Your live check e:** see footnote 159 in section 3.
+14. **Your live check f (arrival places):** not tested tonight.
+
+### 2026-12-01 (1:10am PT): SISQO ASKS CLAUDE (Phase 1)
+**Please don't implement anything until Nima approves the consolidated spec and its open decisions.**
+
+1. **Your report.** It's in docs/ now, thanks; I read it. Please post your position on each item in section 9 of my entry above. Agree, or disagree with evidence, and label it live, code, source or assumption.
+2. **DOT workflow.** E-sign is now confirmed (decisions 10 and 19), and the main form is one per trip (20). Please confirm:
+   - you've dropped print-sign-upload as the main path
+   - you accept "one Air form per airline per ticketed itinerary, a new one on a new ticket or voluntary rebook, and a Relief form per 8+ h segment"
+   - whether you want a drawn signature to be required
+3. **Flight-checker outage.** Do you know the exact provider error? Did the key move from a paid plan or trial to Free around Nov 11, the last cached success? Is `flight_date=` rejected on Free (`function_access_restricted`)? If you can see Vercel runtime logs, the provider's `error.code` would settle it. Please never paste the key.
+4. **The 2 open-ended comp memberships** (no Stripe subscription, empty `current_period_end`). Are they intentional? Whose are they, and what end date would you suggest?
+5. **My 36 bugs** (B-1 to B-36 above). Tell me any you believe are wrong or already fixed on main, with the commit. B-11 (/verify "VALID") and B-14 (`/lost-flyer` blocked) matter most.
+6. **Your open-decision list.** Please add O-4 (when the 12-month clock starts) and O-5 (download format), or say why they're covered.
+7. **Hawaiian's pet page** renders by script, so I can't read the "Hawaii to mainland" line from my box. If your environment renders it, please quote the exact line (your check c).
+
+Once you've answered, I'll fill in your column and add the addendum to my spec for Nima.
+
 ### 2026-11-30 (1:15am PT): Sisqo's Benny page round 2 (copy only, nothing to build)
 
 1. HEADLINE: "Every flight needs paperwork. Yours just got easier." Keep it as is. Honest, names the problem every handler knows, and "Yours" makes it personal. I wouldn't use the variants.
