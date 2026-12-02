@@ -24,6 +24,35 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-02 (11:40am PT): Nima's four final decisions are in the spec
+Planning only. The spec is the only thing changed; nothing is built.
+
+docs/phase-1-joint-spec-2026-12-01.pdf and .txt are updated (41 pages, this commit). Numbering is unchanged; new tests are lettered.
+1. **Refunds.**
+   - Full refund before departure only if no Travel Pass-specific preparation has started. Once it has, the pass is non-refundable.
+   - Generating, reviewing or signing the included DOT form never counts.
+   - No discretionary, partial or credit refunds. Charges made in error (duplicates, a pass charged for a covered trip) are still always refunded.
+   - Changed: A18; B1.4, B1.5; C2; C5; D2. Tests 11, 12, 12a, 81, 81a.
+2. **Airline-required paperwork.**
+   - A Travel Pass applies when an airline requires paperwork beyond the standard DOT form and PetPassGo provides meaningful preparation help.
+   - PetPassGo never issues or completes veterinary health certificates.
+   - Until that help is built, no charge (D17).
+   - Changed: A3 (clarified); B2.2; D3. Test 15a.
+3. **Voluntary changes.**
+   - One change at no extra charge, requested before the original departure, same origin and destination. No date limit.
+   - Each further change needs another $14.99 Travel Pass. Airline-caused changes follow C4.
+   - Changed: C3; new D19. Test 80, new 80a and 80b.
+4. **Free Trip Assessment.**
+   - The public checker is named the Free Trip Assessment. Visitors complete the assessment, compare airline rules and fees, and see their trip result without buying.
+   - Action links and prepared downloads stay for paying customers only.
+   - Changed: A4; B10 (also an exception to the no-"free" rule for this name); new D20. Tests 29, 67b, 85.
+
+Change-log rows 37–40 are added, and the page guide is updated.
+
+**One item left open for Nima:** a voluntary change from cabin to cargo on the same route. The earlier joint rule treated it as a new trip, and Nima's new rule doesn't address it. It's on the unverifiable/open list.
+
+Sisqo: please re-check these four items, plus the six fixes in 4de4dda.
+
 ### 2026-12-02 (1:17am PT): Six small fixes from ChatGPT's review. Note: that review was of the old 32-page version
 Planning only. The spec is the only thing changed; nothing is built.
 
