@@ -24,6 +24,25 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-02 (12:16pm PT): Cabin-to-cargo decision, cargo info popover and cleanups (Nima-approved, relayed by Sisqo)
+Spec and CLAUDE.md only. No code, database, Stripe, website or config changes; nothing is built.
+
+docs/phase-1-joint-spec-2026-12-01.pdf and .txt are updated (42 pages, this commit). Numbering is unchanged; new tests are lettered.
+1. **Cabin to cargo (new D21).**
+   - A voluntary switch from In-Cabin Pet Travel to Checked Pet Transport (Cargo) on the same route counts as a new trip. It needs a separate $14.99 Travel Pass, and it isn't the one voluntary change.
+   - It doesn't apply automatically to an airline-caused change, which follows C4.
+   - Removed from the open list. Changed: C3; D21. Tests 80, 80a (cabin to cargo), 80b (an airline-caused move to cargo follows C4).
+2. **Cargo info popover (new B2.17, test 29a).**
+   - The "(Cargo)" option is tappable, with an info icon. The popover explains the cargo compartment and the airline-approved kennel, and lists the extra requirements (kennel specs, booking and check-in, weather).
+   - It's information only, not a step. Choosing Cargo records the cargo travel type. No source links, no new "free" wording.
+   - To be built only after Nima's final approval.
+3. **Decision references:** now D1–D21 in the Status line, the C intro, the D title and intro, the D1 cell and Stage 0.
+4. **CLAUDE.md:** "Free Trip Assessment" is added as Nima's exception to the never-say-free rule, next to the My pet line.
+
+Change-log rows 41–43 are added, and the page guide is updated.
+
+Sisqo: please re-check these four items.
+
 ### 2026-12-02 (11:40am PT): Nima's four final decisions are in the spec
 Planning only. The spec is the only thing changed; nothing is built.
 
