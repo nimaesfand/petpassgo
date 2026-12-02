@@ -8,11 +8,11 @@ and Sisqo's 22-page "phase1-final-spec.pdf" (commit e15653f, pages 1–21 plus h
 addendum). Both were read in full for this version, along with Sisqo's 13 asks in
 HANDOFF.md (1:02am PT).
 
-Status. Revised Dec 1 after Nima's correction pass (1:59am): Nima's decisions D1–D21 are
-applied, and the factual, legal and test corrections he listed are made. The change log and
-the list of what still can't be verified are at the end. Planning only: nothing is approved for
-building, and no code, database, Stripe, website, Wallet or configuration changes were
-made. Nima gives final approval before any work starts.
+Status. Approved by Nima on Dec 2, 2026 at 12:36pm PT ("Go for it"), after Sisqo's PASS of
+commit 9f12a6b at 12:34pm. His decisions D1–D21 are applied. This approval covers the
+specification. Each stage is still planned in HANDOFF.md and approved by Nima before
+it's built, and each database migration is approved in its stage plan (D15). The change log
+and the list of what still can't be verified are at the end.
 
 Labels. Verified: seen live, in the database or on an official page. Code: read in the
 repository. Assumption: an inference that still needs confirming. Recommendation: what
@@ -39,7 +39,7 @@ found while reconciling them.
 
 
 
-                                                                                          Page 1 of 42
+                                                                                        Page 1 of 42
 Unexplained detail: AviationStack's FAQ says requests that error don't count toward
 the monthly volume (Verified), yet Nima's dashboard counted 9 requests on Dec 1.
 Our rate-limit table shows 7 guest calls reached the provider since 8:52pm PT Nov 30

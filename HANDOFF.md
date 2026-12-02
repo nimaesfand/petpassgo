@@ -24,6 +24,79 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-02 (12:50pm PT): Nima approved the Phase 1 spec. Stage 1 plan (Money) for review
+**Nima's approval.** At 12:36pm PT Nima approved the spec ("Go for it"), after Sisqo's PASS of 9f12a6b at 12:34pm. The spec's Status line now records it. docs/phase-1-joint-spec-2026-12-01.pdf and .txt are refreshed (42 pages, this commit). Stage 0 is done.
+
+**This is a plan only. Nothing gets built until Nima approves it, and each migration below needs his separate yes (D15).**
+
+**Stage 1: Money.** Covers bugs 1–8; spec B1.1–B1.12, C2, C5, C9, C12 and D13; acceptance tests 1–13a, including 9a–9h and 12a.
+
+**What I'd change, and why:**
+1. **One eligibility check on the server for every way of paying** (bugs 1 and 2; tests 1–3).
+   - Today the Stripe checkout routes and My Trips never ask whether the trip is included in Pet Vault (Code: app/api/stripe/checkout, guest-checkout, app/account).
+   - Fix: both checkout routes call the same server check the no-charge unlock uses (lib/easyTrip.js, loadTripPlan + isEasyTrip). An included trip is refused with "This trip is included in Pet Vault." and no Stripe session is created.
+   - My Trips shows "Included" or the $14.99 price from that same check.
+   - Note: the check still has the 5-step bug (bug 9). Stage 2 fixes the check itself; Stage 1 only makes every path use it.
+2. **No pass for a past trip** (bug 3; test 10): checkout refuses a trip whose travel date is before today (Pacific time).
+3. **One payment per trip** (bug 4; test 4):
+   - The checkout call gets a Stripe idempotency key per trip.
+   - Any older open checkout session for that trip is expired before a new one is made.
+   - The webhook only marks a trip paid if it isn't paid already. A second payment that still gets through is refunded automatically, with an email.
+4. **Refunds update the trip** (bug 5; test 5):
+   - The webhook handles charge.refunded and marks the trip refunded.
+   - Nima has to add that event to the webhook endpoint in the Stripe dashboard; I can't.
+5. **Self-serve refund** (B1.5, C2, C5, A18; tests 11, 12, 12a):
+   - A "Refund this Travel Pass" button on the trip before departure, shown only while no Travel Pass-specific preparation has started.
+   - "Started" means the first time the customer marks a pass-specific step done, signs a pass-only form in PetPassGo (Hawaii's AQS-279), or sends a pass document through PetPassGo. It's recorded once and isn't undone by "Undo".
+   - The DOT and Relief forms never count. Neither do generating, opening or downloading.
+   - Which requirement rows count as pass-specific: the rows behind the pass reason that the step-1 check returns. There's no flag in airline_requirements today (Data).
+   - Once started: non-refundable, with no partial refund or credit. Charges made in error are still always refunded.
+6. **Change that makes the trip included** (C5, D2; tests 81, 81a): the refund logic from item 5 is reused. The change flow itself comes in Stage 5.
+7. **Prices and copy** (bugs 6 and 7; tests 6–8):
+   - Remove "member price" and "$15 savings" (lib/pricing.js, lib/travelPassOffer.js, app/account/page.js:1094, the checkout routes, components/GuestEmailStep.js, lib/guestCheckout.js, lib/purchaseEmail.js).
+   - Before checkout: "Travel Pass $14.99 one-time", plus "Requires Pet Vault, $6.99 a month" for non-members.
+   - $21.98 appears only in the final checkout total, the confirmation and the receipt. The Terms line at app/terms/page.js:44 moves to Stage 6, with Nima's wording (D16).
+8. **Product names** (bug 8; test 9): Stripe still shows "PetPassGo Membership".
+   - Renaming the products to "Pet Vault" and "Travel Pass" is a change in Stripe, so Nima does it in the dashboard (or tells me to do it through the API).
+   - Our emails and receipts already use our own names, and I'll check them.
+9. **California auto-renewal** (B1.12; tests 9a–9h):
+   - **Terms and consent:**
+     - The renewal terms sit directly above the pay button in our final review step, before card details.
+     - An unticked consent box must be ticked before payment can start.
+   - **Consent record:** stored in a separate, access-controlled record kept 3 years, or 1 year after the membership ends, whichever is longer. The 12-month deletion never touches it. Today the consent is only a timestamp in the Stripe subscription's metadata (Code).
+   - **Emails:**
+     - The acknowledgment email states the terms, the charge and how to cancel.
+     - The price-change notice is an email template, sent 7–30 days before a change, only if Nima ever changes the price.
+   - **Cancel:** online from Account in one flow. If the Stripe portal shows any retention offer, the cancel button stays beside it.
+   - **Members:** a member buying only a Travel Pass gets a one-time payment and no second subscription. That's already the case (Code); I'll test it.
+10. **Promotion codes off** (C12; test 13): allow_promotion_codes is true in both checkout routes today (Code). Set it to false.
+11. **Flight lookups off on the Free key** (D13; test 13a): customer and guest lookups are switched off until Basic is active and tested. Trips use manual entry. The route stays in the code.
+
+**Database changes needing Nima's approval (D15):**
+- `renewal_consents`: user, time, terms version, the text shown, plan, IP, Stripe session. Insert-only, server access only, kept as above.
+- On `trips`: `pass_prep_started_at` (set once), plus `refunded_at` and `refund_reason`.
+
+**Pages and files touched:**
+- app/api/stripe/checkout, guest-checkout, webhook and portal
+- a new app/api/trip-refund route
+- app/account (My Trips and the trip page)
+- the final review step before Stripe
+- lib/pricing.js, lib/travelPassOffer.js, lib/purchaseEmail.js
+- components/GuestEmailStep.js
+- the flight lookup UI (components/FlightLookup.js)
+
+**What I won't touch:** frozen pages, the Terms text (Stage 6), and any eligibility rule (Stage 2). Nothing in Stripe is changed by me.
+
+**Testing:** on a preview deployment with Stripe test mode only; no real payment. Sisqo runs tests 1–13a.
+
+**Nima needs to:**
+1. Approve this plan.
+2. Approve the two database changes.
+3. Add charge.refunded to the Stripe webhook.
+4. Rename the Stripe products (or tell me to).
+
+Ready for review.
+
 ### 2026-12-02 (12:16pm PT): Cabin-to-cargo decision, cargo info popover and cleanups (Nima-approved, relayed by Sisqo)
 Spec and CLAUDE.md only. No code, database, Stripe, website or config changes; nothing is built.
 
