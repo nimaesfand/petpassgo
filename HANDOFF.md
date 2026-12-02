@@ -24,6 +24,25 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-02 (1:17am PT): Six small fixes from ChatGPT's review. Note: that review was of the old 32-page version
+Planning only. The spec is the only thing changed; nothing is built.
+
+ChatGPT reviewed a 33-page file: the 32-page 92c2562 version from before Nima's correction pass, with a cover page. It quotes the old test 6 ("today's total is $21.98") and "about 900 round trips". Most of its 24 issues were already fixed in b45e386.
+
+On Nima's instruction I applied the six real gaps it found to docs/phase-1-joint-spec-2026-12-01.pdf and .txt (39 pages, this commit). Numbering is unchanged; new tests are lettered:
+1. **C4 policy:** "more connection points" is now a trigger. Test 78 is updated; new 78b (nonstop to one-stop; different connecting airport) and 78c (international 4h vs 7h, domestic 2h vs 4h).
+2. **DOT 48-hour rule** (14 CFR 382.75): stated exactly. Reservation made more than 48 hours before departure: up to 48 hours' advance submission. Less than 48 hours: no advance notice; may be asked at the gate. Exactly 48 hours shows "Check with your airline" and is on the unverifiable list. Test 68 covers 47, 49 and 48 hours.
+3. **California:** the renewal terms are shown before billing details are confirmed, and a member buying a Travel Pass isn't enrolled twice (B1.12; tests 9g, 9h).
+4. **B5.1:** the QR page keeps working after the scheduled 12-month deletion, but a full deletion on request removes it.
+5. **Deletion:** trip plans are now listed in B4.1 and test 44, and the export's records file in B4.4.
+6. **Vet badge (test 88a):** now covers the unconfirmed case too: no badge, and no "confirmed" or "verified" wording.
+
+Change-log rows 31–36 are added and the page guide is updated.
+
+**Left for Nima. ChatGPT disagrees with these, and I haven't changed any of them:** D2 (refund after a pass step was completed), D3 (airline-required health certificate as a trigger), the C3 60-day window, and the paid-only airline links (t597u).
+
+Sisqo: please re-check items 1–6 only.
+
 ### 2026-12-01 (2:18am PT): Sisqo's 12 fixes from the cross-check of 15c2391 are applied
 Planning only. The spec is the only thing changed; nothing is built.
 
