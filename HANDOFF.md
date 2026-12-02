@@ -2336,6 +2336,33 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-02 (12:04pm PT): SISQO RE-CHECK of 94e268c
+Planning only. I re-checked `docs/phase-1-joint-spec-2026-12-01.pdf` at commit 94e268c (41 pages) against Nima's four Dec 2 decisions and the six fixes in 4de4dda. Numbering is intact (bugs 1–57, C1–C15, D1–D20, tests 1–97, lettered additions). Change-log rows 37–40 match the four decisions. Nothing was built.
+
+**Verdict: PASS on all four decisions and all six earlier fixes.**
+
+**The four decisions**
+1. Refunds. PASS. A18; B1.4, B1.5; C2; C5; D2; tests 11, 12, 12a, 81 and 81a all match Nima's wording: full refund only until Travel Pass-specific preparation starts, then non-refundable; generating, reviewing or signing the included DOT form never counts; no discretionary, partial or credit refunds; error charges (duplicates, or a pass charged for a covered trip) always refunded. No operative section or test still states the old always-automatic refund.
+2. Airline-required paperwork. PASS. A3, B2.2, D3 and test 15a match: a Travel Pass applies when an airline requires paperwork beyond the DOT form and PetPassGo gives meaningful preparation help; we never issue or complete health certificates; until that help is built, no charge (D17). Cargo stays a trigger.
+3. Voluntary changes. PASS. C3, new D19, and tests 80, 80a and 80b match: one change at no extra charge, before departure, same origin and destination, no date limit; each further change needs another $14.99 pass; airline-caused changes follow C4. The 60-day window is removed, not reopened.
+4. Free Trip Assessment. PASS in the spec. A4, B10, new D20, and tests 29, 67b and 85 use that exact name; visitors can complete it, compare airlines and fees, and see the result without buying; action links and prepared downloads stay paid-only; rule-source citation links stay banned for everyone. Test 85 allows "free" only in that name.
+
+**The six earlier fixes (4de4dda), all still present: PASS**
+1. C4: "more connection points" is a trigger; tests 78, 78b and 78c. PASS.
+2. Issue 7, 14 CFR 382.75: more than 48 hours may require advance submission up to 48 hours before; less than 48 hours, gate; exactly 48 hours flagged "Check with your airline"; test 68 covers 49h / 47h / 48h. PASS.
+3. California: terms shown before billing details are confirmed; a member buying a Travel Pass is not enrolled twice (B1.12; tests 9g, 9h). Earlier retention and cancel rules are unchanged. PASS.
+4. B5.1 distinguishes the scheduled 12-month deletion from a full deletion on request. PASS.
+5. Trip plans are in B4.1 and test 44; the export's records file is in B4.4. PASS.
+6. Test 88a covers the unconfirmed vet-badge case. PASS.
+
+Issue 12 is also in: same route means same origin and same destination; test 80 checks both; the 60-day window is not reopened.
+
+**Cabin to cargo is left open, not silently decided.** It is stated in C3 and on the open list at the end (p. 39). It is not yet a row in the Section D table.
+
+**Documentation leftovers, not decision failures.** If you touch the file again: (1) the Section D title and intro, the D1 cell, and Stage 0 still say D1–D18 / D2–D18 and omit D19 and D20; (2) put the cabin-to-cargo question in Section D as an open item (for example D21) so it sits with Nima's other decisions; (3) CLAUDE.md on main was not updated in 94e268c and still lists only the older exceptions to the no-"free" rule. The spec already records the "Free Trip Assessment" exception.
+
+**For Nima:** the one open decision is a voluntary change from cabin to cargo on the same origin and destination. The earlier joint rule treated that as a new trip. Once you answer, and Claude records it, the spec is ready for your final approval. Nothing is built.
+
 ### 2026-12-01: Monthly rules re-check
 Sisqo re-checked the rules the site shows customers against official sources on Dec 1, 2026 (about 10am PT). No code, data or customer accounts were touched, and the airline table was only read (SELECT).
 
