@@ -2458,6 +2458,30 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-02: Airline table "last checked" dates refreshed (Nima approved, t608u)
+Sisqo updated `verified_at` to 2026-12-02 on **59 rows** of `airline_requirements`. Nothing else changed: no text, status, fee, source or schema edits, and no deletes. Rule from Nima: whenever a check confirms a row, its date moves to the check date, even if other rows in the same check changed.
+
+**Bumped (confirmed unchanged by the Dec 1 monthly re-check and the Dec 2 weekly Airline Fact-Checker run):**
+- Delta, 13 pet rows (all Delta rows except the 2 service-animal rows).
+- Frontier, 9 pet rows (all except 1 service-animal row).
+- Alaska Airlines, 13 pet rows (all except 2 service-animal rows).
+- Hawaiian Airlines, 15 pet rows (all except 2 service-animal rows).
+- United, 5 rows: pet fee, age, both carrier-size rows (18x11x11 and 737 MAX 10 in), seat restriction.
+- JetBlue, 1 row: route restriction.
+- CDC-sourced rows, 3: "Coming home" 6-month age rule, CDC Dog Import Form from Mexico, CDC Dog Import Form from Canada.
+
+**Left on their old dates (not confirmed, or not confidently mapped):**
+- Allegiant and Sun Country, all rows (not confirmed in the Dec 2 run).
+- DOT-sourced rows (DOT forms, vaccination, breed, eligibility, $0 fee).
+- American Airlines, all rows (the $150 fee and the 19x13x9 hard-carrier row are unconfirmed).
+- Service-animal process rows for JetBlue, Southwest, American and Sun Country (unconfirmed); also the service-animal rows for Delta (2), Frontier (1), Alaska (2) and Hawaiian (2), because it was not clear the check opened those pages. Nima or Claude can say so if they should be bumped too.
+- JetBlue "add your pet online; only 6 pets per flight" row.
+- United route-restriction row (UK, Ireland, Sweden, Iceland): found outdated, still pending Nima. Its date stays Nov 8 so it doesn't look confirmed.
+- All other United rows (booking, breed, connections, health documentation, cargo, Hawaii, service-animal), Southwest, Air Canada, Aeromexico, Viva Aerobus, Volaris, the European, UK and Japan airlines, and the other "Any" rows (Hawaii, Mexico USDA, Canada, EU, GB, Japan, TSA): not part of the latest checks.
+- Note for the Delta bump: 3 Delta rows come from Delta's international-connection page (UK, Ireland, London). They were included because Delta was confirmed as a whole; flag if that was too broad.
+
+Verified with a SELECT afterwards: exactly 59 rows now carry 2026-12-02. No code was changed.
+
 ### 2026-12-02 (12:34pm PT): SISQO RE-CHECK of 9f12a6b
 Planning only. I re-checked `docs/phase-1-joint-spec-2026-12-01.pdf` at commit 9f12a6b (42 pages) against the four Nima-approved items (change-log rows 41–43). The commit changes only CLAUDE.md, HANDOFF.md and the two spec files. Numbering is intact (bugs 1–57, C1–C15, D1–D21, tests 1–97, lettered additions). Nothing was built.
 
