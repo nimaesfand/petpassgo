@@ -16,7 +16,7 @@ const GUIDE = {
   eyebrow: "FLYING TO CANADA WITH YOUR DOG",
   title: "Take your dog to Canada, and get them home again.",
   lead: "Canada mostly wants one thing: a proper rabies certificate. Coming home, the U.S. wants a CDC form. Here's what you'll need.",
-  checked: "November 13, 2026",
+  checked: "December 1, 2026",
   stats: [["document for adult dogs", "1"], ["quarantine with the right documents", "None"], ["old to come home", "6 mo+"]],
   traps: [
     { title: "Not every rabies paper counts.", body: "It must be signed by a licensed vet, in English or French, identify your dog, give the vaccine type and date, and still be valid. A missing or expired one can mean a vaccination order at your cost, or your dog being sent back." },

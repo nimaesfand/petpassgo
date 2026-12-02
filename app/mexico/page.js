@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 const APHIS = "https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-mexico";
-const NWS_HOME = "https://www.aphis.usda.gov/sites/default/files/import-alert-nws-mexico.pdf";
+const NWS_HOME = "https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs";
 const CDC = "https://www.cdc.gov/importation/dogs/rabies-free-low-risk-countries.html";
 const CDC_FAQ = "https://www.cdc.gov/importation/dogs/faqs.html";
 
@@ -16,7 +16,7 @@ const GUIDE = {
   eyebrow: "FLYING TO MEXICO WITH YOUR DOG",
   title: "Take your dog to Mexico, and get them home again.",
   lead: "Two vet certificates, two 5-day windows, an inspection when you land, and a CDC form for the flight home. Here's what you'll need.",
-  checked: "November 13, 2026",
+  checked: "December 1, 2026",
   stats: [["vet certificates, one each way", "2"], ["window for each one", "5 days"], ["old to come home", "6 mo+"]],
   traps: [
     { title: "Puppies can get in but not back.", body: "Dogs must be at least 6 months old on the day they return to the U.S. Check your return date before you book." },
@@ -30,7 +30,7 @@ const GUIDE = {
       steps: [
         { icon: "calendar", title: "Check your dog will be 6 months old when you come home", when: "Before you book", warn: true, body: "CDC only lets dogs 6 months or older into the U.S., including U.S. dogs coming home. Your dog also needs a microchip that a universal scanner can read.", source: CDC_FAQ },
         { icon: "plane", title: "Book your dog's spot with the airline", when: "When you book", body: "Cabin pet spots are limited on every flight, and international pet fees are often higher than domestic ones. Your Travel Pass shows your airline's exact fee, carrier size and seat rules." },
-        { icon: "stethoscope", title: "Screwworm inspection certificate to enter Mexico", when: "Within 5 days of landing", body: "A USDA-accredited vet in the U.S. inspects your dog and signs a New World screwworm inspection certificate no more than 5 days before you arrive in Mexico. It doesn't need USDA endorsement. The airline checks it at the counter.", source: APHIS },
+        { icon: "stethoscope", title: "Screwworm inspection certificate to enter Mexico", when: "Within 5 days of landing", body: "A USDA-accredited vet in the U.S. inspects your dog and signs a New World screwworm inspection certificate no more than 5 days before you arrive in Mexico. It doesn't need USDA endorsement. Your vet must sign it by hand, not digitally, in a different ink color from the printed form (blue ink on a black printout works). The airline checks it at the counter.", source: APHIS },
         { icon: "pin", title: "Line up a vet in Mexico for the trip home", when: "Before you leave", body: "You'll need a SENASICA-authorized vet in Mexico for your dog's certificate home. Find one before you travel so you're not searching on vacation.", source: NWS_HOME },
       ],
     },

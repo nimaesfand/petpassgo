@@ -13,7 +13,7 @@ export const metadata = {
 const D = font.display;
 const B = font.body;
 const CTA = "/assessment?pet=service";
-const CHECKED = "November 2026";
+const CHECKED = "December 2026";
 
 // What the airline can ask for. The "what", not the step-by-step "how".
 const NEED = [

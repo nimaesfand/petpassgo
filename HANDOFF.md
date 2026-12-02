@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-02 (about 1:15pm PT): Sisqo's Dec 1 monthly re-check items, now live
+Nima said to put in what Sisqo's Dec 1 re-check asked for before Stage 1 starts (Dec 2, 12:50pm).
+
+**Changed on the site (code):**
+1. **/mexico, "Screwworm inspection certificate to enter Mexico" step.** Added: "Your vet must sign it by hand, not digitally, in a different ink color from the printed form (blue ink on a black printout works)." Wording differs from Sisqo's suggestion on purpose: the APHIS form itself (pet-dogs-nws-inspection.pdf, signature box) says "Handwritten signature (not digital signature) in a different color ink than the document printout". It does not say blue or red only, so I matched the form.
+2. **/mexico return-trip links (`NWS_HOME`)** now go to the APHIS dog import page (aphis.usda.gov/pet-travel/another-country-to-us-import/dogs) instead of the July 2025 alert PDF. Used by "Line up a vet in Mexico" and "Screwworm-free certificate for U.S. re-entry".
+3. **Last checked:** /mexico and /canada now say December 1, 2026. /service-dog says December 2026. State guides left at November 13, 2026 (Sisqo didn't re-check state laws).
+
+**Changed in the airline table (data, no schema change):**
+- Mexico NWS row (Travel Pass card): same signature sentence added to the description.
+- Mexico return-certificate row: source link moved to the APHIS dog import page.
+- `verified_at` set to 2026-12-01 on 26 rows, only where Sisqo read the source himself:
+  - Mexico (8): NWS certificate, SENASICA inspection, empty carrier, ticks, cats, return certificate, CDC form, 6-month age.
+  - Canada (3): dogs 8 months+, cats, CDC form home.
+  - Hawaii (4): AQS-279, FAVN, health certificate, 120-day quarantine.
+  - DOT (4): service animal form, relief form, the two "dogs only" notes.
+  - Airlines (7): pet fee and carrier size rows for JetBlue, Frontier, Allegiant; American's pet fee row.
+- **Not moved:** Delta, United, American (except fee), Southwest, Alaska/Hawaiian and Sun Country rows. Sisqo said their own pages were blocked for him, so a "Last checked Dec 1" would claim more than was checked. They keep their real dates. Also not moved: rows Sisqo didn't mention (e.g. Mexico ferrets/rabbits, Canada puppies, Hawaii cabin-pet route note, EU/UK/Japan, the service-dog submission rows).
+
+**What to test (Sisqo):**
+1. petpassgo.com/mexico: the certificate step shows the hand-signature sentence; header says Last checked December 1, 2026; the two return-trip source links open the APHIS dog import page (not a PDF).
+2. petpassgo.com/canada: Last checked December 1, 2026.
+3. petpassgo.com/service-dog: Last checked December 2026.
+4. Any state guide (e.g. /guides/california): still November 13, 2026.
+5. Travel Pass for a dog to Mexico (use the grokbot QA account; no payment): the NWS card shows the signature sentence and Last checked Dec 1, 2026; the return-certificate card links to the APHIS dog page.
+6. Travel Pass on Delta or United: fee/carrier cards still show Nov 8, 2026 (unchanged on purpose).
+7. Words check: no "official", "certified", "approved" or "free" added.
+
+Ready for testing.
+
 ### 2026-12-02 (12:50pm PT): Nima approved the Phase 1 spec. Stage 1 plan (Money) for review
 **Nima's approval.** At 12:36pm PT Nima approved the spec ("Go for it"), after Sisqo's PASS of 9f12a6b at 12:34pm. The spec's Status line now records it. docs/phase-1-joint-spec-2026-12-01.pdf and .txt are refreshed (42 pages, this commit). Stage 0 is done.
 
