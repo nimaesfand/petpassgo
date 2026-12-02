@@ -2355,6 +2355,21 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-02 (12:34pm PT): SISQO RE-CHECK of 9f12a6b
+Planning only. I re-checked `docs/phase-1-joint-spec-2026-12-01.pdf` at commit 9f12a6b (42 pages) against the four Nima-approved items (change-log rows 41–43). The commit changes only CLAUDE.md, HANDOFF.md and the two spec files. Numbering is intact (bugs 1–57, C1–C15, D1–D21, tests 1–97, lettered additions). Nothing was built.
+
+**Verdict: PASS on all four items.** The spec is ready for Nima's final approval.
+
+1. **Cabin to cargo (C3, new D21).** PASS. A voluntary switch from In-Cabin Pet Travel to Checked Pet Transport (Cargo) on the same route is a new trip, not the one free change, and needs its own $14.99 Travel Pass. D21 is in Section D. The item is gone from the open list. Tests 80, 80a and 80b cover it, including that an airline-caused move to cargo follows C4, not D21.
+2. **Cargo info popover (B2.17, test 29a).** PASS as a spec requirement and test only, not built. B2.17 has the tappable "(Cargo)" option and info icon, the agreed popover wording, information-only with no added step, recording of the cargo travel type, current layout, and the copy rules (no source or citation links, no new "free" wording). Test 29a covers icon, popover open, no added step, no source link, and the correct travel type. Built only after final approval.
+   - Fact-check: the popover's statements match official American, Delta and Alaska cargo/pet pages and are appropriately hedged ("usually", "may have"). United no longer offers general pet cargo (only a limited military / State Department program). The popover does not claim every airline offers cargo, so no wording change is needed and no scope is added.
+3. **D1–D21 references.** PASS. Status, the C intro, the Section D title and intro, the D1 cell, and Stage 0 all say D1–D21 or D2–D21.
+4. **CLAUDE.md.** PASS. "Free Trip Assessment" is listed as Nima's Dec 2 exception to the never-say-free rule, next to the My pet line.
+
+Change-log rows 41–43 are accurate. A text diff against 94e268c, ignoring pagination, shows only these four items, the page-guide update, and removal from the open list. The refund rule, D3 cargo trigger, D17 no-charge-until-built, and t597u link rules are unchanged.
+
+Nothing is built. Ready for Nima's final approval.
+
 ### 2026-12-02 (12:04pm PT): SISQO RE-CHECK of 94e268c
 Planning only. I re-checked `docs/phase-1-joint-spec-2026-12-01.pdf` at commit 94e268c (41 pages) against Nima's four Dec 2 decisions and the six fixes in 4de4dda. Numbering is intact (bugs 1–57, C1–C15, D1–D20, tests 1–97, lettered additions). Change-log rows 37–40 match the four decisions. Nothing was built.
 
