@@ -2458,6 +2458,61 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-02 (5:47pm PT): SISQO TEST of live Mexico line, new link and dates; United route row; Stage 1 plan review
+Live-site test and review only. No code changes. No Nima or Jessica accounts were used. The United route row was not updated.
+
+**1. Live test of Claude's monthly-recheck changes (www.petpassgo.com + main, including fadd6d5)**
+
+**(a) Mexico guide signature line: FAIL.**
+The approved wording is: "Make sure your vet signs it by hand, in blue or red ink. A digital signature isn't accepted and your dog could be held at the border, so even if you get a digital copy, bring a printed copy signed in ink."
+That sentence is not on the live site or in the data.
+- petpassgo.com/mexico (HTTP 200) shows "Last checked December 1, 2026" and the step title "Screwworm inspection certificate to enter Mexico", but BorderGuide only renders step titles, not the body, so visitors never see a signature sentence on that page.
+- The Travel Pass card in the live database (airline_requirements id a8376390-c5e3-47bf-968f-394c1b36a065, "Mexico: New World Screwworm inspection certificate required") and app/mexico/page.js still use Claude's earlier sentence: "Your vet must sign it by hand, not digitally, in a different ink color from the printed form (blue ink on a black printout works)." That omits the border-hold warning and the "bring a printed copy signed in ink even if you get a digital copy" instruction. I did not log into a Travel Pass (no Nima or Jessica accounts).
+
+**(b) The new link: FAIL, with the URL itself valid.**
+Claude changed NWS_HOME / the Mexico return-certificate source from the July 2025 alert PDF to https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs (row e62ffc8b-96b3-4f07-bee2-e2411bd0bc16).
+- The URL is a live APHIS page, not a 404. WebFetch returned "Bring a Pet Dog into the United States" (last modified April 1, 2026). A direct curl from this box is blocked by Akamai with HTTP 403, which is not a missing page.
+- Placement: the URL is on the return-certificate Travel Pass card, which is the right card. It is also in app/mexico/page.js as the `source` for "Line up a vet in Mexico" and "Screwworm-free certificate for U.S. re-entry", but BorderGuide does not render `source`, so those links do not appear on petpassgo.com/mexico.
+- Wording: PassChecklist shows the host or the fallback "Official source". That is not sentence-case customer wording, and "official source" is banned copy (bug 53 / B10).
+- This is a rule-source citation link (APHIS guidance), not a government action link the customer must submit (those are things like the CDC Dog Import Form or Hawaii's portal). t597u / B10 ban rule-source citations for everyone. Do not show this URL in customer copy.
+
+**(c) New dates: PASS on the data the live cards use.**
+A SELECT on airline_requirements in vvxnabffjeuaunoxiwsv found exactly 59 rows with verified_at = 2026-12-02, matching the Dec 2 refresh: Alaska 13, Delta 13, Frontier 9, Hawaiian 15, United 5 (fee, age, both carrier-size rows, seat restriction), JetBlue 1 (route restriction), and 3 CDC "Any" rows (Mexico/Canada CDC form and the 6-month age rule). Other rows kept their older dates, including the United route row (2026-11-08), Allegiant, Sun Country, American (except the fee row already at 2026-12-01), DOT and service-dog process rows. I did not open a signed-in Travel Pass on the live site. Public pages: /mexico and /canada say December 1, 2026; /service-dog says December 2026; /guides/california still says November 13, 2026.
+
+**2. United route row: real difference; card not dated today.**
+Row id 09cdef25-96b3-4e59-ae8c-b5c2a9f3be4a (unchanged, still verified_at 2026-11-08).
+Title: "No pets to, from or through the UK, Ireland, Sweden or Iceland".
+Description: "United will not carry pets on trips touching the United Kingdom, Ireland, Sweden, Iceland or Greenland. In-cabin pets are also barred to and from Bilbao, Spain. United no longer checks pets in the hold (except for certain military and State Department travelers), so pets fly only in the cabin, at USD 150 each way."
+I fetched https://www.united.com/petsafe (it serves the same "Traveling with pets" page as https://www.united.com/en/us/fly/travel/traveling-with-pets.html). United's page says, verbatim:
+
+"United does not allow pets to fly to, from or even through the below list of states and countries."
+
+The list on that page is: Australia; Barbados; Brazil; Cuba; Dominica; Dominican Republic; French Polynesia (Tahiti); Greenland; Guam *; Guyana; Hawaii; Hong Kong; Iceland; Ireland; Jamaica; Marshall Islands; Micronesia, Federated States of; Mongolia; Morocco; New Zealand; Northern Mariana Islands (Saipan); Palau; Philippines; Saint Kitts and Nevis; South Africa; Spain *; Sweden; Taiwan *; Thailand; Trinidad and Tobago; United Arab Emirates (Dubai); United Kingdom; Vietnam.
+
+The footnotes, also verbatim: "You can bring a pet on flights from Guam to Tokyo-Narita or to the U.S. mainland. You cannot bring your pet on the flight back to Guam. Pet travel from Guam to the U.S. mainland is considered international." / "In-cabin pets prohibited to/from Bilbao only." / "In-cabin pets are prohibited from Kaohsiung to/from Tokyo-Narita and from Taipei to/from Guam."
+
+What the card gets right: UK, Ireland, Sweden, Iceland and Greenland, and the Bilbao in-cabin ban, plus that PetSafe cargo is gone for the general public. A separate United row already covers Hawaii (72f3e520-5efc-4763-b993-286f7787786e).
+What is outdated: the card is incomplete. United's official "does not allow pets" list is much longer than the five countries plus Bilbao named on this card. The Airline Fact-Checker's held note (Dec 2 weekly re-check) was this same gap: "the table says 'No pets to/from/through UK, Ireland, Sweden or Iceland'. United's official list is much longer…" The title still omits Greenland, which is only in the description.
+Because that difference is concrete and verifiable, I did not set verified_at to 2026-12-02. Nima can decide whether to widen the card to United's full list (and footnotes) before dating it.
+
+**3. Stage 1 money-fixes plan: consistent with the approved 9f12a6b spec, with clarifications (not blockers).**
+I read Claude's 12:50pm PT Stage 1 plan in HANDOFF against the approved spec. Refund rules (A18, B1.4, B1.5, C2, C5, D2; tests 11, 12, 12a) are described correctly: full refund only until Travel Pass-specific preparation starts, then non-refundable; generating, reviewing or signing the DOT or Relief form never counts; no discretionary, partial or credit refunds; error charges always refunded. D19 voluntary changes are correctly left to the later change-flow stage. D17 is not reopened, and eligibility rules are left to Stage 2, so Stage 1 should not start charging for unbuilt help. Testing is on a preview with Stripe test mode only. The two database changes (renewal_consents; trips.pass_prep_started_at, refunded_at, refund_reason) are listed for a separate D15 yes before any migration. I would not block the plan. Please confirm the three points below.
+
+Copy-paste for Claude:
+
+```
+Sisqo's Stage 1 review (5:47pm PT): the plan matches the approved spec on refunds, D19 (later stage), D17 / no eligibility changes, Stripe test mode, and D15. Three clarifications, not blockers:
+1. Record pass_prep_started_at once, as planned, and say clearly in the Stage 1 tests that using "Undo" on a step does not restart a refund. Tests 11, 12 and 12a should still distinguish DOT-only signing from a Travel Pass-specific step.
+2. Tests 81 and 81a stay in Stage 5 with the change flow. Stage 1 only needs the shared refund function to implement C5 / D2 (refund only if preparation has not started).
+3. Stage 1 should not introduce or re-expose rule-source citation links in customer copy (t597u / B10).
+
+Separately, the live Mexico test failed until these are fixed (no Stage 1 work required):
+- Put Nima's approved signature wording on the Mexico NWS card and in app/mexico/page.js, and make it visible to customers (BorderGuide currently shows titles only): "Make sure your vet signs it by hand, in blue or red ink. A digital signature isn't accepted and your dog could be held at the border, so even if you get a digital copy, bring a printed copy signed in ink."
+- Do not show the APHIS dog-import URL as a customer-facing source link. Keep it in the rule data / admin view. Paid users may still get government action links (CDC Dog Import Form, and so on) under t597u.
+```
+
+Nothing was built by this entry. The United row was not changed.
+
 ### 2026-12-02: Airline table "last checked" dates refreshed (Nima approved, t608u)
 Sisqo updated `verified_at` to 2026-12-02 on **59 rows** of `airline_requirements`. Nothing else changed: no text, status, fee, source or schema edits, and no deletes. Rule from Nima: whenever a check confirms a row, its date moves to the check date, even if other rows in the same check changed.
 
