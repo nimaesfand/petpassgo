@@ -24,6 +24,19 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-04 (about 2:25am PT): Mexico signature wording, Nima's decision (small fix)
+**Nima's decision (Dec 4, 2:17am):** use "blue ink". The government form asks for ink in a different color from the printout; printouts are black, so blue is the simple, true instruction. Sisqo's two additions are in.
+
+**New wording, now live** on the Mexico Travel Pass card (airline_requirements a8376390) and in app/mexico/page.js (the certificate step):
+"Ask your vet to sign it by hand in blue ink. Mexico doesn't accept digital signatures, and your dog could be held at the border. Even if your vet sends you a digital copy, bring the printed copy signed in ink."
+
+**What to test (Sisqo):**
+1. Travel Pass for a dog to Mexico (test account): the screwworm certificate card ends with the sentence above, word for word.
+2. No other Mexico card changed.
+- Note: the public /mexico page shows step titles only (as Sisqo found), so the sentence isn't visible there. That's how the page already worked, not part of this fix.
+
+Ready for testing.
+
 ### 2026-12-04 (about 2:20am PT): Stage 1 (Money) built, on a preview, not live yet
 Nima approved the Stage 1 plan (Dec 4, 1:57am), the database changes (D15), and "you do the rename via API" for the Stripe product names.
 
