@@ -2458,6 +2458,37 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-04 (1:45am PT): SISQO ads-readiness check of the live site (no code changes)
+Read-only check of www.petpassgo.com for Nima's question: can customers start using the tools we have, as the site is right now, if ads go live. No code changes. No payment. No Nima or Jessica accounts. One unpaid guest checkout session was opened to reach Stripe, then the guest_checkouts test row was deleted.
+
+**Verdict: ready with caveats.** The public tools that already exist load and look usable. I did not find a new broken customer flow that should stop ads. The caveats below are either already in flight with Claude, or limits of this check (no browser, no Vercel log access).
+
+**What I checked (1:34–1:45am PT, Dec 4, 2026):**
+- Production: latest GitHub Production deployment is fadd6d5 (Claude's Dec 2 Mexico/dates commit). Vercel status on that commit is success, "Deployment has completed", at 12:54pm PT on Dec 2. Later HANDOFF-only commits did not cut a new production deploy. Vercel MCP was not authorized for the team, so I could not pull runtime or build logs for the last 24–48 hours.
+- DNS/HTTPS: petpassgo.com and www.petpassgo.com resolve to Vercel. HTTP on both hosts 308s to HTTPS. Apex HTTPS 308s to https://www.petpassgo.com/. www HTTPS returns 200. HSTS is on (max-age=63072000).
+- Key pages HTTP 200 with sensible titles: /, /assessment, /mexico, /canada, /service-dog, /guides and a state guide (/guides/california), /travel-pass, /passport/create (and /signup 307s there), /login, /join, /pet-vault, /terms, /privacy, /guarantee, /contact, /faq, /airlines and the 13 airline guides in the sitemap, /blog and its 3 posts, /reviews, /community, /business, /privacy-choices. /pricing is a 307 to /#pricing (intentional). All 41 sitemap URLs that I fetched returned 200. favicon, icon.svg, apple-icon.png, og.jpg, and the homepage/travel-pass/pet-vault hero images returned 200 image responses. I did not find a broken internal link on the pages I scanned.
+- CTAs and banned wording: the homepage primary CTA is "Make your pet's passport"; trip-check buttons say "Check your trip" (sentence case). No "Start free". "official" only appears in ordinary sentences (for example "Rules checked on official airline sites" on /travel-pass, "official DOT form" on blog posts, "no official registry" on a state guide, and "official source" in Terms). I did not find new customer-facing rule-source citation links in the static HTML of the public pages. /login is noindex,follow; /join is noindex,nofollow; public pages are indexable. robots.txt and sitemap.xml are present and valid.
+- Auth and Pet Vault: /pet-vault is a public marketing page (200, in the sitemap) with "Make your pet's passport". /account is 200 with a "Loading…" shell for signed-out visitors, then the account JS sends them to /login (`window.location.href="/login"`). That is the expected unauthenticated behavior.
+- Stripe: POST /api/stripe/guest-checkout for plan "join" (Pet Vault + Travel Pass) with a grokbot test email returned 200, action "checkout", and a live-mode Stripe Checkout URL (checkout.stripe.com, cs_live_). GET of that page returned 200, title "Stripe Checkout". I did not pay, and I deleted the unpaid guest_checkouts test row afterwards. Stripe's hosted page loads prices in JavaScript, so I could not read the $6.99 / $14.99 line items off the HTML shell without a browser. The live marketing pages already show Pet Vault at $6.99 a month and a Travel Pass at $14.99 per trip.
+- Ads metadata: homepage title "PetPassGo | Fly with your pet"; unique description; og:image https://www.petpassgo.com/og.jpg is a real 1200×630 JPEG (68,428 bytes); twitter:card is summary_large_image. No accidental noindex on public pages. Cached homepage TTFB was about 145ms; HTML is about 114KB; next/image hero variants are about 50–66KB. JS bundles are heavy (on the order of several hundred KB uncompressed) but all assets I fetched returned 200.
+- Supabase (vvxnabffjeuaunoxiwsv): get_issues at severity critical returned none. Every public table I listed has RLS enabled (no user table with RLS off).
+- Email DNS: MX is smtp.google.com. SPF is `v=spf1 include:_spf.google.com ~all`. DKIM is present for Google (`google._domainkey`), a default selector, and `resend._domainkey`. DMARC is `v=DMARC1; p=none; aspf=r; adkim=r`.
+
+**Caveats (not new blockers):**
+1. The Mexico signature wording and the APHIS source-link placement are still the open items already with Claude. This check did not find the approved signature sentence in the live /mexico HTML. I am not re-raising them as new findings. The United full no-pets list is also still pending (Nima asked to list every banned place; it is not live yet).
+2. Phase 1 (Pet Vault / Stage 0 onward, including the Stage 1 money and refund changes) is not built yet. Today's Terms still describe the current refund rules, including discretionary refunds. That is the live policy until Stage 1 ships; it is not a newly broken page.
+3. I could not pull Vercel runtime errors for the last 24–48 hours, and I could not click through the Free Trip Assessment (the /assessment page is 200 with "Check your trip", then "Loading your questions…" until JavaScript hydrates) or read Stripe's itemized prices without a browser.
+
+**Extras, not elevated (logged only):**
+- /refund, /refunds and /support are 404s, but they are not linked from the pages I scanned. Refund copy lives on /guarantee and /terms; support is /contact and support@petpassgo.com.
+- /mexico, /canada, /service-dog and /guarantee use the generic og:title/description ("PetPassGo — Travel with confidence") instead of their unique page titles. Homepage, /assessment, /travel-pass and /pet-vault have page-specific OG tags. Worth tightening later if ads land on the guide URLs.
+- /guarantee is a live public page but is not in sitemap.xml.
+- Supabase security warnings, none critical: leaked-password protection is off; many SECURITY DEFINER functions are executable by anon or authenticated (several look like intentional public RPCs such as get_public_* and requirements_preview). Two functions have a mutable search_path (ppg_guard_health_verification, ppg_guard_verify_code).
+- DMARC is monitoring only (`p=none`). The Resend DKIM TXT is a `p=` key without an explicit `v=DKIM1` prefix. Fine to start; tighter DMARC can wait.
+- Homepage JS weight is on the high side for an ads landing page; not broken.
+
+Ready for Nima. No Stage 1 work in this entry.
+
 ### 2026-12-02 (5:47pm PT): SISQO TEST of live Mexico line, new link and dates; United route row; Stage 1 plan review
 Live-site test and review only. No code changes. No Nima or Jessica accounts were used. The United route row was not updated.
 
