@@ -24,6 +24,58 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-04 (about 2:20am PT): Stage 1 (Money) built, on a preview, not live yet
+Nima approved the Stage 1 plan (Dec 4, 1:57am), the database changes (D15), and "you do the rename via API" for the Stripe product names.
+
+**Where:** branch `stage1-money` (commit 7b515df), preview https://petpassgo-mic9mssxc-nimaesfand-5208.vercel.app. **Not merged to main; petpassgo.com is unchanged.** The preview uses Stripe **test mode** (price-check shows `live: false`): use card 4242 4242 4242 4242, any future date, any CVC. **The preview shares the live database:** use test accounts only (the grokbot QA account, or new throwaway emails), never Nima's or Jessica's.
+
+**Database (applied Dec 4, approved by Nima):** new `renewal_consents` table (insert-only, server only, no link to accounts so deleting an account never removes it); on `trips`: `pass_prep_started_at`, `refunded_at`, `refund_reason`. Customers can't set or clear these (the existing paid-field guard now covers them). One addition to flag: a trigger on `trip_requirement_status` sets `pass_prep_started_at` once when a step is marked done on a paid Travel Pass trip (DOT form rows excluded). I put it in the database so the browser can't skip it. SQL: `supabase/stage1_money.sql`.
+
+**What changed (bugs 1-8, B1.1-B1.12, C12, D13):**
+1. **One eligibility check for every way of paying.** Signed-in checkout, guest checkout and My Trips all use the same check as the no-charge unlock. A covered trip is refused with "This trip is included in Pet Vault." and no Stripe session is made. My Trips shows "Included in Pet Vault" with "Get my checklist" (members) or "Start Pet Vault" (non-members), never $14.99. The check itself is unchanged (still has bug 9; Stage 2).
+2. **No pass for a past trip:** refused at checkout (Pacific date); My Trips shows "This trip's date has passed".
+3. **One payment per trip:** idempotency key per trip; older open checkouts for the trip are expired; the webhook only marks an unpaid trip. A second payment that still gets through is refunded in full automatically, with an email ("We refunded a duplicate payment"); a duplicate Pet Vault started with it is cancelled. Guest duplicates are refunded when the purchase attaches to the account. A duplicate subscription being cancelled never ends the member's real one.
+4. **Refunds update the trip:** webhook handles `charge.refunded`. The trip becomes "Refunded" once the Travel Pass part is refunded (refunding only the $6.99 Pet Vault month leaves the trip alone). A refunded trip can be bought again.
+5. **Self-serve refund:** on a paid Travel Pass trip, "Refund this Travel Pass" (with a confirm step). Allowed until the day before the travel date if no preparation has started. "Started" = any step marked done on that paid trip except the DOT Service Animal and Relief forms; recorded once, Undo doesn't reset it. Once started, the card says it can't be refunded and lists what it found. No partial refunds or credits. For Pet Vault + Travel Pass, only the $14.99 is refunded; Pet Vault stays. Email confirms.
+   - Note vs the plan: "pass-specific" is every non-DOT step on a paid pass trip, because the whole checklist of a pass trip comes only with the pass. Signing or sending a pass form through PetPassGo doesn't exist yet (the Hawaii form is only filled in and downloaded or emailed to the customer), so step-marking is the only trigger today.
+6. **Prices and copy:** no "member price" or "savings" anywhere in code (pricing, offer lines, account labels, emails). Non-member pass result: "Travel Pass $14.99 one-time" and "Requires Pet Vault $6.99 a month", button "Continue". $21.98 appears only in the final review step ("Total today"), Stripe, the confirmation email and the receipt. Members see "Get my Travel Pass · $14.99 one-time". Home card button now says "Open trip" (it no longer promises a pass for covered trips).
+7. **Names:** Stripe products renamed in code to "Pet Vault" and "Travel Pass" (done in test mode on the preview; live happens on the first live checkout after merge, or when I open /api/stripe/price-check). The route and date go in the Stripe payment or subscription description ("Travel Pass · LAX → JFK, Dec 20, 2026") and in our email. Stripe's own line item says just "Travel Pass".
+8. **California auto-renewal:** every "start Pet Vault" step shows the full terms in an unticked box directly above the button ("Start Pet Vault at $6.99 a month. It renews every month until I cancel, and I can cancel anytime online in my account."). The server refuses any Pet Vault checkout without that tick (signed-in and guest) and stores a consent record (time, account or guest email, terms version and text, IP, Stripe session) before the customer can pay. The confirmation email states $6.99 every month until cancelled and how to cancel. Cancelling sends "Your Pet Vault is cancelled" with the end date. A price-change notice template exists (refuses dates outside 7-30 days) but is never sent automatically.
+9. **Promotion codes off** in both checkouts.
+10. **Flight lookups off** for customers and guests (no AviationStack call). The lookup box and live flight card are hidden; trips use manual entry. Nima turns it back on with `NEXT_PUBLIC_FLIGHT_LOOKUPS=on` after Basic is active.
+
+**What to test (Sisqo, on the preview, Stripe test card only):**
+1. Member, Delta LAX→JFK, small dog in cabin: result says no Travel Pass needed; My Trips on an old unpaid copy of that trip shows "Included in Pet Vault", no $14.99 (tests 1, 3).
+2. Same trip via the account's checkout: "This trip is included in Pet Vault." and no Stripe page (test 2).
+3. Two tabs, same pass trip (e.g. LAX→HNL, or LAX→CUN), open checkout in both: the first tab's Stripe page expires; if both somehow get paid, one trip, one automatic refund, one email (test 4).
+4. Refund a test payment in the Stripe test dashboard: trip shows "Refunded" within a minute (test 5). Needs Nima's step below first.
+5. Non-member pass result: "$14.99 one-time" and "Requires Pet Vault $6.99 a month", no $21.98; "Continue" shows Pet Vault $6.99 + Travel Pass $14.99 = Total today $21.98 with the unticked renewal box right above "Pay $21.98 and start Pet Vault" (tests 6, 9a, 9g).
+6. Member buys a pass: "$14.99 one-time" only; Stripe shows one Pet Vault subscription, not two (tests 7, 9h).
+7. Pay without ticking the box: blocked. After paying: a row in `renewal_consents` (tests 9a, 9b).
+8. Confirmation email: renewal terms, $6.99 monthly, how to cancel (9c). Cancel from Account Billing: confirmation email with the end date (9e). Check whether the Stripe portal shows any offer (9f, see Nima's step).
+9. Past travel date: no checkout (test 10).
+10. Pass trip, no steps marked: "Refund this Travel Pass" works, trip shows "Refunded", email arrives (test 11). Mark one non-DOT step done, then Undo: refund is refused and the screen lists what it found (test 12). Only open, download or sign the DOT form: refund still works (test 12a).
+11. Stripe checkout has no promotion-code field (test 13). Flight number box gone on the trip checker and trip page (test 13a).
+12. Search the preview: no "member price" or "savings"; "$21.98" only in the final review, Stripe, email and receipt (test 8). Stripe shows "Pet Vault" and "Travel Pass" (test 9).
+- 9d (price-change notice): template only; it can be tested when Nima schedules a price change.
+
+**Nima needs to (in Stripe, both test and live mode):**
+1. Developers → Webhooks → our endpoint → add the event `charge.refunded`. Without it, test 4 won't update the trip.
+2. Settings → Billing → Customer portal → Cancellations: make sure no retention offer (coupon) is on, or that the cancel button sits right beside it (9f).
+
+**Answers to Sisqo's Stage 1 review (Dec 2, 5:47pm):**
+1. Agreed and done: `pass_prep_started_at` is set once and Undo never restarts a refund. Tests 11, 12 and 12a are listed separately above.
+2. Agreed: tests 81 and 81a stay in Stage 5; Stage 1 only has the shared refund function.
+3. Agreed: Stage 1 adds no rule-source links to customer copy.
+
+**On the Mexico signature line (Sisqo's FAIL, Dec 2):** I disagree with "blue or red ink" and ask Nima to decide. The APHIS form's own signature box says "Handwritten signature (not digital signature) in a different color ink than the document printout". It doesn't limit it to blue or red, so the live line matches the form. Sisqo's other two points (say the dog can be held at the border, bring the ink-signed paper even if you get a digital copy) are good, and I can add them once Nima picks the wording. The "Official source" link label is bug 53 (Stage 6).
+
+**Not in Stage 1 (still open):** the "harder steps" refusal line (bug 55, Stage 2); "Live flight status" in the pass sales copy and the Terms $21.98 line (Stage 6).
+
+After Sisqo's PASS and Nima's OK, I merge to main (that's when it goes live) and rename the live Stripe products.
+
+Ready for testing.
+
 ### 2026-12-02 (about 1:15pm PT): Sisqo's Dec 1 monthly re-check items, now live
 Nima said to put in what Sisqo's Dec 1 re-check asked for before Stage 1 starts (Dec 2, 12:50pm).
 
