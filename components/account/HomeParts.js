@@ -69,7 +69,7 @@ export function UnpaidTripCard({ trip, petName, onOpen }) {
       </div>
       <div className="px-6 md:px-7 py-4 flex flex-wrap items-center justify-between gap-3" style={{ background: "rgba(255,255,255,.06)", borderTop: "1px solid rgba(255,255,255,.1)" }}>
         <span style={{ fontFamily: font.body, fontSize: 14.5, color: "rgba(255,255,255,.85)" }} className="inline-flex items-center gap-2"><Icon name="lock" size={16} />Your checklist is ready. Unlock it to start.</span>
-        <button type="button" onClick={onOpen} className="rounded-full px-5 py-2.5" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 15, border: "none", cursor: "pointer" }}>Unlock Travel Pass</button>
+        <button type="button" onClick={onOpen} className="rounded-full px-5 py-2.5" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 15, border: "none", cursor: "pointer" }}>Open trip</button>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { tokens, font } from "../lib/theme";
 import { WITHDRAWAL_CHECKBOX } from "../lib/withdrawal";
-import { PRICES } from "../lib/pricing";
+import { RENEWAL_TERMS } from "../lib/renewalTerms";
 
 // The 14-day withdrawal waiver is an EU/EEA/UK/Swiss rule. Ask /api/geo once per
 // page load; everywhere else the box never shows and checkout just proceeds.
@@ -24,9 +24,8 @@ export function useWithdrawalRequired() {
 export default function WithdrawalConsent({ checked, onChange, error, renews = false, short = false }) {
   const need = useWithdrawalRequired();
   useEffect(() => { if (need === false && !renews && !checked) onChange(true); }, [need, renews]); // eslint-disable-line react-hooks/exhaustive-deps
-  const text = renews
-    ? `Start Pet Vault at ${PRICES.member} a month${short ? ", renewing monthly until I cancel" : ". It renews every month until I cancel, and I can cancel anytime in my account"}.${need === true ? " " + WITHDRAWAL_CHECKBOX : ""}`
-    : WITHDRAWAL_CHECKBOX;
+  // The same full terms in every size (price, renews monthly until cancelled, how to cancel).
+  const text = renews ? `${RENEWAL_TERMS}${need === true ? " " + WITHDRAWAL_CHECKBOX : ""}` : WITHDRAWAL_CHECKBOX;
   if (need !== true && !renews) return error ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp, margin: "8px 0 0" }}>{error}</p> : null;
   return (
     <div className="my-3">

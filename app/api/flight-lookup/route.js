@@ -3,6 +3,7 @@ import { explicitFlightDate } from "../../../lib/flightDate";
 import { allowRequest, clientIp } from "../../../lib/rateLimit";
 import { requireUser, userIsPaid } from "../../../lib/paidUser";
 import { serviceClient as makeService } from "../../../lib/serverEmail";
+import { FLIGHT_LOOKUPS_ON } from "../../../lib/flightLookupFlag";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,8 @@ function shape(d, requested) {
 }
 
 export async function POST(req) {
+  // Off for customers and guests until the Basic plan is active (D13, C7). No API call is made.
+  if (!FLIGHT_LOOKUPS_ON) return NextResponse.json({ configured: false, found: false, flight: null });
   try {
     const body = await req.json().catch(() => ({}));
     const flight = normalizeFlight(body.flight);

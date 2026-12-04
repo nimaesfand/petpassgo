@@ -1,4 +1,5 @@
 "use client";
+import { FLIGHT_LOOKUPS_ON } from "../lib/flightLookupFlag";
 import { useEffect, useState } from "react";
 import { AIRPORTS, formatAirport } from "../lib/airports";
 import { airlinePickerName, OTHER_AIRLINE } from "../lib/airlines";
@@ -84,7 +85,7 @@ export default function FlightLookup({ date, onFill, onNumberOnly, mode = "outbo
     } catch { setMsg("Flight lookup isn't responding — enter your route manually below."); }
     finally { setBusy(false); }
   }
-  if (hidden) return null;
+  if (hidden || !FLIGHT_LOOKUPS_ON) return null;
   return (
     <div className="rounded-xl p-4 mb-4" style={{ background: tokens.sky, border: `1px solid ${tokens.line}` }}>
       <div style={{ fontFamily: font.body, fontWeight: 700, color: tokens.navy, fontSize: 15 }}>{title || (mode === "return" ? "Optional return flight" : "Have a flight number? Skip the typing")}</div>
@@ -121,7 +122,7 @@ export function LiveFlightCard({ trip }) {
     } catch { setNote("Live flight details aren't responding right now — your trip plan below is unaffected."); }
     finally { setBusy(false); }
   }
-  if (hidden) return null;
+  if (hidden || !FLIGHT_LOOKUPS_ON) return null;
   return (
     <div className="rounded-xl p-5 mb-4" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

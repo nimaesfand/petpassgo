@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { PRICES as P, usd } from "../../lib/pricing";
+import { renewalFields } from "../../lib/renewalTerms";
 import { supabase } from "../../lib/supabaseClient";
 import { OTHER_AIRLINE, airlineGroupsForRegion } from "../../lib/airlines";
 import { TRAVEL_METHODS } from "../../lib/tripFit";
@@ -157,6 +158,13 @@ function GuaranteeLine() {
   );
 }
 
+// Final checkout lines for a new customer (B1.7): $21.98 appears only here, the payment
+// confirmation and the receipt (B1.6, C9).
+function joinSummary(a) {
+  const route = [a?.origin, a?.destination].filter(Boolean).join(" → ");
+  return [["Pet Vault, first month", usd(P.member)], [route ? `Travel Pass, ${route}` : "Travel Pass", usd(P.memberPass)], ["Total today", usd(P.joinToday)]];
+}
+
 export default function PetPassGoQuiz() {
   const [step, setStep] = useState(0);
   const [startStep, setStartStep] = useState(0);
@@ -169,6 +177,7 @@ export default function PetPassGoQuiz() {
   const [freeOpen, setFreeOpen] = useState(false);
   const [tips, setTips] = useState(false);
   const [consentErr, setConsentErr] = useState("");
+  const [review, setReview] = useState(false); // signed-in non-member: final review before Stripe
   const [airlineQuery, setAirlineQuery] = useState("");
   const [showAllAirlines, setShowAllAirlines] = useState(false);
   const [freeReturn, setFreeReturn] = useState(false);
@@ -299,13 +308,14 @@ export default function PetPassGoQuiz() {
     if (buying) return;
     const { data } = await supabase.auth.getUser();
     if (!data.user || (!isMember && !fromReturn)) {
-      if (!fromReturn && !consent) { setConsentErr(WITHDRAWAL_BLOCKED); return; }
+      // Signed out: the email step shows the renewal terms and box above its button.
+      if (data.user && !fromReturn && !consent) { setConsentErr(WITHDRAWAL_BLOCKED); return; }
       try { localStorage.setItem("petpassgo_pending_trip", JSON.stringify(answers)); localStorage.setItem("petpassgo_purchase_intent", "free"); } catch {}
       trackBeginCheckout("membership");
       if (!data.user) { setGuestPlan("membership"); return; }
       setBuying(true);
       const { data: s0 } = await supabase.auth.getSession();
-      const r0 = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s0?.session?.access_token || "" }, body: JSON.stringify({ plan: "membership", attribution: getAttribution(), immediate_access_consent: true, marketing_opt_in: tips }) });
+      const r0 = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s0?.session?.access_token || "" }, body: JSON.stringify({ plan: "membership", attribution: getAttribution(), immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: tips }) });
       const j0 = await r0.json().catch(() => ({}));
       if (!r0.ok || !j0.url) { setBuying(false); alert(j0.error || "Checkout isn't available right now. Please try again."); return; }
       window.location.href = j0.url;
@@ -324,7 +334,8 @@ export default function PetPassGoQuiz() {
     alert(j.error || "Something went wrong. Please try again.");
   }
 
-  async function handlePurchase(plan = "pass", consentOverride = false) {
+  // renew: the ticked Pet Vault renewal consent from the final review step (B1.12).
+  async function handlePurchase(plan = "pass", consentOverride = false, renew = {}) {
     if (buying) return;
     const { data } = await supabase.auth.getUser();
     if (!consentOverride && !consent) { setConsentErr(WITHDRAWAL_BLOCKED); return; }
@@ -355,12 +366,14 @@ export default function PetPassGoQuiz() {
     const r = await fetch("/api/stripe/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" },
-      body: JSON.stringify({ plan: stripePlan, trip_id: trip.id, attribution: getAttribution(), immediate_access_consent: true, marketing_opt_in: tips }),
+      body: JSON.stringify({ plan: stripePlan, trip_id: trip.id, attribution: getAttribution(), immediate_access_consent: true, ...renew, marketing_opt_in: tips }),
     });
     const j = await r.json().catch(() => ({}));
+    if (j.included) { setBuying(false); setReview(false); setEasyTrip(true); alert(j.error); return; }
     if (!r.ok || !j.url) { setBuying(false); alert(j.error || "Checkout isn't available right now. Please try again."); return; }
     localStorage.setItem("petpassgo_open_flight_tab", "1");
     window.location.href = j.url;
+    return true;
   }
 
   // Coming back signed in with a saved purchase: go straight to Stripe Checkout (no second click).
@@ -371,7 +384,7 @@ export default function PetPassGoQuiz() {
     supabase.auth.getSession().then(({ data }) => {
       if (!data?.session) return;
       if (autoBuy === "free") { unlockFree(true); return; }
-      if (takeWithdrawalConsent()) handlePurchase(autoBuy === "join" ? "member" : "pass", true);
+      if (takeWithdrawalConsent()) handlePurchase(autoBuy === "join" ? "member" : "pass", true, autoBuy === "join" ? renewalFields(true) : {});
     });
   }, [autoBuy, answers]);
 
@@ -635,16 +648,16 @@ export default function PetPassGoQuiz() {
                 <div className="rounded-2xl p-5 ppg-rise" style={{ border: `2px solid ${tokens.green}`, background: "#F3FBF6" }}>
                   <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.15 }}>Good news: no Travel Pass needed</div>
                   <p className="mt-1.5 mb-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>{isMember ? "Your step-by-step checklist comes with Pet Vault. We'll save it to your account with how to do each step." : <>This trip&apos;s step-by-step checklist comes with Pet Vault, {usd(P.member)} a month. You also get {answers.role === "Service animal" ? "your dog" : "your pet"}&apos;s passport, records and reminders.</>}</p>
-                  {!isMember ? <WithdrawalConsent short renews checked={consent} onChange={(v) => { setConsent(v); setConsentErr(""); }} error={consentErr} /> : null}
+                  {!isMember && signedIn ? <WithdrawalConsent short renews checked={consent} onChange={(v) => { setConsent(v); setConsentErr(""); }} error={consentErr} /> : null}
                   <button type="button" disabled={buying} onClick={() => unlockFree()} className="w-full rounded-full py-3.5" style={{ background: tokens.green, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, border: "none", cursor: "pointer", opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : isMember ? "Get my checklist" : "Start Pet Vault and get my checklist"}</button>
                   {!isMember ? <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{usd(P.member)}/month. Cancel anytime in your account.</p> : null}
                 </div>
               ) : <>
               <h2 style={{ fontFamily: font.display, fontSize: 24, color: tokens.navy }} className="mb-1">This trip needs a little more preparation</h2>
               <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>Your Travel Pass walks you through every step above, in order, with due dates and reminders.{answers.role === "Service animal" ? " Your DOT form stays in Pet Vault." : ""}</p>
-              <WithdrawalConsent renews={!isMember} checked={consent} onChange={(v) => { setConsent(v); setConsentErr(""); }} error={consentErr} />
+              {isMember ? <WithdrawalConsent checked={consent} onChange={(v) => { setConsent(v); setConsentErr(""); }} error={consentErr} /> : null}
               {isMember ? (
-                <button disabled={buying} onClick={() => handlePurchase("pass")} className="w-full rounded-full py-3.5 mt-2" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : `Unlock my Travel Pass · ${usd(P.memberPass)}`}</button>
+                <button disabled={buying} onClick={() => handlePurchase("pass")} className="w-full rounded-full py-3.5 mt-2" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : `Get my Travel Pass · ${P.memberPass} one-time`}</button>
               ) : null}
               {isMember ? (
                 <GuaranteeLine />
@@ -665,12 +678,11 @@ export default function PetPassGoQuiz() {
                       ))}
                     </ul>
                     <dl className="mb-4 rounded-xl px-4 py-3" style={{ background: "#fff", border: `1px solid ${tokens.line}`, fontFamily: font.body, fontSize: 15, color: tokens.ink }}>
-                      <div className="flex justify-between gap-3"><dt>Pet Vault, first month</dt><dd>{P.member}</dd></div>
-                      <div className="flex justify-between gap-3 mt-1"><dt>Travel Pass</dt><dd>{P.memberPass}</dd></div>
-                      <div className="flex justify-between gap-3 mt-2 pt-2" style={{ borderTop: `1px solid ${tokens.line}`, fontWeight: 800, color: tokens.navy }}><dt>Total today</dt><dd>{P.joinToday}</dd></div>
+                      <div className="flex justify-between gap-3"><dt>Travel Pass</dt><dd>{P.memberPass} one-time</dd></div>
+                      <div className="flex justify-between gap-3 mt-1"><dt>Requires Pet Vault</dt><dd>{P.member} a month</dd></div>
                     </dl>
-                    <button disabled={buying} onClick={() => handlePurchase("member")} className="w-full rounded-full py-3.5" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : "Get my Travel Pass"}</button>
-                    <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Pet Vault renews at {P.member} a month until you cancel. Cancel anytime.</p>
+                    <button disabled={buying} onClick={() => (signedIn ? setReview(true) : handlePurchase("member", true))} className="w-full rounded-full py-3.5" style={{ background: tokens.stamp, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, opacity: buying ? 0.7 : 1 }}>{buying ? "One moment…" : "Continue"}</button>
+                    <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>You&apos;ll see the total before you pay.</p>
                     <GuaranteeLine />
                   </div>
                 </div>
@@ -688,7 +700,10 @@ export default function PetPassGoQuiz() {
       </div>
       </div>
       <FreeAccountSheet returning={freeReturn} open={freeOpen} onClose={() => setFreeOpen(false)} trip={answers} petWord={answers.role === "Service animal" ? "your service dog" : `your ${answers.animal === "Other" || !answers.animal ? "pet" : answers.animal.toLowerCase()}`} onReady={async () => { setFreeOpen(false); await unlockFree(true); }} />
-      <GuestEmailSheet open={!!guestPlan} showConsent={false} showMarketing={false} marketingOptIn={tips} title={guestPlan === "join" ? "Pet Vault + Travel Pass" : guestPlan === "membership" ? `Pet Vault · ${usd(P.member)}/month` : `Travel Pass · ${usd(P.pass)}`} plan={guestPlan} trip={answers} cancelPath="/assessment?checkout=canceled" onClose={() => setGuestPlan("")} />
+      <GuestEmailSheet open={!!guestPlan} showMarketing={false} marketingOptIn={tips} title={guestPlan === "join" ? "Pet Vault + Travel Pass" : guestPlan === "membership" ? `Pet Vault · ${usd(P.member)}/month` : `Travel Pass · ${usd(P.pass)}`} plan={guestPlan} trip={answers} cancelPath="/assessment?checkout=canceled" onClose={() => setGuestPlan("")}
+        summary={guestPlan === "join" ? joinSummary(answers) : null} cta={guestPlan === "join" ? `Pay ${P.joinToday} and start Pet Vault` : guestPlan === "membership" ? "Start Pet Vault" : "Continue"} />
+      <GuestEmailSheet open={review} signedIn showMarketing={false} marketingOptIn={tips} title="Pet Vault + Travel Pass" plan="join" summary={joinSummary(answers)} cta={`Pay ${P.joinToday} and start Pet Vault`} onClose={() => setReview(false)}
+        onSignedIn={async (renew) => { const ok = await handlePurchase("member", true, renew); if (!ok) setReview(false); return ""; }} />
     </div>
   );
 }

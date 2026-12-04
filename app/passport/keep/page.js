@@ -1,5 +1,6 @@
 "use client";
 
+import { renewalFields } from "../../../lib/renewalTerms";
 import { useEffect, useState } from "react";
 import SiteHeader from "../../../components/SiteHeader";
 import PetPassport from "../../../components/PetPassport";
@@ -51,7 +52,7 @@ export default function KeepPassport() {
     if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; }
     setBusy(true); setErr("");
     trackBeginCheckout("membership");
-    const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, marketing_opt_in: false });
+    const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: false });
     if (e) { setErr(e); setBusy(false); }
   }
 

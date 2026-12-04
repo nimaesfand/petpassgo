@@ -1,17 +1,21 @@
 import { NextResponse } from "next/server";
+import { createHash } from "crypto";
 import { stripe, priceId, userFromReq, isMember, customerFor, siteUrl, serviceClient } from "@/lib/stripeServer";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
 import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 import { saveMarketingConsent } from "@/lib/marketingServer";
 import { marketingSourceForPlan } from "@/lib/marketing";
+import { RENEWAL_BLOCKED, renewalAccepted, RENEWAL_TERMS_VERSION } from "@/lib/renewalTerms";
+import { travelPassBlock, tripLabel } from "@/lib/tripEligibility";
+import { expireOtherOpenSessions, expireQuietly, recordRenewalConsent, startsPetVault } from "@/lib/moneyServer";
 
 export const dynamic = "force-dynamic";
-const RENEW_TEXT = "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime in your PetPassGo account.";
+const RENEW_TEXT = "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime online in your PetPassGo account.";
 
-
-// plan: "pass" ($29.99, non-members), "member_pass" ($14.99, active members only),
-// "join" ($6.99/mo membership + this trip at $14.99), "membership" (membership only).
+// plan: "member_pass" ($14.99 Travel Pass, active members only),
+// "join" (Pet Vault $6.99/mo + this trip's $14.99 Travel Pass), "membership" (Pet Vault only).
+// "pass" is the retired standalone pass and maps to one of the above.
 export async function POST(req) {
   try {
     return await handle(req);
@@ -41,17 +45,22 @@ async function handle(req) {
 
   const sb = serviceClient();
   const member = await isMember(sb, user.id);
-  if (plan === "member_pass" && !member) return NextResponse.json({ error: "The $14.99 USD pass is for members." }, { status: 403 });
+  if (plan === "member_pass" && !member) return NextResponse.json({ error: "Start Pet Vault to add a Travel Pass." }, { status: 403 });
   if ((plan === "join" || plan === "membership") && member) return NextResponse.json({ error: "You're already a member." }, { status: 409 });
-  // The standalone $29.99 pass is retired: a Travel Pass comes with Pet Vault ("join"),
-  // or at the member price for members. Old "pass" requests map here.
   const effPlan = plan === "pass" ? (member ? "member_pass" : "join") : plan;
+  // California auto-renewal: no Pet Vault checkout without the ticked renewal box (B1.12).
+  if (startsPetVault(effPlan) && !renewalAccepted(body)) return NextResponse.json({ error: RENEWAL_BLOCKED, renewal: RENEWAL_TERMS_VERSION }, { status: 400 });
 
+  let trip = null;
   if (effPlan !== "membership") {
-    if (!tripId) return NextResponse.json({ error: "Missing trip" }, { status: 400 });
-    const { data: trip } = await sb.from("trips").select("id,user_id,paid").eq("id", tripId).maybeSingle();
+    if (!tripId || !/^[0-9a-f-]{36}$/i.test(String(tripId))) return NextResponse.json({ error: "Missing trip" }, { status: 400 });
+    const { data } = await sb.from("trips").select("*").eq("id", tripId).maybeSingle();
+    trip = data;
     if (!trip || trip.user_id !== user.id) return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     if (trip.paid) return NextResponse.json({ error: "This trip is already unlocked." }, { status: 409 });
+    // One server check for every way of paying: covered trips and past trips never reach Stripe.
+    const block = await travelPassBlock(sb, trip);
+    if (block) return NextResponse.json({ error: block.error, included: !!block.included, past: !!block.past }, { status: block.status });
   }
 
   const customer = await customerFor(sb, user);
@@ -61,19 +70,20 @@ async function handle(req) {
   }
   const consent = euUk ? await recordWithdrawalConsent(sb, { userId: user.id, email: user.email, plan: effPlan }) : null;
   const meta = { user_id: user.id, trip_id: effPlan === "membership" ? "" : tripId, plan: effPlan, ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) };
+  const label = trip ? tripLabel(trip) : "";
   const params = {
     customer,
     client_reference_id: user.id,
     metadata: meta,
     success_url: `${base}/account?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/account?checkout=canceled`,
-    allow_promotion_codes: true,
+    allow_promotion_codes: false,
   };
-  if (effPlan === "pass" || effPlan === "member_pass") {
+  if (effPlan === "member_pass") {
     Object.assign(params, {
       mode: "payment",
-      line_items: [{ price: await priceId(effPlan), quantity: 1 }],
-      payment_intent_data: { metadata: meta },
+      line_items: [{ price: await priceId("member_pass"), quantity: 1 }],
+      payment_intent_data: { metadata: meta, description: `Travel Pass · ${label}` },
       // Show the card already on file (e.g. the membership card) so returning customers just tap Pay.
       saved_payment_method_options: { payment_method_save: "enabled", allow_redisplay_filters: ["always", "limited", "unspecified"] },
     });
@@ -81,13 +91,33 @@ async function handle(req) {
     const items = [{ price: await priceId("membership"), quantity: 1 }];
     if (effPlan === "join") items.push({ price: await priceId("member_pass"), quantity: 1 });
     Object.assign(params, {
-      mode: "subscription", line_items: items, subscription_data: { metadata: { user_id: user.id, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
+      mode: "subscription", line_items: items,
+      subscription_data: {
+        description: effPlan === "join" ? `Pet Vault + Travel Pass · ${label}` : "Pet Vault",
+        metadata: { user_id: user.id, renew_consent_at: new Date().toISOString(), renew_terms: RENEWAL_TERMS_VERSION, ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) },
+      },
       custom_text: { submit: { message: RENEW_TEXT } },
       payment_method_data: { allow_redisplay: "always" }, // card can be offered again on later Travel Pass checkouts
       saved_payment_method_options: { allow_redisplay_filters: ["always", "limited", "unspecified"] },
     });
   }
-  const session = await stripe().checkout.sessions.create(params);
+  // One payment per trip (B1.2): a double click returns the same session, and any older open
+  // checkout for this trip is closed so a second tab can't be paid.
+  const opts = {};
+  if (trip) {
+    const fp = createHash("sha256").update(JSON.stringify(params)).digest("hex").slice(0, 16);
+    opts.idempotencyKey = `trip_${trip.id}_${fp}_${Math.floor(Date.now() / 60000)}`;
+  }
+  const session = await stripe().checkout.sessions.create(params, opts);
+  if (trip) await expireOtherOpenSessions(customer, trip.id, session.id);
+  if (startsPetVault(effPlan)) {
+    try {
+      await recordRenewalConsent(sb, { req, userId: user.id, email: user.email, plan: effPlan, sessionId: session.id });
+    } catch (e) {
+      await expireQuietly(session.id);
+      throw e;
+    }
+  }
   if (consent) await attachConsentSession(sb, consent.id, session.id);
   return NextResponse.json({ url: session.url });
 }

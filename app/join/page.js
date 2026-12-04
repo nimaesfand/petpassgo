@@ -1,5 +1,6 @@
 "use client";
 
+import { renewalFields } from "../../lib/renewalTerms";
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import SiteHeader from "../../components/SiteHeader";
@@ -41,7 +42,7 @@ export default function JoinPage() {
     if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; }
     setBusy(true); setErr("");
     trackBeginCheckout("membership");
-    const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, marketing_opt_in: tips });
+    const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: tips });
     if (e) { setErr(e); setBusy(false); }
   }
   return (

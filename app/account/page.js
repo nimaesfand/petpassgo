@@ -1,5 +1,6 @@
 "use client";
 
+import { renewalFields } from "../../lib/renewalTerms";
 import Icon from "../../components/Icon";
 import BreedInput from "../../components/BreedInput";
 import { telHref } from "../../lib/linkify";
@@ -548,9 +549,9 @@ function MemberUpsell() {
       <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.55 }} className="mb-3">
         Your plan includes one pet. Membership ({usd(P.member)}/mo) adds unlimited pets, {usd(P.memberPass)} Travel Passes and reminders before your documents expire. {MEMBERSHIP_TERMS}
       </p>
-      <WithdrawalConsent renews checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} error={err} />
       <MarketingOptIn checked={tips} onChange={setTips} />
-      <button disabled={busy} onClick={async () => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } trackBeginCheckout("membership"); setBusy(true); const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, marketing_opt_in: tips }); if (e) { setErr(e); setBusy(false); } }} className="ppg-btn ppg-btn-primary">{JOIN_CTA}</button>
+      <WithdrawalConsent renews checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} error={err} />
+      <button disabled={busy} onClick={async () => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } trackBeginCheckout("membership"); setBusy(true); const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: tips }); if (e) { setErr(e); setBusy(false); } }} className="ppg-btn ppg-btn-primary">{JOIN_CTA}</button>
     </div>
   );
 }
@@ -732,32 +733,144 @@ function PetProfileTab({ userId }) {
 }
 
 
+// An unpaid trip. The server decides what it needs (B1.1; tests 1-3, 6, 7, 10):
+// covered by Pet Vault, past its date, or a $14.99 Travel Pass.
 function UnlockTripCard({ trip }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [consent, setConsent] = useState(false);
   const [isMem, setIsMem] = useState(null);
-  useEffect(() => { supabase.rpc("my_membership").then(({ data }) => setIsMem(!!data)); }, []);
+  const [elig, setElig] = useState(null); // { included, past, unknown }
   const [tips, setTips] = useState(false);
+  useEffect(() => { supabase.rpc("my_membership").then(({ data }) => setIsMem(!!data)); }, []);
+  useEffect(() => {
+    let on = true; setElig(null);
+    (async () => {
+      const { data: s } = await supabase.auth.getSession();
+      const r = await fetch(`/api/trip-eligibility?trip_id=${trip.id}`, { headers: { "x-sb-token": s?.session?.access_token || "" } });
+      const j = await r.json().catch(() => ({ unknown: true }));
+      if (on) setElig(j);
+    })();
+    return () => { on = false; };
+  }, [trip.id]);
+  async function post(path, body) {
+    const { data: s } = await supabase.auth.getSession();
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ ...body, attribution: getAttribution() }) });
+    return { r, j: await r.json().catch(() => ({})) };
+  }
   async function unlock() {
     if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; }
     setBusy(true); setErr("");
     const { data: m } = await supabase.rpc("my_membership");
-    const { data: s } = await supabase.auth.getSession();
     trackBeginCheckout(m ? "member_pass" : "join");
-    const r = await fetch("/api/stripe/checkout", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ plan: m ? "member_pass" : "join", trip_id: trip.id, attribution: getAttribution(), immediate_access_consent: true, marketing_opt_in: tips }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.url) window.location.href = j.url; else { setErr(j.error || "Checkout isn't available right now. Please try again."); setBusy(false); }
+    const { r, j } = await post("/api/stripe/checkout", { plan: m ? "member_pass" : "join", trip_id: trip.id, immediate_access_consent: true, ...(m ? {} : renewalFields(consent)), marketing_opt_in: tips });
+    if (r.ok && j.url) { window.location.href = j.url; return; }
+    if (j.included || j.past) setElig((e) => ({ ...(e || {}), included: !!j.included, past: !!j.past }));
+    setErr(j.error || "Checkout isn't available right now. Please try again."); setBusy(false);
   }
+  async function getChecklist() {
+    setBusy(true); setErr("");
+    const { r, j } = await post("/api/free-trip", { trip_id: trip.id });
+    if (r.ok && j.ok) { window.location.href = "/account?free_trip=1"; return; }
+    setErr(j.error || "Something went wrong. Please try again."); setBusy(false);
+  }
+  const card = { background: "#fff", border: `1.5px solid ${tokens.gold}` };
+  const title = { fontFamily: font.display, fontSize: 20, color: tokens.navy };
+  const body = { fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 };
+  const errLine = err ? <p role="alert" className="mt-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.stamp }}>{err}</p> : null;
+  if (elig === null || isMem === null) return <div className="rounded-xl p-6 text-center" style={card}><p style={body}>Checking this trip…</p></div>;
+  if (elig.past) return (
+    <div className="rounded-xl p-6 text-center" style={card}>
+      <div style={title} className="mb-1">This trip&apos;s date has passed</div>
+      <p style={body}>A Travel Pass can&apos;t be added to a past trip. Planning another one? <a href="/assessment" style={{ color: tokens.navy, fontWeight: 700 }}>Check a new trip</a>.</p>
+    </div>
+  );
+  if (elig.included) return (
+    <div className="rounded-xl p-6 text-center" style={{ background: "#fff", border: `1.5px solid ${tokens.green}` }}>
+      <div style={title} className="mb-1">Included in Pet Vault</div>
+      <p style={body} className="mb-4">This trip doesn&apos;t need a Travel Pass. Its step-by-step checklist comes with Pet Vault.</p>
+      {isMem ? (
+        <button disabled={busy} onClick={getChecklist} className="ppg-btn ppg-btn-primary">{busy ? "One moment…" : "Get my checklist"}</button>
+      ) : (
+        <>
+          <WithdrawalConsent renews checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} />
+          <button disabled={busy} onClick={async () => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } setBusy(true); trackBeginCheckout("membership"); const e = await startStripe("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: tips }); if (e) { setErr(e); setBusy(false); } }} className="ppg-btn ppg-btn-primary">{busy ? "One moment…" : "Start Pet Vault"}</button>
+        </>
+      )}
+      {errLine}
+    </div>
+  );
   return (
-    <div className="rounded-xl p-6 text-center" style={{ background: "#fff", border: `1.5px solid ${tokens.gold}` }}>
-      <div style={{ fontFamily: font.display, fontSize: 20, color: tokens.navy }} className="mb-1"><Icon name="lock" size={18} /> This trip isn't unlocked yet</div>
-      <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, opacity: 0.8 }} className="mb-4">Your full checklist, deadlines and reminders are ready the moment you finish checkout.</p>
+    <div className="rounded-xl p-6 text-center" style={card}>
+      <div style={title} className="mb-1"><Icon name="lock" size={18} /> {trip.refunded_at ? "This Travel Pass was refunded" : "This trip isn't unlocked yet"}</div>
+      <p style={{ ...body, opacity: 0.85 }} className="mb-4">Your full checklist, deadlines and reminders are ready the moment you finish checkout.</p>
       <MarketingOptIn checked={tips} onChange={setTips} />
-      {isMem === false ? <p className="mb-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink }}>Travel Pass {usd(P.memberPass)} + Pet Vault {usd(P.member)} today, then {P.member} a month.</p> : null}
-      <WithdrawalConsent renews={isMem === false} checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} error={err} />
-      <button disabled={busy || isMem === null} onClick={unlock} className="ppg-btn ppg-btn-primary">Unlock this trip</button>
+      {isMem ? (
+        <p className="mb-2" style={body}>Travel Pass {P.memberPass} one-time.</p>
+      ) : (
+        <dl className="mb-3 rounded-xl px-4 py-3 text-left" style={{ background: "#fff", border: `1px solid ${tokens.line}`, fontFamily: font.body, fontSize: 15, color: tokens.ink }}>
+          <div className="flex justify-between gap-3"><dt>Pet Vault, first month</dt><dd>{usd(P.member)}</dd></div>
+          <div className="flex justify-between gap-3 mt-1"><dt>Travel Pass, {trip.origin} → {trip.destination}</dt><dd>{usd(P.memberPass)}</dd></div>
+          <div className="flex justify-between gap-3 mt-2 pt-2" style={{ borderTop: `1px solid ${tokens.line}`, fontWeight: 800, color: tokens.navy }}><dt>Total today</dt><dd>{usd(P.joinToday)}</dd></div>
+        </dl>
+      )}
+      <WithdrawalConsent renews={!isMem} checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} />
+      <button disabled={busy} onClick={unlock} className="ppg-btn ppg-btn-primary">{busy ? "One moment…" : isMem ? `Get my Travel Pass · ${P.memberPass} one-time` : `Pay ${P.joinToday} and start Pet Vault`}</button>
+      {errLine}
       <TrustBadges className="mt-4 text-left" />
+    </div>
+  );
+}
+
+// Paid Travel Pass trip: self-serve refund until the day before travel, while no
+// Travel Pass-specific preparation has started (B1.5; tests 11, 12, 12a).
+function RefundCard({ trip, onRefunded }) {
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [msg, setMsg] = useState("");
+  async function token() { const { data: s } = await supabase.auth.getSession(); return s?.session?.access_token || ""; }
+  useEffect(() => {
+    let on = true;
+    (async () => {
+      const r = await fetch(`/api/trip-refund?trip_id=${trip.id}`, { headers: { "x-sb-token": await token() } });
+      const j = await r.json().catch(() => null);
+      if (on) setSt(r.ok ? j : null);
+    })();
+    return () => { on = false; };
+  }, [trip.id]);
+  async function refund() {
+    setBusy(true); setMsg("");
+    const r = await fetch("/api/trip-refund", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": await token() }, body: JSON.stringify({ trip_id: trip.id }) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok && j.ok) { setSt({ refundable: false, why: "refunded" }); onRefunded && onRefunded(); return; }
+    setMsg(j.error || "The refund didn't go through. Please try again.");
+    if (j.why) setSt(j);
+  }
+  if (!st || st.why === "not_paid" || st.why === "departed") return null;
+  const box = { background: "#fff", border: `1px solid ${tokens.line}` };
+  const small = { fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.ink };
+  if (st.why === "refunded") return <div className="rounded-2xl p-4 mt-4" style={box}><p style={small}><b>Refunded.</b> Your Travel Pass refund is on its way. It usually shows on your card in 5 to 10 business days.</p></div>;
+  if (st.why === "prep_started") return (
+    <div className="rounded-2xl p-4 mt-4" style={box}>
+      <p style={small}><b>This Travel Pass can&apos;t be refunded.</b> Preparation for this trip has started, so it&apos;s no longer refundable. We found:</p>
+      <ul className="mt-2 ml-5" style={{ ...small, listStyle: "disc" }}>{(st.found || []).map((f) => <li key={f}>{f}</li>)}</ul>
+      {msg ? <p role="alert" className="mt-2" style={{ ...small, color: tokens.stamp }}>{msg}</p> : null}
+    </div>
+  );
+  return (
+    <div className="rounded-2xl p-4 mt-4" style={box}>
+      <p style={small}>Changed your plans? You can get a full refund of this Travel Pass until the day before you travel, as long as you haven&apos;t started preparing with it. Marking a step done counts as starting. Your DOT forms never count.</p>
+      {confirm ? (
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button disabled={busy} onClick={refund} className="ppg-btn ppg-btn-primary">{busy ? "One moment…" : "Yes, refund my Travel Pass"}</button>
+          <button disabled={busy} onClick={() => setConfirm(false)} className="ppg-btn ppg-btn-secondary">Keep it</button>
+        </div>
+      ) : (
+        <button onClick={() => setConfirm(true)} className="mt-3" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Refund this Travel Pass</button>
+      )}
+      {msg ? <p role="alert" className="mt-2" style={{ ...small, color: tokens.stamp }}>{msg}</p> : null}
     </div>
   );
 }
@@ -1012,7 +1125,7 @@ function CurrentFlightTab({ userId }) {
               <button key={row.id} type="button" onClick={() => openTrip(row)} className="w-full rounded-2xl px-4 py-3 text-left" style={{ background: "#fff", border: `2px solid ${open ? tokens.navy : tokens.line}`, cursor: "pointer" }}>
                 <span className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="min-w-0" style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }}>{row.origin} → {row.destination}</span>
-                  <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: row.paid ? "#E5F4EE" : "#FFF4DB", color: row.paid ? tokens.green : "#8A5A00", fontFamily: font.body, fontSize: 12, fontWeight: 700 }}>{row.paid ? "Unlocked" : "Not unlocked yet"}</span>
+                  <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: row.paid ? "#E5F4EE" : "#FFF4DB", color: row.paid ? tokens.green : "#8A5A00", fontFamily: font.body, fontSize: 12, fontWeight: 700 }}>{row.paid ? "Unlocked" : row.refunded_at ? "Refunded" : "Not unlocked yet"}</span>
                   {tripIsPast(row) ? <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: tokens.sky, color: tokens.navy, fontFamily: font.body, fontSize: 12, fontWeight: 700 }}>Past</span> : null}
                 </span>
                 <span className="block mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink }}>{row.travel_date ? fmtTripDate(row.travel_date) : "Date not set"}{row.airline ? ` · ${row.airline}` : ""}</span>
@@ -1035,7 +1148,7 @@ function CurrentFlightTab({ userId }) {
     );
   }
 
-  const detail = !trip ? null : !trip.paid ? <UnlockTripCard trip={trip} /> : (
+  const detail = !trip ? null : !trip.paid ? <UnlockTripCard key={trip.id} trip={trip} /> : (<>
     <TravelPassDashboard
       trip={trip}
       pet={petForTrip}
@@ -1061,7 +1174,8 @@ function CurrentFlightTab({ userId }) {
       onSaveReturn={saveReturn}
       isMember={isMember}
     />
-  );
+    {!trip.free_trip ? <RefundCard key={`r-${trip.id}`} trip={trip} onRefunded={() => setTrip((t) => ({ ...t, paid: false, refunded_at: new Date().toISOString() }))} /> : null}
+  </>);
 
   return (
     <div>
@@ -1091,7 +1205,7 @@ function BillingTab({ userId, email }) {
   })(); }, [userId]);
   async function go(path, body) { setBusy(true); setErr(""); const { data: s } = await supabase.auth.getSession(); const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); if (r.ok && j.url) window.location.href = j.url; else { setErr(j.error || "Something went wrong. Please try again."); setBusy(false); } }
   const money = (c, cur) => c == null ? "" : `$${(c / 100).toFixed(2)} ${(cur || "usd").toUpperCase()}`;
-  const kindLabel = { pass: "Travel Pass", member_pass: "Travel Pass · member price", join: "Membership + Travel Pass", membership: "Membership", membership_renewal: "Membership renewal" };
+  const kindLabel = { pass: "Travel Pass", member_pass: "Travel Pass", join: "Pet Vault + Travel Pass", membership: "Pet Vault", membership_renewal: "Pet Vault renewal" };
   return (
     <div className="rounded-xl p-6 sm:p-8" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
       <div style={{ fontFamily: font.display, fontSize: 22, color: tokens.navy }} className="mb-2">Account</div>
@@ -1121,7 +1235,7 @@ function BillingTab({ userId, email }) {
         </> : <>
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mb-4">{memberRow?.status === "canceled" ? "Your membership has ended. " : ""}<b>{VAULT_NAME}</b> · {usd(P.member)}{P.memberUnit}. {VAULT_SUB} Plus {usd(P.memberPass)} Travel Passes. {MEMBERSHIP_TERMS}</p>
           <WithdrawalConsent renews checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} error={err} />
-          <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={() => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } trackBeginCheckout("membership"); go("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, marketing_opt_in: tips }); }} className="ppg-btn ppg-btn-primary">{JOIN_CTA}</button><button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Receipts and cards</button></div>
+          <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={() => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } trackBeginCheckout("membership"); go("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, ...renewalFields(true), marketing_opt_in: tips }); }} className="ppg-btn ppg-btn-primary">{JOIN_CTA}</button><button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Receipts and cards</button></div>
         </>}
       </div>
       <MarketingSettings onMarketingChange={setTips} />

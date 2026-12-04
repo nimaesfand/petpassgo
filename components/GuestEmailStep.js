@@ -10,11 +10,14 @@ import { MEMBERSHIP_TERMS } from "../lib/travelPassOffer";
 import { WITHDRAWAL_BLOCKED, rememberWithdrawalConsent } from "../lib/withdrawal";
 import MarketingOptIn from "./MarketingOptIn";
 import { KEEP_TOKEN_KEY } from "../lib/passportDraft";
+import { renewalFields } from "../lib/renewalTerms";
 
 // One small step before Stripe for signed-out buyers: email → Continue.
-// Existing accounts are sent to log in (members get the member price); new emails go to Stripe.
+// Existing accounts are sent to log in; new emails go to Stripe.
 // plan: "membership" | "pass" | "join". trip: assessment answers for passes.
-export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showConsent = true, showMarketing = true, marketingOptIn, onMarketingChange, defaultEmail = "", compact = false, keepToken = "", cta = "Continue" }) {
+// summary: optional [[label, amount], ...] price lines; the last one is the total (final checkout, B1.7).
+// signedIn + onSignedIn: the same review step for a signed-in buyer (no email field).
+export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showConsent = true, showMarketing = true, marketingOptIn, onMarketingChange, defaultEmail = "", compact = false, keepToken = "", cta = "Continue", summary = null, signedIn = false, onSignedIn = null }) {
   const [email, setEmail] = useState(defaultEmail);
   const [editEmail, setEditEmail] = useState(!defaultEmail);
   const [consent, setConsent] = useState(false);
@@ -29,8 +32,14 @@ export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showCo
     e.preventDefault();
     if (showConsent && !consent) { setErr(WITHDRAWAL_BLOCKED); return; }
     setBusy(true); setErr("");
+    const renew = plan !== "pass" ? renewalFields(consent) : {};
+    if (signedIn && onSignedIn) {
+      const e2 = await onSignedIn({ marketing_opt_in: tips, ...renew });
+      if (e2) { setErr(e2); setBusy(false); }
+      return;
+    }
     try { localStorage.setItem("petpassgo_marketing_opt_in", tips ? "1" : "0"); if (keepToken) localStorage.setItem(KEEP_TOKEN_KEY, keepToken); } catch {}
-    const r = await startGuestCheckout(plan, trip, cancelPath, email, { immediate_access_consent: true, marketing_opt_in: tips });
+    const r = await startGuestCheckout(plan, trip, cancelPath, email, { immediate_access_consent: true, marketing_opt_in: tips, ...renew });
     if (r.redirecting) return;
     setBusy(false);
     if (r.login) { rememberWithdrawalConsent(); setLogin({ member: r.member }); }
@@ -42,7 +51,7 @@ export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showCo
       if (plan === "membership") saveCheckoutIntent(login?.member ? null : "membership");
       else {
         localStorage.setItem("petpassgo_pending_trip", JSON.stringify(trip));
-        // Members buy just the pass at the member price; never a second membership.
+        // Members buy just the Travel Pass; never a second membership.
         localStorage.setItem("petpassgo_purchase_intent", login?.member ? "pass" : plan === "join" ? "join" : "pass");
       localStorage.setItem("petpassgo_marketing_opt_in", tips ? "1" : "0");
       }
@@ -65,7 +74,14 @@ export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showCo
         </>
       ) : (
         <form onSubmit={go} className="flex flex-col gap-3">
-          {editEmail ? (
+          {summary ? (
+            <dl className="rounded-xl px-4 py-3" style={{ background: "#fff", border: `1px solid ${tokens.line}`, fontFamily: font.body, fontSize: 15, color: tokens.ink, margin: 0 }}>
+              {summary.map(([k, v], i) => (
+                <div key={k} className={`flex justify-between gap-3 ${i ? "mt-1" : ""} ${i === summary.length - 1 && summary.length > 1 ? "pt-2 mt-2" : ""}`} style={i === summary.length - 1 && summary.length > 1 ? { borderTop: `1px solid ${tokens.line}`, fontWeight: 800, color: tokens.navy } : undefined}><dt>{k}</dt><dd style={{ margin: 0 }}>{v}</dd></div>
+              ))}
+            </dl>
+          ) : null}
+          {signedIn ? null : editEmail ? (
             <input type="email" required autoFocus={finePointer()} autoComplete="email" inputMode="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ fontFamily: font.body, border: `2px solid ${tokens.line}`, fontSize: 16, height: 52, lineHeight: "normal" }} className="rounded-xl px-4 outline-none" />
           ) : (
             <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3" style={{ background: tokens.sky, fontFamily: font.body, fontSize: 16, color: tokens.navy }}>
@@ -73,11 +89,10 @@ export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showCo
               <button type="button" onClick={() => setEditEmail(true)} style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}>Change</button>
             </div>
           )}
-          {compact ? null : plan === "membership" ? <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink, margin: 0 }}>{MEMBERSHIP_TERMS}</p> : <GuaranteeLine />}
           {showMarketing ? <MarketingOptIn checked={tips} onChange={setTips} /> : null}
+          {plan === "pass" ? (compact ? null : <GuaranteeLine />) : <p style={{ fontFamily: font.body, fontSize: compact ? 14 : 15.5, lineHeight: 1.45, color: compact ? tokens.muted : tokens.ink, margin: 0 }}>{MEMBERSHIP_TERMS}</p>}
           {showConsent ? <WithdrawalConsent short={compact} renews={plan !== "pass"} checked={consent} onChange={(v) => { setConsent(v); setErr(""); }} error={err} /> : (err ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp, margin: 0 }}>{err}</p> : null)}
           <button type="submit" disabled={busy} style={btn} className="btn-primary rounded-full py-3.5 text-[16px]">{busy ? "One moment…" : cta}</button>
-          {compact && plan !== "pass" ? <p className="text-center" style={{ fontFamily: font.body, fontSize: 14, lineHeight: 1.4, color: tokens.muted, margin: 0 }}>{usd(P.member)}/month. Cancel anytime in your account. You keep access through the month you paid.</p> : null}
           {onClose && <button type="button" onClick={onClose} className="py-1" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted, background: "none", border: "none" }}>Cancel</button>}
         </form>
       )}

@@ -5,6 +5,9 @@ import { routeAllowed } from "@/lib/airports";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
 import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
+import { RENEWAL_BLOCKED, renewalAccepted, RENEWAL_TERMS_VERSION } from "@/lib/renewalTerms";
+import { travelPassBlock, tripLabel } from "@/lib/tripEligibility";
+import { expireQuietly, recordRenewalConsent } from "@/lib/moneyServer";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +36,8 @@ async function handle(req) {
   // The 14-day withdrawal waiver only applies to EU/EEA/UK/Swiss buyers.
   const euUk = needsWithdrawalConsent(req);
   if (euUk && !consentAccepted(body)) return NextResponse.json({ error: WITHDRAWAL_BLOCKED }, { status: 400 });
+  // Both guest plans start Pet Vault: the ticked renewal box is required (B1.12).
+  if (!renewalAccepted(body)) return NextResponse.json({ error: RENEWAL_BLOCKED, renewal: RENEWAL_TERMS_VERSION }, { status: 400 });
   const trip = plan === "membership" ? null : cleanTrip(body?.trip);
   if (plan !== "membership" && !trip) return NextResponse.json({ error: "Please finish your trip details first." }, { status: 400 });
   if (trip && !routeAllowed(trip.origin, trip.destination)) return NextResponse.json({ error: "Trips are in the United States, Canada, and Mexico." }, { status: 400 });
@@ -53,9 +58,15 @@ async function handle(req) {
   if (rlErr) throw rlErr;
   if (!allowed) return NextResponse.json({ error: "Too many tries. Please wait a few minutes and try again." }, { status: 429 });
 
-  // Already has an account? Log in instead (members get the member price; no second membership).
+  // Already has an account? Log in instead (no second membership).
   const uid = await userIdByEmail(sb, email);
   if (uid) return NextResponse.json({ action: "login", member: await isMember(sb, uid) });
+
+  // Same server check as signed-in checkout: covered trips and past trips never reach Stripe.
+  if (trip) {
+    const block = await travelPassBlock(sb, trip);
+    if (block) return NextResponse.json({ error: block.error, included: !!block.included, past: !!block.past }, { status: block.status });
+  }
 
   const { data: row, error } = await sb.from("guest_checkouts").insert({ plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true }).select("id").single();
   if (error) throw error;
@@ -70,7 +81,7 @@ async function handle(req) {
     custom_fields: NAME_FIELDS,
     success_url: `${base}/welcome?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}${cancelPath}`,
-    allow_promotion_codes: true,
+    allow_promotion_codes: false,
   };
   if (plan === "pass") {
     Object.assign(params, {
@@ -86,12 +97,21 @@ async function handle(req) {
     Object.assign(params, {
       mode: "subscription",
       line_items: items,
-      subscription_data: { metadata: { guest_checkout_id: row.id, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
-      custom_text: { submit: { message: "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime in your PetPassGo account." } },
+      subscription_data: {
+        description: plan === "join" ? `Pet Vault + Travel Pass · ${tripLabel(trip)}` : "Pet Vault",
+        metadata: { guest_checkout_id: row.id, renew_consent_at: new Date().toISOString(), renew_terms: RENEWAL_TERMS_VERSION, ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) },
+      },
+      custom_text: { submit: { message: "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime online in your PetPassGo account." } },
       payment_method_data: { allow_redisplay: "always" },
     });
   }
   const session = await stripe().checkout.sessions.create(params);
+  try {
+    await recordRenewalConsent(sb, { req, guestCheckoutId: row.id, email, plan, sessionId: session.id });
+  } catch (e) {
+    await expireQuietly(session.id);
+    throw e;
+  }
   await sb.from("guest_checkouts").update({ stripe_checkout_session_id: session.id }).eq("id", row.id);
   if (consent) await attachConsentSession(sb, consent.id, session.id);
   return NextResponse.json({ action: "checkout", url: session.url });
