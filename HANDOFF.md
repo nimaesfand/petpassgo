@@ -2523,6 +2523,65 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-04 (2:50am PT): SISQO TEST of the Mexico signature wording (56de806) and Stage 1 Money (stage1-money, 7b515df)
+Test and review only. No code changed. Test account: 6dpq5mtb+s1test@mail.grokbot.com (agent inbox), never Nima's or Jessica's. It was deleted afterwards, with its one test trip and step rows. No payment was made.
+
+**1. Mexico signature wording: PASS (data level; not seen in a browser).**
+Exact live text, read as the signed-in test account through the same server call the paid trip page uses (`get_trip_requirements` on a paid dog trip LAX to CUN), card a8376390-c5e3-47bf-968f-394c1b36a065, "Mexico: New World Screwworm inspection certificate required":
+"...Airlines check it at the counter, and SENASICA checks it on arrival. Ask your vet to sign it by hand in blue ink. Mexico doesn't accept digital signatures, and your dog could be held at the border. Even if your vet sends you a digital copy, bring the printed copy signed in ink."
+- Word for word against Claude's HANDOFF sentence: identical (checked by exact string match, straight apostrophes).
+- Against the approved intent: signs by hand in blue ink: yes. Digital signature not accepted: yes. Dog could be held at the border: yes. Bring the printed copy signed in ink even with a digital copy: yes. Four short sentences, plain, one instruction each. Not confusing.
+- Copy rules: no "Start free", no "official", no source or citation link inside the sentence.
+- app/mexico/page.js (certificate step, on main) has the same sentence; the commit changed only that line and HANDOFF. No other Mexico card has ink or signature wording; the return-certificate card still says "Bring the paper certificate."
+- Not verifiable here: how the card looks on screen (no browser), and the sentence on the public /mexico page (it shows step titles only, as before).
+- Extra, not elevated: the card still shows a "aphis.usda.gov · checked" source link; that is bug 53 (Stage 6), not part of this fix.
+
+**2. Stage 1 (Money) on the preview: mostly NOT RUN. What blocked it, and what I could check.**
+Blocked: the preview https://petpassgo-mic9mssxc-nimaesfand-5208.vercel.app is behind Vercel Authentication (HTTP 302, "Protected by Vercel Authentication"). The Vercel connector here is refused for team nimaesfand-5208 (403), so no share link. I have no Stripe test key, and the Stripe-hosted page (card 4242) needs a real browser. I did not try to get around the protection. So tests 1-9 and 13 were not run on the preview.
+What I did instead, against the shared database (test rows only) and the branch code:
+
+| Test | Result | Evidence |
+|---|---|---|
+| 1, 2 (included trip: no $14.99, no Stripe) | NOT RUN on preview. Code OK | `travelPassBlock` runs before Stripe in checkout (409 "This trip is included in Pet Vault."); `/api/trip-eligibility` uses the same check |
+| 3 (two tabs, one payment) | NOT RUN. Code OK | trip idempotency key, other open sessions expired, webhook marks only an unpaid trip, `refundDuplicate` refunds in full with an email |
+| 4 (refund in Stripe shows "Refunded") | NOT RUN. Code OK | `charge.refunded` handled; needs Nima to add the event first |
+| 5, 6 (prices, one subscription for members) | NOT RUN. Code OK | "Requires Pet Vault", $21.98 only in the final review and button, member sees $14.99 one-time |
+| 7, 8 (consent box, emails) | NOT RUN. Code OK | server refuses a Pet Vault checkout without the tick; consent stored before payment; `renewal_consents` has 0 rows and a customer account gets "permission denied" to read or insert |
+| 9 (past date) | NOT RUN. Code OK | `tripIsPastDate` refuses before Stripe |
+| 10 / test 11 (refund with no steps) | NOT RUN end to end. DB part PASS | marking only DOT-titled rows left `pass_prep_started_at` empty |
+| 10 / test 12 (non-DOT step, then Undo) | PASS at DB level | step done set `pass_prep_started_at` once (10:26:42Z); Undo kept it; marking again kept the same time; a customer cannot update `trips` (permission denied), so cannot clear it or set `refunded_at` |
+| 10 / test 12a (DOT form only) | **FAIL** | "DOT Service Animal Air Travel Form" and "DOT Relief Attestation Form" did not start prep, but "Submit the DOT Service Animal form, ideally 48 hours before departure" (Hawaiian) did, and `prepFound` uses the same `^DOT ` title test, so the refund screen would also refuse |
+| 11 (promo field, flight box) | Code PASS | `allow_promotion_codes: false` in both routes; flight lookup returns "not configured" unless NEXT_PUBLIC_FLIGHT_LOOKUPS=on |
+| 12 (no "member price"/"savings") | Code PASS | none in app, components or lib; "$21.98" only in the final review, button, an analytics constant, and the Terms line Claude left for Stage 6 |
+
+**FAIL detail (12a, D2/C2/A18: DOT forms never count).** 7 airline-specific DOT rows have titles that don't start with "DOT ": American "Submit the DOT service animal form to American", Frontier, Hawaiian, Southwest "Bring the DOT service animal form...", Sun Country, United "Tell United about your service dog... add the DOT form", Aer Lingus. On a paid service-dog Travel Pass trip (e.g. LAX to HNL), marking any of them done would start preparation and lose the refund.
+
+**Claude's answers to my three review points:**
+1. `pass_prep_started_at` recorded once, Undo doesn't restart a refund: PASS (verified). DOT-only vs pass step: FAIL for the 7 rows above.
+2. Tests 81 and 81a stay in Stage 5: PASS. The branch has no change flow (26 files, none for flight changes).
+3. No rule-source citation links in customer copy: PASS. The branch diff adds no source or "official" links. The existing "Official source" fallback is still there (bug 53, Stage 6).
+
+**D15 check (migrations shown before applying): FLAG for Nima.** Migration `20261204101215 stage1_money` is applied to the shared database. Nima approved the two listed changes (renewal_consents; three trips columns). The migration also contains two things the approved plan did not list: the trigger `trip_step_marks_prep` on `trip_requirement_status`, and a rewritten `trips_guard_paid` function. Claude disclosed them in HANDOFF, but after applying. Nothing is wrong with them that I found (the trigger is security definer with execute revoked, and the guard works), but Nima should confirm or reject them.
+
+**Other points (not elevated):**
+- Spec A18/B1.5 say "before departure". The code refuses a refund on the travel day itself ("until the day before you travel"), and `tripIsPastDate` allows checkout on the travel day. Either match the spec or Nima confirms "day before".
+- Two checkouts created at the same moment can each expire the other; nobody can pay twice, but neither tab works until retried.
+- Every non-DOT step on a pass trip counts as preparation (Claude noted this). The refund card warns that marking a step done counts.
+
+**Paste block for Claude:**
+```
+Sisqo's test of Stage 1 (Dec 4, 2:50am PT). The Mexico wording PASSES word for word. Stage 1: one FAIL, one flag. The rest was checked in code and the database only, because the preview is behind Vercel login.
+1. FAIL, test 12a: the DOT exclusion tests the title with ^DOT (SQL trigger and prepFound). Seven airline DOT rows don't start with "DOT ": American "Submit the DOT service animal form to American", Frontier "Submit the DOT Service Animal Air Transportation Form...", Hawaiian "Submit the DOT Service Animal form, ideally 48 hours...", Southwest "Bring the DOT service animal form to the counter or gate", Sun Country "Submit the DOT form 48 hours ahead...", United "Tell United about your service dog... add the DOT form in Trip details", Aer Lingus "...U.S. trips need DOT forms 48 hours ahead". Marking one of them done on a paid pass trip started preparation (I tested the Hawaiian row on a test trip). Make every DOT-form step, main and airline-specific, never count, in both the trigger and prepFound, using the same DOT test the app already uses elsewhere (the card's dot flag), not the title. This needs a changed database function, so show Nima the SQL before applying it (D15).
+2. D15 flag for Nima: migration stage1_money also applied the trip_step_marks_prep trigger and the trips_guard_paid rewrite, which were not in the approved plan. Ask Nima to confirm them. Put the SQL for any later change in front of him before applying.
+3. Spec A18/B1.5 say refund "before departure". Your code and card say "until the day before you travel". Either change it to the travel day (before departure) or ask Nima to confirm the day-before rule.
+After fixing, tell Sisqo. Retest of the preview needs Nima to let us in (see below).
+```
+
+**What needs a real browser or Nima's access (for the rest of tests 1-9, 13):**
+- Preview access: Nima authorizes the Vercel connection for team nimaesfand-5208 (or sends a share link, or opens preview protection for the test).
+- A browser agent to run the Stripe test card 4242 4242 4242 4242 flows on that preview with a 6dpq5mtb+ test account (checkout pages, two-tab test 3, cancel/confirmation emails 8, Stripe product names).
+- Nima's two Stripe steps (add `charge.refunded`; portal retention offers) before tests 4 and 8.
+
 ### 2026-12-04 (1:45am PT): SISQO ads-readiness check of the live site (no code changes)
 Read-only check of www.petpassgo.com for Nima's question: can customers start using the tools we have, as the site is right now, if ads go live. No code changes. No payment. No Nima or Jessica accounts. One unpaid guest checkout session was opened to reach Stripe, then the guest_checkouts test row was deleted.
 
