@@ -2523,6 +2523,89 @@ Ready for testing.
 
 ## Sisqo review and test results
 
+### 2026-12-10 (about 12:15pm PT): SISQO PET VAULT REDESIGN BRIEF for Claude (Phase 2 prep). Research and plan only. No code changed.
+Nima asked for prep while Claude is unavailable. This is the copy-paste block he passes to Claude when it is back. It respects the stage order: Stage 1 12a first, Stages 2 to 7 next, Phase 2 only after Nima signs off Phase 1.
+
+PET VAULT REDESIGN BRIEF FOR CLAUDE (Phase 2 prep from Sisqo, Dec 10, 2026)
+Status: plan and research only. Nothing here is approved for building. No code, database, Vercel or Stripe change was made.
+
+0. ORDER OF WORK (unchanged)
+1) Phase 1 comes first. Stage 1 still has the open FAIL 12a: the DOT exclusion matches step titles with ^DOT, which misses seven airline steps (American, Frontier, Hawaiian, Southwest, Sun Country, United, Aer Lingus). Use the card's dot flag in both the trip_step_marks_prep trigger and prepFound. Show Nima the SQL before it is applied (D15). The other Dec 4 Stage 1 items stay open too: the D15 flag on the two changes already applied without approval, Nima's refund-wording choice, the Stripe charge.refunded event, and preview access for Sisqo's retest.
+2) Then Stages 2, 3, 4, 5, 6 and 7, in the spec's order (spec 9f12a6b). Phase 2 (spec section F) starts only after Stage 7 passes and Nima signs off Phase 1.
+3) Phase 2 starts as a plan, not code. Put a dated plan at the top of "Claude updates" ending "Ready for review.", with mockups in design/mockups. Sisqo reviews, Nima decides, then you build. Any SQL or migration is shown to Nima before it is applied (D15).
+4) Build this on top of Stage 3, not around it. Every screen must read the single membership state (B3.1: Active, Grace, Ended, Deleted) and behave as B3 says. Do not build a second set of rules.
+
+1. WHAT THE REDESIGN MUST KEEP (Phase 1 spec decisions, do not reopen)
+- 10 MB per uploaded document, message "Use a file under 10 MB." (A21). Today the smart import (components/VetImport.js and app/api/vet-import/route.js) stops at 6 MB. One limit everywhere; check this in Stage 3.
+- Household member access is deferred (A22). Do not build or hint at it.
+- Printed tag sheet keeps "Digital pet ID. Not a government ID." (D4). Do not add that line elsewhere.
+- Reminders: documents, vaccines and letters email 30 days and 7 days before expiry (B6.3, D10). Today vaccines and letters send only the 30-day email (app/api/cron/reminders/route.js). That gap is Stage 3 (test 38a), not Phase 2.
+- Vets and pet stores near arrival stay hidden until the lookup works (D11).
+- "Confirmed by your vet" only on a record a vet actually confirmed (D12). Never "Vet Verified", "Gate Ready", "Bring Me Home tag".
+- "Connect my vet" is not enabled. Do not show it.
+- Pet-level airline share link: short-lived, gated by membership, never marketed as its own feature (D14, A24). Travel Day View is optional and built only if a usability test shows it is easier (spec B9, F).
+- Pet Vault $6.99 a month and Travel Pass $14.99 split as the spec says. No Wallet hints until Wallet launches (B10). No "coming soon": a feature that does not work yet is hidden.
+- Ended membership: records view and download only, passport INACTIVE, Nima's exact message (A12), QR and lost-pet tools keep working (A14).
+
+2. GOAL
+A Vault that is very nice, very useful, easy and friendly. The feeling to sell: no worry at the counter or the gate, and pride in how it looks. An owner should answer "is Benny's paperwork current?" in two seconds, add a record in under thirty, and share proof in one tap.
+
+3. WHAT EXISTS TODAY (main at ccbceca)
+- app/account/page.js: four top tabs (Home, My Trips, My Pets, Account); PetCard (about lines 126-508) with five pet tabs (Passport, Health, Docs, Lost, About); mobile bottom bar (components/MobileBottomNav.js: Home, Travel, Passport, Health, More=Billing). Docs, Lost and About are not on the bottom bar.
+- Two places for records: Health tab "Vaccines & records" (HealthPassport in components/PetIdV2.js, table pet_health_records, smart import via VetImport) and Docs tab (components/PetDocumentsCard.js, table documents, manual type and dates).
+- Sharing in three places: Share records email (components/ShareRecordsSheet.js, app/api/share-records), Care Card link (ShareCard in PetIdV2.js, app/api/pet-share), airline travel-mode page (app/check/[token]).
+- components/pets/PetHero.js: the ring shows profile completeness (photo, breed, weight, vet...), and "Next:" only ever asks for those profile fields (weight in the Nov test). It never asks for a missing or expiring rabies record.
+- Errors and deletes use alert() and window.confirm(). No service worker or web manifest, so nothing works offline.
+- Live data check (Dec 10, aggregates only): 10 pets, 7 owners, 7 passports issued, 0 uploaded documents, 5 vaccine records, 0 confirmed by a vet. Pre-launch and small, so read it as a hint only.
+
+4. WHAT TO BUILD, IN PRIORITY ORDER
+[S] = inside the approved spec (Phase 2 scope F or a Phase 1 decision). [N] = new idea, build only after Nima says yes.
+1. [S] One shelf per pet. Show vaccine records and uploaded files in one Records list, each record with its date, status and attached file. Do the merge in the screen first. If linking a file to a record needs a new column, write the SQL, show Nima, wait.
+2. [S] Photo-first Add a record. One Add button: take a photo, choose a photo, or choose a PDF. Read it, show what was read for the owner to check, save and file it. Pick the type automatically, owner can change it. If reading is unavailable, open the manual form quietly. No "isn't available yet" wording.
+3. [S] Status at a glance. A sentence at the top of each pet (current, or what is running out and when) and a row of the key records with a colour AND a word (Current, Renew soon, Expired, Missing). The ring measures records, not profile fields. "Next:" puts expiring or missing records ahead of weight.
+4. [S] One navigation. A Vault home with a card per pet showing that sentence, then pet, then shelves. Same names on phone and desktop. Lost pet reachable in one tap from the pet header in every state.
+5. [S] Reminders you can see. A "Coming up" list of every date, which ones block the trip (the buildUrgencyItems logic in lib/petExtras.js already finds them), and plain words on when we will email (30 and 7 days before).
+6. [S] One Share sheet. Vet or groomer, sitter, airline. Keep email files, the Care Card link and the airline link, but ask "who is this for?" first. Show what they will see and a "Stop sharing" button.
+7. [S] Mobile-first and calm. Thumb-reach Add button, 48 px targets, bottom sheets instead of alert() and confirm(), undo after delete. Check at 360 px width.
+8. [S] Warm first run and empty states. After the passport maker, three steps: rabies certificate, vet, microchip (reuse ActivationChecklist). Copy sells the feeling.
+9. [S] Role-aware shelves. Benny (service dog): DOT form, training. Luna (ESA): housing letter, lease renewal. Milo (regular pet): the plain shelf.
+10. [S, only if a usability test shows it is easier] Travel Day button on the trip page (spec B9, F).
+11. [N] Travel-day offline pack: an installable page that keeps a read-only copy of the key documents on the phone and clears on sign-out.
+12. [N] Trust panel: "Private to you" line near uploads, share activity (views, last viewed, switch off), optional extra lock for documents. Wording needs Nima's approval (D16 spirit).
+13. [N] QR for a share link and a downloadable records PDF from the app (today the PDF only goes out by email).
+14. [N] Two due dates for one vaccine (the vet's yearly date and a kennel's six-month rule).
+Not in this brief: Connect my vet, household access, Wallet, vets and stores near arrival, forwarding vet emails (Nima's Nov 25 Later idea).
+
+5. SCREENS (build order follows section 4)
+- Vault home: greeting, one card per pet (photo, name, status sentence, next date), "Coming up" strip, Add pet. Empty: a passport-maker call to action.
+- Pet profile: header with photo, status sentence, three buttons (Add a record, Share, Report lost). Shelves: Records, Passport and ID, Lost pet, About. Role shelves appear only when they apply.
+- Records: filter chips (All, Vaccines, Health, Travel forms, Letters), one row per record (name, date, colour+word status, file icon), tap opens the file. Sticky Add button.
+- Add a record: capture, "reading it", review (editable fields, expiry date large), save. Failures say what to do next, inline.
+- Share and travel mode: pick audience, pick what to include, get link / email / QR (N) / PDF (N), see active shares, stop sharing.
+- Reminders: "Coming up" list, per-pet and per-date, with the email schedule in words and an opt-out that matches document_reminders.
+
+6. COPY (Nima's rules)
+Persuasive and emotional: sell no worry at the gate and pride in how it looks, not feature lists. Never "free" to pet owners (only the name "Free Trip Assessment"). Trip buttons say "Check your trip". No source or citation links. Never "official", "certified", "registered", "approved". Never mention US Dog Registry. Starting lines for Nima to edit (dates and names are placeholders):
+- Pet status, all current: "Benny's papers are current. Next to renew: rabies, [date]."
+- Pet status, needs care: "Luna's rabies certificate runs out [date]. Renew it now and the counter stays easy."
+- Empty Records: "Add Luna's rabies certificate once. Never dig through email at the counter again."
+- Add a record: "Take a photo. We read it, you check it, it's filed."
+- Share: "Show them the proof in one tap."
+- Privacy line: "Private to you until you decide to share it."
+- Reminders: "We'll nudge you a month ahead, and again a week ahead."
+- Pride line on the passport: "Benny's passport, looking sharp."
+- Offline pack (only if approved): "Saved to this phone, ready for the airport."
+
+7. DONE WHEN (Sisqo checks these only; anything else goes to the Later list)
+a) A pet's status sentence matches its records at 360 px and at desktop width, in Active, Grace and Ended states.
+b) A photo of a rabies certificate becomes a filed record in under 30 seconds with the owner checking it; an 11 MB file is refused with the exact message.
+c) Health and Docs no longer hold the same certificate twice.
+d) Share sheet creates, shows and stops each kind of share; an Ended account cannot create one (B3.7).
+e) No banned wording (section 1 and 6) anywhere in the Vault.
+
+8. NEEDS NIMA BEFORE BUILD
+Yes or no on items 11, 12, 13 and 14, plus approval of the sample copy and of any SQL.
+
 ### 2026-12-04 (2:50am PT): SISQO TEST of the Mexico signature wording (56de806) and Stage 1 Money (stage1-money, 7b515df)
 Test and review only. No code changed. Test account: 6dpq5mtb+s1test@mail.grokbot.com (agent inbox), never Nima's or Jessica's. It was deleted afterwards, with its one test trip and step rows. No payment was made.
 
