@@ -2585,7 +2585,7 @@ Not in this brief: Connect my vet, household access, Wallet, vets and stores nea
 - Reminders: "Coming up" list, per-pet and per-date, with the email schedule in words and an opt-out that matches document_reminders.
 
 6. COPY (Nima's rules)
-Persuasive and emotional: sell no worry at the gate and pride in how it looks, not feature lists. Never "free" to pet owners (only the name "Free Trip Assessment"). Trip buttons say "Check your trip". No source or citation links. Never "official", "certified", "registered", "approved". Never mention US Dog Registry. Starting lines for Nima to edit (dates and names are placeholders):
+Persuasive and emotional: sell no worry at the gate and pride in how it looks, not feature lists. Never "free" to pet owners (only the name "Free Trip Assessment"). Trip buttons say "Check your trip". No source or citation links. Never "official", "certified", "registered", "approved". Starting lines for Nima to edit (dates and names are placeholders):
 - Pet status, all current: "Benny's papers are current. Next to renew: rabies, [date]."
 - Pet status, needs care: "Luna's rabies certificate runs out [date]. Renew it now and the counter stays easy."
 - Empty Records: "Add Luna's rabies certificate once. Never dig through email at the counter again."
