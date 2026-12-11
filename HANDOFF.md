@@ -22,6 +22,189 @@ Testing rules: Sisqo never changes code, never completes a real payment (Stripe 
 
 Newest entries go at the top of each section.
 
+## Current handoff: START HERE (Sisqo, Dec 10, 2026, about 5:40 PM PT)
+
+Claude: read this section first. It is complete on its own, so you don't need the chat history. Everything older below is history.
+
+**This is not authorization to implement.** Nima approved the Pet Vault *direction and plan* (Dec 10). He has not approved building anything. Do not start any stage until Nima explicitly approves that stage's plan in HANDOFF.md.
+
+### 1. Repository state (when this was written)
+- This entry lives on branch `docs/pet-vault-handoff-2026-12-10`, opened as a pull request against `main`. It isn't merged, because a push to `main` can start a production deploy, and Nima said no deployments. If Vercel builds a preview for the branch, that's expected and harmless (docs only). Nima merges when he chooses.
+- Branch base: `main` at 6cf7509 ("HANDOFF: trim one sentence from my own Dec 10 Vault brief entry"). Working tree was clean before this commit. The commit changes only HANDOFF.md, CLAUDE.md and docs/pet-vault-blueprint-2026-12-10.md.
+- Other open work: `stage1-money` at 7b515df (Stage 1 Money, NOT merged; open FAIL 12a and a D15 flag, see section 9). PR #70 (711579b) is stale.
+- Production commit: **not confirmed.** The Vercel connector returned 403 for Sisqo. GitHub statuses show the last "Deployment has completed" on 56de806 (Dec 4, 2:18 AM PT), and later commits show "Canceled by Ignored Build Step" (docs only). So live findings are tied to an inferred 56de806, not a confirmed SHA.
+
+### 2. Approved spec
+- Phase 1 joint spec, approved by Nima Dec 2, 12:36 PM PT ("Go for it"): commit **f16b322**, file `docs/phase-1-joint-spec-2026-12-01.txt`. Its content is the same as 9f12a6b except the status paragraph.
+- Stages: 0 Approvals · 1 Money (bugs 1–8, tests 1–13a) · 2 Eligibility (9–13, 55) · 3 Membership states, retention and safety (14–26, 54, 56; tests 30–51) · 4 Electronic DOT signing (27–29; tests 52–71) · 5 Flight checker (30–35) · 6 Copy, FAQ, Terms, emails (36–43, 51–53, 57; tests 85–90) · 7 Remaining trip bugs and full regression (44–49; tests 91–97k) · Phase F (visual and usability) only after Stage 7 passes and Nima signs off Phase 1.
+- Gates: one stage at a time, in order. For each stage: a dated plan ending "Ready for review." → Sisqo review → Nima's explicit approval → build on a branch and preview → Sisqo retests the stage's numbered tests → Nima signs off → merge. Every existing numbered test is kept.
+
+### 3. Settled decisions (do not reopen)
+- D1–D21 and A1–A26 in the spec, as approved. Highlights: D4 (the printed tag sheet keeps "Digital pet ID. Not a government ID."; that note appears nowhere new), D5 (comps), D10 (reminders 30 and 7 days), D11 (vets near arrival hidden), D12 ("Confirmed by your vet" only on records a vet confirmed), D14 (travel-mode share link is Pet Vault only), D15 (every SQL statement is shown to Nima before it runs), D16 (Nima approves wording).
+- Copy rules: no "free" except "Free Trip Assessment" (plus the exceptions in CLAUDE.md); trip-check buttons say "Check your trip"; no "coming soon"; never "official", "certified", "registered" or "approved"; never "Vet Verified", "Gate Ready" or "Bring Me Home tag"; no Wallet hints; never mention USDR. No new promises.
+- Navigation (approved Dec 10, pt626u and pt628u): four tabs **Home · Pets · Trips · Account**, the same on desktop and phone, one nav per device. Each pet's information lives inside Pets (Passport & ID · Health & Records · Sharing · If Lost · About). A simpler Home (one Today card, pet cards, quick actions). Account with Membership first. Functionality and payment work stays separate from visual work. This is Phase F, after Stage 7.
+- Deferred and hidden: vets near arrival (until business partnerships exist), household access (A22), Wallet passes, and Connect My Vet (separate from "Send to my vet").
+
+### 4. Verified vs planned
+Verified working end to end (Sisqo, Dec 10, live site, test accounts):
+- Passport maker for a new customer, the 'passport is ready' email and the keep link
+- Documents: upload, view, delete
+- Add a second pet, edit it, remove it
+- Report lost and turn it off
+
+Everything else is NOT verified as working:
+- [partially working] QR tag PDF download
+- [partially working] Message the owner (finder relay)
+- [screen/page verified, action not tested] Pet Vault sales page ($6.99 explanation)
+- [screen/page verified, action not tested] Keep page paywall and checkout
+- [screen/page verified, action not tested] Home dashboard
+- [screen/page verified, action not tested] Pet passport card, print page, public page
+- [broken] 'Passport ready' badge
+- [partially working] 'Next:' prompt
+- [screen/page verified, action not tested] Health: records list and Add a record
+- [screen/page verified, action not tested] Smart import ('Scan a vet record')
+- [screen/page verified, action not tested] Vet verification ('Send to my vet')
+- [screen/page verified, action not tested] Share records (send by email)
+- [broken] Sent-records history
+- [screen/page verified, action not tested] Care card for sitters
+- [partially working] Emergency contact
+- [screen/page verified, action not tested] Lost flyer maker
+- [partially working] Reminder emails (documents 30 and 7 days)
+- [partially working] Vaccine and letter reminders
+- [screen/page verified, action not tested] Coming up visit reminder
+- [screen/page verified, action not tested] My Trips: trip, steps, fee, carrier
+- [partially working] My Trips empty state (Travel Pass wording)
+- [partially working] Service-dog DOT form
+- [partially working] Account: membership, receipts, cancel
+- [partially working] Navigation and scrolling
+- [screen/page verified, action not tested] Signed-in account that never had a membership (+firstrun)
+- [not built or disabled] Wallet passes
+- [not built or disabled] Connect My Vet
+- [not built or disabled] Vets near arrival
+- [not built or disabled] Grace period, INACTIVE passport, 12-month retention and deletion, Delete my account, export
+
+Planned (nothing below is built): the phased plan in section 7.
+
+### 5. Outstanding bugs, by priority
+- P1 (gate): Stage 1 FAIL 12a on stage1-money; D15 flag on the stage1_money migration.
+- P1 (Stage 3): bugs 14, 15 (/verify), 16 and 21 (ended members), 17 and 26 (lost tools, finder messages), 18 (no emergency-contact field), 19 (reminders after end), 20, 22, 56 (trip access, share link), 23 (no grace), 24 and 54 (comps), 25 (public-page rule); test 48 (one 10 MB limit; smart import caps at 6 MB); test 38a (vaccine reminders at 7 days); test 32 (cancel "Ends [date]").
+- P1 (Stage 4): bugs 27–29 (DOT signing).
+- P1 (Stage 6): bugs 37, 39, 40, 42 copy; the QR tag PDF lacks the D4 line (C6); the "vet-verified" card wording (C7); Terms, Privacy and FAQ (C8).
+- P1 (Stage 7): record_sends 403 on every My Pets load (E5, needs SQL-1); vets near arrival showing live (bug 47, E1); "Scan a vet record" and "Send to my vet" have never completed end to end (E6).
+- P2: bugs 48, 49 (E2, E3); 'coming soon' strings (C4); accessibility (F7); not in spec, so Nima assigns: the "Passport ready" badge (B1), the "Next:" prompt (B2), the pet_notices read while Connect My Vet is off (B5).
+
+### 6. Where the plan and package live
+- Blueprint, full detail (every item with problem, desired experience, files, dependencies, spec refs, tests, SQL, screenshot and mockup IDs): **docs/pet-vault-blueprint-2026-12-10.md** in this branch.
+- Nima holds the screenshot and mockup PDF (pet-vault-screens-and-mockups-2026-12-10-v2.pdf, 115 pages) and the review ZIP (pet-vault-review-package-2026-12-10-v2.zip). They're too big for the repo. The blueprint's section 13 lists every screenshot ID.
+- Sisqo's Page with the same content: https://cursor.com/canvas/store-33501527-be03-4cd9-9b1e-2c280bc453ca/1a8bd485-141a-4bc3-a4d5-831acb462b5d
+
+### 7. Stages, files and acceptance tests (Pet Vault items)
+**Phase A: Membership states, retention and safety (Stage 3 only).** When: Stage 3, after Stages 1 and 2 pass and Nima approves the Stage 3 plan. stage1-money (7b515df) is fixed (12a), reviewed and merged first.
+- A1 (Stage 3) /verify follows membership. Files: app/verify/page.js, the one membership-state server function (B3.1). Tests: 35, 42, 44. Depends on: B3.1 state function. SQL: none expected.
+- A2 (Stage 3) Ended members: read-only Vault for 12 months. Files: lib/access.js (usePetAccess), app/account/page.js, components/pets/PetHero.js, app/account/passport/print/page.js. Tests: 33, 34, 36. Depends on: A1. SQL: none expected.
+- A3 (Stage 3) QR, lost tools and finder messages in every state. Files: components/LostPanel.js, app/lost-flyer/page.js, app/id/[petId]/page.js, components/account/HomeParts.js. Tests: 37, 50 (97d is re-run in the Stage 7 regression). Depends on: A1. SQL: Possibly, if the finder_messages read rule changes (show Nima first, D15).
+- A4 (Stage 3) Reminders stop at the end, except lost-pet alerts. Files: app/api/cron/reminders/route.js. Tests: 38. Depends on: A1. SQL: none.
+- A5 (Stage 3) Travel Pass trip access and the share link. Files: lib/access.js, lib/tripAccess.js, app/check/[token]/page.js, app/account/page.js. Tests: 39, 40, 41. Depends on: A1. SQL: Maybe for link expiry (D15).
+- A6 (Stage 3) 7-day grace after a failed card. Files: lib/stripeServer.js, supabase is_member(), lib/access.js. Tests: 30, 31. Depends on: Stage 1 merged (stage1-money) and Stripe test mode with a test clock on the preview. Open check from the spec: Stripe's retry schedule must fit inside the 7 days (B3.3). SQL: Likely (is_member function change, D15).
+- A7 (Stage 3) Comp accounts. Files: app/account/page.js (billing block), admin grant page, comp_emails path. Tests: 47, 47a. Depends on: —. SQL: Yes (audit and end date; D15).
+- A8 (Stage 3) Public-page access rule matches the app. Files: app/id/[petId]/page.js, lib/access.js, the SQL access function (shown to Nima first). Tests: 51. Depends on: A1. SQL: Yes (D15), shown to Nima before it runs.
+- A9 (Stage 3) Emergency contact field in the pet's details. Files: app/account/page.js (Edit details), app/id/[petId]/page.js, pets table column if missing (SQL to Nima). Tests: 49. Depends on: —. SQL: Maybe, only if a column is missing (D15).
+- A10 (Stage 3) 12-month retention, warning emails, scheduled deletion and the minimal QR profile. Files: a scheduled job (app/api/cron/*), app/id/[petId]/page.js, app/verify/*. Tests: 43, 44, 44a, 44b. Depends on: A1, A2, A3. SQL: Yes (D15).
+- A11 (Stage 3) 'Delete my account'. Files: app/account/page.js (Account), a server route. Tests: 45. Depends on: A10. SQL: Yes (D15).
+- A12 (Stage 3) Export on request. Files: app/account/page.js, a server route, lib/recordsPdf.js. Tests: 46, 46a. Depends on: —. SQL: Maybe (D15).
+- A13 (Stage 3) One 10 MB upload limit with 'Use a file under 10 MB.'. Files: app/api/vet-import/route.js, components/VetImport.js, components/PetDocumentsCard.js. Tests: 48. Depends on: —. SQL: No.
+- A14 (Stage 3) Vaccine and letter reminders at 30 and 7 days. Files: app/api/cron/reminders/route.js. Tests: 38a. Depends on: A4. SQL: none.
+- A15 (Stage 3) Cancel: 'Ends [date]' banner and email. Files: app/account/page.js, app/api/stripe/webhook. Tests: 32. Depends on: Stage 1 merged; Stripe test mode on the preview. SQL: No.
+
+**Phase D: Service-dog DOT form.** When: Stage 4.
+- D1 (Stage 4) Electronic signing, stored, in the pet's records. Files: app/api/dot-form/route.js, lib/dotForm.js, components/pets/TrainingCard.js, components/ServiceAnimalTrack.js. Tests: 52–71 (Vault-facing: 66, 70, 71). Depends on: Stage 3. SQL: Yes (dot_form_signatures, D15).
+
+**Phase C: Truthful Vault copy.** When: Stage 6 (copy only, Vault surfaces only; Nima approves wording, D16).
+- C1 (Stage 6) Remove 'Vet Verified records', 'Gate Ready', 'Bring Me Home tag'. Files: app/api/passport-draft/route.js, components/passport/BennyGuide.js, components/pets/TrainingCard.js. Tests: 85, 88. Depends on: —. SQL: none.
+- C2 (Stage 6) No Wallet hints. Files: components/PassportReveal.js. Tests: 85. Depends on: —. SQL: none.
+- C3 (Stage 6) 'official DOT form' and the in-app not-a-government note. Files: components/ServiceAnimalTrack.js, the passport tab component. Tests: 85, 89. Depends on: —. SQL: none.
+- C4 (Stage 6) No 'Coming soon' strings. Files: components/VetConnectCard.js, WalletButtons. Tests: 85. Depends on: —. SQL: none.
+- C5 (Stage 6) Travel Pass wording in the Vault. Files: app/account/page.js:1032, components/TravelPassDashboard.js. Tests: 85, 86, 87a. Depends on: —. SQL: none.
+- C6 (Stage 6) QR tag PDF prints 'Digital pet ID. Not a government ID.' (required fix). Files: lib/tagPdf.js (draw the line under the header, lines 53–55), app/api/tag-pdf/route.js (unchanged), components/pets/TagSheet.js:73 (source wording). Tests: New lettered test, number for Nima to assign: as a 6dpq5mtb+<tag> test account, open /account/tags, click 'Download print-ready PDF', then run: pdftotext <file>.pdf - | grep -cF 'Digital pet ID. Not a government ID.'  → prints 1 (exit code 0). Also check that the QR codes still decode to /id/<slug> (the same as today's pass). Re-run in the Stage 7 regression.. Depends on: —. SQL: No.
+- C7 (Stage 6) 'Send to my vet' wording follows D12. Files: components/PetIdV2.js:119–199 (VetVerifyAsk), app/vet-verify/[token]/VetVerify.js. Tests: 85, 88a. Depends on: E6 decides whether the card shows at all. SQL: No.
+- C8 (Stage 6) Terms, Privacy and FAQ match grace, retention and deletion (copy half of A6 and A10–A12). Files: app/terms, app/privacy, lib/faq.js. Tests: 89. Depends on: A6, A10, A11, A12 built. SQL: No.
+
+**Phase E: Stage 7 Vault items.** When: Stage 7.
+- E1 (Stage 7) Keep vets near arrival hidden (deferred). Files: components/TravelPassDashboard.js. Tests: 94. Depends on: —. SQL: none.
+- E2 (Stage 7) 'Open the passport' on a trip opens the owner's passport. Files: components/TravelPassDashboard.js. Tests: 95. Depends on: —. SQL: none.
+- E3 (Stage 7) No business listings for pet owners while Discover is off. Files: app/account/page.js. Tests: 96. Depends on: —. SQL: none.
+- E5 (Stage 7) Sent-records history loads. Files: SQL-1 (below), components/ShareRecordsSheet.js, components/account/HomeParts.js. Tests: 97e. Depends on: Nima approves SQL-1 (D15). Can land earlier only if Nima moves it. SQL: SQL-1.
+- E6 (Stage 7) Scan a vet record and Send to my vet: prove they work before presenting them. Files: components/VetImport.js, app/api/vet-import/route.js, lib/aiProvider.js, components/PetIdV2.js (VetVerifyAsk), app/api/vet-verify/*, app/account/page.js:434–437. Tests: 97e for Scan a vet record. For Send to my vet (no spec number yet, number for Nima): send to a 6dpq5mtb+vet test inbox, open the private link, confirm one record, and check the owner sees 'Confirmed by your vet' on that record only. Depends on: A13 (10 MB), C7 (wording). SQL: No.
+- E4 (Stage 7) B12 regression. Files: —. Tests: 97, 97a–97k. Depends on: All stages. SQL: none.
+
+**Phase F: Visual and usability (spec section F).** When: Only after Stage 7 passes and Nima signs off Phase 1. Plan and mockups first.
+- F1 (Stage Phase F) Four tabs, same everywhere: Home, Pets, Trips, Account. Files: components/SiteHeader.js (Vault pages only), components/MobileBottomNav.js, app/account/page.js. Tests: Phase F test plan (none numbered yet). Depends on: Stage 7 sign-off. SQL: none.
+- F2 (Stage Phase F) One scrolling page. Files: app/account/page.js, global CSS. Tests: Phase F. Depends on: F1. SQL: none.
+- F3 (Stage Phase F) Home: one Today card, pet cards, quick actions. Files: components/account/HomeParts.js. Tests: Phase F. Depends on: B1. SQL: none.
+- F4 (Stage Phase F) Adaptive first-run checklist. Files: components/PetIdV2.js (ActivationChecklist), components/account/HomeParts.js. Tests: Phase F: a pet with rabies on file skips step 1; downloading the PDF doesn't tick 'on the collar'. Depends on: B1 (Nima to stage), A9 (emergency contact). SQL: Maybe one flag per pet for 'tag printed' (D15).
+- F5 (Stage Phase F) Pet sections grouped by job. Files: app/account/page.js (PetCard), components/PetIdV2.js, components/PetDocumentsCard.js. Tests: Phase F, then 97 regression. Depends on: F1. SQL: none.
+- F6 (Stage Phase F) Account: Membership first. Files: app/account/page.js. Tests: Phase F. Depends on: A7, E3. SQL: none.
+- F7 (Stage Phase F) Accessibility acceptance (known findings from the Nov 30 audit only, no new audit). Files: components/MobileBottomNav.js, components/SiteHeader.js, app/account/page.js, components/PetIdV2.js (flip card), app/id/[petId]/page.js (finder box). Tests: (1) Tap targets: every visible button and link in Home, Pets (each section), Trips and Account measures at least 44×44 px at 390 px, including the 7 named above. (2) Inactive nav labels reach at least 4.5:1, and axe color-contrast shows 0 serious. (3) Keyboard: every control in the four tabs is reachable by Tab, in order, with a visible focus ring; axe nested-interactive shows 0; the finder box ha…. Depends on: F1–F6. SQL: No.
+
+**Phase U: Not in the approved spec. Nima assigns a stage (not in any handoff until he does).** When: Nima decides. Suggested: B1 and B2 with Phase F (F3, F4); B5 as a small fix any time, since it only removes a read.
+- B1 (Stage Not in spec: Nima assigns) An honest status badge. Files: components/pets/PetHero.js, components/account/HomeParts.js. Tests: No spec test number. Proposed check: Testy shows 'Rabies expired'; a new pet shows 'Add rabies'. Depends on: —. SQL: none.
+- B2 (Stage Not in spec: Nima assigns) Next prompt puts rabies first. Files: components/pets/PetHero.js. Tests: No spec test number. Depends on: B1. SQL: none.
+- B5 (Stage Not in spec: Nima assigns) Stop the pet_notices read while Connect My Vet is off. Files: components/account/HomeParts.js:186. Tests: No 403 in the console on Home. Depends on: —. SQL: none (code change instead of SQL).
+
+Retest after every stage: rerun the status table and the membership matrix, and run all the stage's numbered tests on the preview with 6dpq5mtb+<tag> test accounts.
+
+### 8. SQL that needs Nima's explicit approval (none has run)
+**SQL-1 (Stage 7 E5, or earlier if Nima moves it): record_sends read access.** PASS. Both client reads of record_sends name their columns explicitly. Neither uses select('*'). Each asks only for columns inside the proposed grant, and filters and sorts only on columns inside it. The client never inserts, updates or deletes record_sends: the two server routes use the service-role client, which this grant doesn't affect, and the insert has no .select(), so nothing is returned. SQL-1 stays exactly as proposed. No code change is needed for SQL-1.
+```sql
+-- SQL-1, for Nima's approval, not run
+grant select (id, user_id, pet_id, to_name, to_email, sent_at, received_at)
+  on table public.record_sends to authenticated;
+
+-- Rollback for SQL-1, for Nima's approval, not run
+revoke select (id, user_id, pet_id, to_name, to_email, sent_at, received_at)
+  on table public.record_sends from authenticated;
+```
+Read-only verification, before and after:
+```sql
+-- Read-only verification. Run before (expect the 'before' values) and after SQL-1. Nothing here writes.
+-- 1. Column grants for authenticated: before 0 rows; after exactly 7 rows, all SELECT
+select column_name, privilege_type from information_schema.column_privileges
+ where table_schema = 'public' and table_name = 'record_sends' and grantee = 'authenticated' order by 1;
+-- 2. Sensitive columns stay closed (all false before and after)
+select c, has_column_privilege('authenticated', 'public.record_sends', c, 'SELECT')
+  from unnest(array['token_hash','doc_ids','note','include_summary']) c;
+-- 3. No table-wide SELECT, no writes for authenticated (all false before and after)
+select has_table_privilege('authenticated','public.record_sends','SELECT') as table_select,
+       has_table_privilege('authenticated','public.record_sends','INSERT') as ins,
+       has_table_privilege('authenticated','public.record_sends','UPDATE') as upd,
+       has_table_privilege('authenticated','public.record_sends','DELETE') as del;
+-- 4. anon still has nothing (false, false)
+select has_table_privilege('anon','public.record_sends','SELECT'), has_any_column_privilege('anon','public.record_sends','SELECT');
+-- 5. The owner-only policy is unchanged: one row, 'owner reads', SELECT, (auth.uid() = user_id)
+select policyname, cmd, roles, qual from pg_policies where schemaname = 'public' and tablename = 'record_sends';
+-- 6. Row scope as a test user, rolled back (others must be 0)
+begin;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"<test user id>","role":"authenticated"}', true);
+select count(*) as visible, count(*) filter (where user_id <> '<test user id>') as others from public.record_sends;
+rollback;
+-- 7. In the app, as a 6dpq5mtb+<tag> test account: My Pets and Home load with no 403 for record_sends in the network log, and the Share records sheet lists recent sends.
+```
+pet_notices: no SQL. Remove the client read at components/account/HomeParts.js:186 while Connect My Vet is off (B5). Each stage's own SQL (A6, A8–A12, D1) is written in its stage plan and shown to Nima before it runs (D15).
+
+### 9. Known limitations, unverified and deferred
+- Production SHA unconfirmed (see section 1). Vercel access returned 403 for Sisqo.
+- Stage 1: FAIL 12a (the DOT exclusion uses a ^DOT title match and misses 7 airline steps); D15 flag (the trip_step_marks_prep trigger and trips_guard_paid rewrite were applied without being listed); Nima's refund-wording choice; the Stripe charge.refunded event; preview access for Sisqo.
+- Unverified: every Ended, Grace, rejoin, deletion and Travel Pass-after-end behavior. The only "no membership" evidence is a signed-in account that never had a membership, which is not an Ended customer. These states need Stripe test mode on the preview, never DB writes.
+- Not working or not shown: Wallet, Connect My Vet. Vets near arrival is deferred and must stay hidden (it shows live today). "Scan a vet record" and "Send to my vet" are shown live but have never completed end to end. Neither should be presented as working until E6 passes.
+- Not tested: checkout, cancel, the local board post, the desktop avatar-menu screenshot (D-NAV-02 didn't capture), a brand-new paid first visit.
+- Leftover test data: a "Biscuit" guest passport draft (held 7 days by the site), and the password change on the 6dpq5mtb+firstrun test account. Everything else was cleaned up on Dec 10.
+
+### 10. Exact first task, once Nima authorizes implementation
+1. Close Stage 1 on stage1-money (7b515df): fix 12a by using the card's dot flag in the trip_step_marks_prep trigger and in prepFound. Show Nima the SQL first (D15), and get his answer on the D15 flag. Sisqo retests on the preview, and Nima approves the merge.
+2. Stage 2 plan (bugs 9–13, 55).
+3. The first Pet Vault handoff is the **Stage 3 plan, Phase A only (A1–A15)**: a dated plan in "Claude updates" mapping each item to its bugs and tests, every SQL statement listed for Nima, ending "Ready for review." Then stop. Nothing from Phases C, D, E, F or U goes in it.
+
 ## Claude updates
 
 ### 2026-12-04 (about 2:25am PT): Mexico signature wording, Nima's decision (small fix)
