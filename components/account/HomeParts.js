@@ -126,7 +126,7 @@ export function PetsStrip({ userId, onOpen }) {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2 mt-4">
-              {[["passport", "Passport", "passport"], ["id", "Pet ID", "tag"], ["health", "Health", "health"]].map(([k, label, icon]) => (
+              {[["passport", "Passport", "passport"], ["records", "Records", "health"], ["share", "Share", "send"]].map(([k, label, icon]) => (
                 <button key={k} type="button" onClick={() => onOpen(p.id, k)} className="rounded-2xl py-3 flex flex-col items-center gap-1" style={{ background: tokens.sky, border: "none", cursor: "pointer", color: tokens.navy, fontFamily: font.body, fontSize: 13.5, fontWeight: 700 }}>
                   <Icon name={icon} size={20} />{label}
                 </button>
@@ -142,9 +142,9 @@ export function PetsStrip({ userId, onOpen }) {
 export function QuickActions({ onOpen }) {
   const items = [
     { href: "/assessment", icon: "plane", title: "Plan a trip", sub: "Steps for any airline", bg: "#FDE8E2", color: tokens.primary },
-    { onClick: () => onOpen(null, "id"), icon: "tag", title: "Pet ID & QR", sub: "Print or share the tag", bg: "#E7F0FF", color: tokens.navy },
+    { onClick: () => onOpen(null, "share"), icon: "send", title: "Send records", sub: "Groomer, sitter, anyone", bg: "#E7F0FF", color: tokens.navy },
     { onClick: () => onOpen(null, "lost"), icon: "alert", title: "Report lost", sub: "Flyer and alerts fast", bg: "#FFF1EE", color: "#B4321C" },
-    { onClick: () => onOpen(null, "health"), icon: "health", title: "Add a record", sub: "Vaccines, meds, vet notes", bg: "#E5F4EE", color: tokens.green },
+    { onClick: () => onOpen(null, "records"), icon: "health", title: "Add a record", sub: "Vaccines, papers, photos", bg: "#E5F4EE", color: tokens.green },
   ];
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

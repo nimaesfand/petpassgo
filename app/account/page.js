@@ -21,7 +21,7 @@ import SiteHeader from "../../components/SiteHeader";
 import { useTripPet, TripCountdown } from "../../components/TripLive";
 import TravelPassDashboard from "../../components/TravelPassDashboard";
 import { maskChip, ChipVault, HealthPassport, ShareCard, WalletCard, ActivationChecklist } from "../../components/PetIdV2";
-import { WhatsNeededNext, TravelStamps, FindAVet } from "../../components/PetExtras";
+import { WhatsNeededNext, TravelStamps } from "../../components/PetExtras";
 import VetImport from "../../components/VetImport";
 import PetQr from "../../lib/PetQr";
 import { PetIdSheet, cardFromPet, rabiesLine, isService } from "../../components/PetIdPreview";
@@ -42,7 +42,7 @@ import VetConnectCard from "../../components/VetConnectCard";
 import ReviewCard from "../../components/ReviewCard";
 import EmptyState from "../../components/EmptyState";
 import FinderPrivacy from "../../components/FinderPrivacy";
-import { SECTION_THEME } from "../../lib/petSections";
+import { SECTION_THEME, vaultSection } from "../../lib/petSections";
 import PetProfileExperience from "../../components/PetProfileExperience";
 import { KEEP_TOKEN_KEY } from "../../lib/passportDraft";
 import MarketingOptIn from "../../components/MarketingOptIn";
@@ -61,7 +61,7 @@ import { Greeting, SectionTitle, UnpaidTripCard, PlanTripCard, PetsStrip, QuickA
 const TABS = [
   { key: "dashboard", label: "Home" },
   { key: "trips", label: "My Trips" },
-  { key: "vault", label: "My Pets" },
+  { key: "vault", label: "Pet Vault" },
   { key: "billing", label: "Account" },
 ];
 
@@ -126,7 +126,7 @@ function PetSwitcher({ pets, value, onChange }) {
 function PetCard({ pet, userId, onPhotoUpdated }) {
   const [section, setSection] = useState(() => {
     const want = typeof window !== "undefined" ? window.__ppgPetSection : null;
-    return want && (!want.petId || want.petId === pet.id) ? want.section : "passport";
+    return want && (!want.petId || want.petId === pet.id) ? vaultSection(want.section) : "passport";
   });
   // Send any pending Wallet pass update when the owner opens this pet.
   useEffect(() => {
@@ -136,7 +136,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     function go(e) {
       const d = e.detail || {};
       if (d.petId && d.petId !== pet.id) return;
-      if (d.section) setSection(d.section);
+      if (d.section) setSection(vaultSection(d.section));
     }
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
@@ -379,10 +379,9 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
 
   const sections = [
     ["passport", "Passport", "passport"],
-    ["health", "Health", "health"],
-    ["docs", "Docs", "file"],
+    ["records", "Records", "health"],
+    ["share", "Share", "send"],
     ["lost", "Lost", "alert"],
-    ["about", "About", "paw"],
   ];
   const panel = { background: "#fff", border: `1px solid ${tokens.line}` };
   const sectionTitle = (t, s) => (
@@ -395,11 +394,11 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   return (
     <div id={`pet-top-${pet.id}`} className="mb-8 grid grid-cols-1 gap-4 min-w-0">
       <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
-      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(k); setTimeout(() => { if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />
+      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />
 
       <PetNotices pet={pet} onAdded={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
 
-      <div id={`pet-nav-${pet.id}`} className="ppg-pet-nav grid grid-cols-5 gap-1.5 sm:gap-2" style={{ scrollMarginTop: 8 }} role="tablist" aria-label={`${pet.name} sections`}>
+      <div id={`pet-nav-${pet.id}`} className="ppg-pet-nav grid grid-cols-4 gap-1.5 sm:gap-2" style={{ scrollMarginTop: 8 }} role="tablist" aria-label={`${pet.name} sections`}>
         {sections.map(([key, label, icon]) => {
           const on = section === key;
           const t = SECTION_THEME[key];
@@ -421,12 +420,15 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <Fold icon="file" color={th("passport").color} soft={th("passport").soft} title={`Edit ${pet.name}'s details`} hint="Name, breed, birthday, weight, training, microchip">
             <PetBasicsCard pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
-          <Fold icon="send" color={th("id").color} soft={th("id").soft} title="Care card for sitters" hint="A private link that expires">
-            <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
+          <Fold icon="paw" color={th("about").color} soft={th("about").soft} title={`About ${pet.name}`} hint="The notes a sitter should know">
+            <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="about" />
+          </Fold>
+          <Fold icon="plane" color={th("about").color} soft={th("about").soft} title="Trips flown" hint="Every Travel Pass adds a stamp">
+            <TravelStamps pet={pet} />
           </Fold>
         </>)}
 
-        {section === "health" && (<>
+        {section === "records" && (<>
           <div id="health-passport-wrap" className="rounded-3xl p-4 sm:p-5" style={panel}>
             {sectionTitle("Vaccines & records", rab?.text || null)}
             <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
@@ -463,26 +465,23 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <Fold id={`chip-${pet.id}`} icon="tag" color={th("health").color} soft={th("health").soft} title="Microchip" hint={pet.microchip_number ? `•••• ${String(pet.microchip_number).replace(/[^0-9A-Za-z]/g, "").slice(-4)}` : "Not added yet"}>
             <ChipVault pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
-          <Fold icon="search" color={th("health").color} soft={th("health").soft} title="Find a vet" hint="Near you or where you're going">
-            <FindAVet pet={pet} />
-          </Fold>
+          <PetDocumentsCard pet={pet} userId={userId} />
+          {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
         </>)}
 
-        {section === "docs" && (<>
-          <PetDocumentsCard pet={pet} userId={userId} />
+        {section === "share" && (<>
           <section className="rounded-3xl p-4 sm:p-6 min-w-0" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Share records</h3>
-                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>Groomer, daycare or boarding needs proof of vaccines? We email the actual files for you.</p>
+                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Send records</h3>
+                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>A groomer, boarding stay, sitter, or anyone who needs them. We email the files.</p>
               </div>
               <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-primary ppg-btn-compact flex-shrink-0">Send</button>
             </div>
             <RecentShares pet={pet} refreshKey={shareKey} />
           </section>
-          {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
-          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing paperwork" hint="Pet resume, landlord forms, references">
-            <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
+          <Fold icon="send" color={th("share").color} soft={th("share").soft} title="Care card for sitters" hint="A private link that expires">
+            <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
           </Fold>
         </>)}
 
@@ -494,13 +493,6 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           </div>
         )}
 
-        {section === "about" && (<>
-          {!pet.about_bio ? <EmptyState icon="paw" color="#B45309" soft="#FFF4DC" title={`Tell ${pet.name}'s story`} text="Favorite treats, funny habits, what calms them down. Sitters and anyone who finds them will know them in seconds." /> : null}
-          <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="about" />
-          <Fold icon="plane" color={th("about").color} soft={th("about").soft} title="Trips flown" hint="Every Travel Pass adds a stamp">
-            <TravelStamps pet={pet} />
-          </Fold>
-        </>)}
       </div>
     </div>
   );
@@ -1273,7 +1265,7 @@ export default function AccountPage() {
 
   // Mobile bottom tabs -> real surfaces only: Home=Dashboard, Travel=My Trips,
   // Passport=Pet Vault Pet ID card, Health=Pet Vault health records, More=Billing.
-  const bottomActive = (bottomKey === "passport" || bottomKey === "health") && activeTab === "vault" ? bottomKey : activeTab === "dashboard" ? "home" : activeTab === "trips" ? "travel" : activeTab === "billing" ? "more" : "passport";
+  const bottomActive = activeTab === "dashboard" ? "home" : activeTab === "trips" ? "travel" : activeTab === "billing" ? "more" : "vault";
   function openVaultAnchor(anchor) {
     setActiveTab("vault");
     if (anchor) setTimeout(() => revealWhenReady(anchor), 150);
@@ -1305,8 +1297,7 @@ export default function AccountPage() {
     setBottomKey(key);
     if (key === "home") setActiveTab("dashboard");
     else if (key === "travel") setActiveTab("trips");
-    else if (key === "passport") openPet(null, "passport");
-    else if (key === "health") openPet(null, "health");
+    else if (key === "vault") openPet(null, "passport");
     else setActiveTab("billing");
     const scroller = document.querySelector(".ppg-account-scroll");
     if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });

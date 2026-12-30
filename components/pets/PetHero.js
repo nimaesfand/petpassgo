@@ -9,26 +9,7 @@ import { tokens, font } from "../../lib/theme";
 import { passportMissing, PASSPORT_FIELDS, filled } from "../../lib/petProfile";
 import { profileProgress, petAge, SECTION_THEME } from "../../lib/petSections";
 
-function Ring({ pct }) {
-  const r = 24;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="relative flex-shrink-0" style={{ width: 60, height: 60 }}>
-      <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
-        <circle cx="30" cy="30" r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="6" />
-        <circle cx="30" cy="30" r={r} fill="none" stroke={tokens.gold} strokeWidth="6" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 30 30)"
-          style={{ transition: "stroke-dashoffset 0.8s ease" }} />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ color: "#fff" }}>
-        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 15, lineHeight: 1 }}>{pct}%</div>
-        <div style={{ fontFamily: font.body, fontSize: 9, fontWeight: 700, opacity: 0.85 }}>profile</div>
-      </div>
-    </div>
-  );
-}
-
-// Big, warm header for each pet: photo, quick facts, how complete the profile is,
+// Big, warm header for each pet: photo, quick facts,
 // and the single most useful next step.
 export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare }) {
   const [booth, setBooth] = useState(false);
@@ -85,7 +66,6 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
             {photoBusy ? <div className="mt-1" style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700 }}>Uploading photo…</div> : null}
           </div>
         </div>
-        <Ring pct={prog.pct} />
       </div>
       {onShare ? (
         <div className="relative mt-4 grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2 sm:items-center">

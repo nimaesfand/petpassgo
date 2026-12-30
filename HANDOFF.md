@@ -24,6 +24,32 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 3:15am PT): Pet Vault first pass
+Nima asked for the vault to be easier, with fewer places to hunt, and a premium feel. No database or price changes.
+
+**Research, short version**
+People want one place for vaccines and papers, a reminder before something expires, and a fast way to send proof to a groomer, boarding stay, sitter, or vet. PetDesk and similar apps win when sharing is one tap. Service-dog products sell a passport, records, and a QR tag together. PetPassGo already has those pieces. The problem was finding them.
+
+**What changed**
+1. Each pet now has four places: Passport, Records, Share, Lost. Health and Docs are one Records shelf. Share is its own place, not buried in Docs.
+2. Phone bar is Home, Vault, Travel, Account. Passport and Health are no longer separate bottom tabs.
+3. The profile percent ring is gone from the pet header. The passport stays first.
+4. Find a vet is hidden. That lookup is not ready to show.
+5. Home shortcuts open Passport, Records, Share, or Lost.
+
+**Still missing, not built in this pass**
+- One combined records list is started by putting both shelves on Records, but vaccine rows and uploaded files are still two lists.
+- Household sharing is not built.
+- Wallet stays hidden until it is ready.
+
+**What to test**
+1. Sign in, open Pet Vault. A pet shows Passport, Records, Share, Lost.
+2. Records shows vaccines and uploaded papers. Share sends records.
+3. On a phone, the bottom bar opens Vault without a separate Health tab.
+4. Old links to Health or Docs still open Records.
+
+Ready for testing.
+
 ### 2026-12-30 (about 3:05am PT): Travel Pass public wording
 Small fix after the public-page check. The sample Travel Pass no longer shows "Vets and pet stores". The trust line no longer says "official".
 
