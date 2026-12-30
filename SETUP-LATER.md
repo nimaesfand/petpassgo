@@ -1,6 +1,6 @@
 # Setup only Nima or Sisqo can do
 
-Saved 2026-12-30. Claude cannot add secrets, DNS, or Resend settings. Leave this for next week.
+**Reminder: Monday, January 4, 2027, 3:30 PM Pacific.** Ask Sisqo to do this list. Nima asked on December 30, 2026 to be reminded then. Claude cannot add secrets, DNS, or Resend settings.
 
 Nothing below is switched on yet. The vault code for the private pet address is already written. It stays off until these steps are done.
 

@@ -24,8 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 8:50pm PT): Reminder set for Monday
+Nima asked to be reminded Monday, January 4, 2027 at 3:30 PM Pacific, so Sisqo can do the private pet email setup in `SETUP-LATER.md`.
+
 ### 2026-12-30 (about 4:50am PT): Setup left for next week
-Nima asked to save the steps Claude cannot do. They are in `SETUP-LATER.md`. Claude cannot add Resend, DNS, or Vercel secrets. Sisqo can do that list next week. No secrets are written there.
+Nima asked to save the steps Claude cannot do, and to remind him the week of January 6, 2027 so Sisqo can do them. The list is in `SETUP-LATER.md`. Claude cannot add Resend, DNS, or Vercel secrets. No secrets are written there.
+
+**Remind next week:** turn on the private pet email address. Steps are in `SETUP-LATER.md`.
 
 ### 2026-12-30 (about 4:55am PT): Saved contacts on Send records
 Nima said yes. On Send records, after they pick Groomer, Daycare, Boarding, Vet, Sitter, or Trainer, they can tick “Save this groomer for next time.” Next time they tap that type, the name and email fill in. They can still change them. Saved through the server on the existing contacts table. No new table, prices, or Stripe.
