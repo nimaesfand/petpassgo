@@ -17,6 +17,7 @@ import PetDocumentsCard from "./PetDocumentsCard";
 import PetIdStudio from "./pets/PetIdStudio";
 import PassportQuest from "./pets/PassportQuest";
 import PhotoBooth from "./pets/PhotoBooth";
+import { pingSaved } from "./SavedToast";
 import { documentFileError } from "../lib/petDocuments";
 import { todayPT } from "../lib/travelDates";
 import { SignedImg, BUCKET, getSignedUrl, toStoragePath } from "../lib/storage";
@@ -446,7 +447,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                     </label>
                   ) : <p style={{ ...text, whiteSpace: "pre-wrap" }}>{pet.housing_notes}</p>
                 ) : null}
-                {owner ? <button type="button" disabled={saving} onClick={() => save({ housing_notes: form.housing_notes.trim() || null })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save housing notes"}</button> : null}
+                {owner ? <button type="button" disabled={saving} onClick={async () => { if (await save({ housing_notes: form.housing_notes.trim() || null })) pingSaved(); }} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save housing notes"}</button> : null}
                 {housingDocs.map((d) => (
                   <div key={d.id} className="flex items-center justify-between gap-3">
                     <button type="button" onClick={(e) => openDoc(d, e)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}><CheckRow title={d.document_type} /></button>
@@ -489,7 +490,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                       vet_phone: form.vet_phone.trim() || null,
                       emergency_contact_name: form.emergency_contact_name.trim() || null,
                       emergency_contact_phone: form.emergency_contact_phone.trim() || null,
-                    })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save medical info"}</button>
+                    }).then((ok) => { if (ok) pingSaved(); })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save medical info"}</button>
                     <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} />
                     <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onChanged?.(); }} />
                   </>
@@ -512,7 +513,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                   <>
                     {!filled(pet.about_bio) ? <p style={text}>Add a few words about {pet.name}: personality, what they like, anything a sitter should know.</p> : null}
                     <textarea aria-label={`About ${pet.name}`} value={form.about_bio} onChange={(e) => setForm({ ...form, about_bio: e.target.value })} rows={5} maxLength={1000} style={input} placeholder={`What is ${pet.name || "your pet"} like?`} />
-                    <button type="button" disabled={saving} onClick={() => save({ about_bio: form.about_bio.trim() || null })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save about"}</button>
+                    <button type="button" disabled={saving} onClick={async () => { if (await save({ about_bio: form.about_bio.trim() || null })) pingSaved(); }} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save about"}</button>
                   </>
                 ) : <p style={{ ...text, whiteSpace: "pre-wrap" }}>{pet.about_bio}</p>}
               </div>

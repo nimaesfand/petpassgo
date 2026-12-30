@@ -460,7 +460,7 @@ export default function PetPassport({
 
   return (
     <div className="grid gap-2 min-w-0">
-      <div className="ppg-flip" data-flipped={flipped ? "1" : "0"} onClick={flip} role="button" tabIndex={0} aria-label={flipped ? "Show the passport front" : "Show the QR side"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}>
+      <div className="ppg-flip ppg-flip-passport" data-flipped={flipped ? "1" : "0"} onClick={flip} role="button" tabIndex={0} aria-label={flipped ? "Show the passport front" : "Show the QR side"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}>
         <div className="ppg-flip-inner">
           <div className="ppg-flip-face">{front}</div>
           <div className="ppg-flip-face ppg-flip-back">{back}</div>

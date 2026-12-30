@@ -47,7 +47,7 @@ function ActionTile({ icon, title, sub, onClick, href, busy }) {
     </>
   );
   const cls = "ppg-lift flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 min-w-0";
-  const style = { background: "#fff", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none" };
+  const style = { background: "#fff", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
   return href
     ? <a href={href} target="_blank" rel="noopener" className={cls} style={style}>{inner}</a>
     : <button type="button" onClick={onClick} className={cls} style={style}>{inner}</button>;

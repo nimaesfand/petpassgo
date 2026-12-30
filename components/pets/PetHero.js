@@ -29,7 +29,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
     };
   } else if (prog.missing.length) {
     const [field, label, section] = prog.missing[0];
-    next = { section, field, text: `Next: add ${label.toLowerCase()}` };
+    next = { section, field, text: `Add ${label.toLowerCase()}` };
   }
 
   return (
@@ -78,8 +78,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
         </div>
       ) : null}
       {next ? (
-        <button type="button" onClick={() => onGo?.(next.section, next.field)} className="relative mt-4 w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left ppg-lift"
-          style={{ background: "#fff", color: tokens.navy, border: "none", cursor: "pointer" }}>
+        <button type="button" onClick={() => onGo?.(next.section, next.field)} className="relative mt-4 w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left ppg-lift" style={{ minHeight: 48, background: "#fff", color: tokens.navy, border: "none", cursor: "pointer" }}>
           <span className="flex items-center gap-3 min-w-0">
             <span className="flex items-center justify-center rounded-full flex-shrink-0" style={{ width: 32, height: 32, background: SECTION_THEME[next.section].soft, color: SECTION_THEME[next.section].color }}>
               <Icon name="sparkle" size={18} />

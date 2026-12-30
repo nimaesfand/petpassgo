@@ -24,6 +24,24 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:15am PT): Pet Vault motion built
+Nima approved the premium-look plan. Pet Vault only. No prices, Stripe, database, or merge. Homepage unchanged. Fonts unchanged.
+
+**What changed**
+1. Tapping the passport flips it and the card settles with a short spring.
+2. Switching Passport, Records, Share, and Lost uses one short fade.
+3. Saving About, housing notes, medical info, basics, or a weight shows a small Saved mark, then it goes away.
+4. The next-step button says Add weight, or the missing detail. Share records and Print passport stay as they are.
+5. If the phone asks for less motion, the flip and fade stay still.
+
+**What to check**
+1. Open the practice copy. Tap the passport. It flips to the QR side and settles.
+2. Tap Records, then Passport. The section fades in.
+3. Open About Benny, save a note. Saved appears, then goes away.
+4. Tap Add weight. The weight field opens.
+
+Ready for testing.
+
 ### 2026-12-30 (about 12:10am PT): Plan for a more premium Pet Vault
 Nima sent a Short about design sites that make sites look less generic, and asked for a plan. Nothing is built yet. No prices, Stripe, database, or merge. The homepage stays frozen.
 

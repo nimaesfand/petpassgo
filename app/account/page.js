@@ -54,7 +54,7 @@ import { todayPT } from "../../lib/travelDates";
 import { fmtTripDate } from "../../lib/tripAccess";
 import { BUCKET, SignedImg, getSignedUrl, toStoragePath } from "../../lib/storage";
 import { tokens, font } from "../../lib/theme";
-import SavedToast from "../../components/SavedToast";
+import SavedToast, { pingSaved } from "../../components/SavedToast";
 import { Greeting, SectionTitle, UnpaidTripCard, PlanTripCard, PetsStrip, QuickActions, HomeNotices } from "../../components/account/HomeParts";
 
 
@@ -360,6 +360,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
       setNewValue("");
       setShowAddForm(false);
       loadMeasurements();
+      pingSaved();
     }
   }
 
@@ -424,7 +425,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         })}
       </div>
 
-      <div data-pet-section={section} className="grid grid-cols-1 gap-3 ppg-rise min-w-0" key={section}>
+      <div data-pet-section={section} className="grid grid-cols-1 gap-3 ppg-vault-fade min-w-0" key={section}>
         {BANNERS[section] ? <SectionBanner k={section} title={BANNERS[section][0](pet.name)} text={BANNERS[section][1](pet.name)} /> : null}
 
         {(section === "passport" || section === "id") && (<>
