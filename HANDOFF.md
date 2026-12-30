@@ -24,6 +24,23 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:15pm PT): Nima's answers on Remove and the homepage passport
+Nima went back to the photo booth and passport plan. Nothing new is built yet. No prices, Stripe, database, or merge.
+
+**What he decided**
+1. Keep Remove. Move it somewhere that makes sense, not above Edit details. He does not see a common reason to delete a pet after creating it, but the option should still exist.
+2. Empty photo: a good stock photo for the animal they picked.
+3. Photo booth: keep Bev, make her feel alive, and have her react to the photo and the light.
+4. Passport cover: make it look better.
+
+**What the homepage question means**
+The homepage shows the same passport card customers keep. That homepage is frozen. If the card look changes, the homepage sample changes too, unless the new look is only in Pet Vault.
+
+**Still need Nima's call**
+Should the better passport card and cover show only in Pet Vault, or also on the frozen homepage sample?
+
+Ready for review.
+
 ### 2026-12-30 (about 12:10pm PT): Plan after Nima's travel and everyday questions
 Nima went through the travel research and the scenarios. Nothing new is built yet. No prices, Stripe, database, or merge. Europe is on the Later list, not in this plan.
 
