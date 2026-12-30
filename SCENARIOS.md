@@ -10,7 +10,7 @@ Each scenario has the moment, what the person feels, and the help that would mak
 ## Boarding and daycare
 
 ### Drop-off on the way to the airport
-A family books a kennel for a week in Hawaii. At drop-off, the kennel says one dog is behind on vaccines and the other needs Bordetella. The kennel will not bend the rule. They miss the flight.
+A family books a boarding place for a week in Hawaii. At drop-off, the staff say one dog is behind on vaccines and the other needs Bordetella. The boarding place will not bend the rule. They miss the flight.
 Source: a published letter in the Sonoma Valley Sun, June 2013. The vaccine rule itself is still common.
 
 ### The shot they thought was done
@@ -104,7 +104,7 @@ What would help: check the pet against the trip before booking, reserve the pet 
 ## Ad scenarios
 These are written so a person recognizes their own day. They are not testimonials. Benny, Milo, and Luna may appear only as our characters, never as real customers.
 
-1. Drop-off morning. The kennel looks at the papers and says Bordetella is missing. The flight is in three hours.
+1. Drop-off morning. The boarding place looks at the papers and says Bordetella is missing. The flight is in three hours.
 2. The groomer asks for the rabies record. The collar tag is not enough, and the paper is in an old email.
 3. A new vet. The owner has photos of records, but not one packet to send.
 4. A weekend sitter. The food and the evening pill never made it into the text.

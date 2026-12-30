@@ -24,6 +24,26 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:25pm PT): Plan for a simpler trip checklist
+Nima asked for plainer travel help. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Adding a pet is not the same on every airline. United lets you add a pet while booking on united.com, or later in My Trips. The United app cannot add a pet. Delta says to call after you have a ticket. Southwest says pet reservations cannot be booked online, so you call. American lets you add a carry-on pet to an existing trip on aa.com or in the app. On Delta, Southwest, and American, the pet fee is often paid at the airport counter. The call or the online add is what holds the spot. Waiting until travel day to ask is how people get turned away.
+2. A bulkhead seat is a seat with a wall in front of it, not another seat. There is nowhere to put the pet carrier. An exit row is the row by the emergency door. The carrier cannot block that exit, so airlines do not let a cabin pet sit there.
+3. The U.S. checks a dog's age from the birth date on the records, and a vet can check the teeth. Dogs lose their baby teeth by about 6 months. A dog under 6 months is refused entry to the U.S.
+4. Mexico's 5-day window is a screwworm inspection certificate from a vet, signed no more than 5 days before the dog arrives. It is not the rabies shot.
+5. The airline comparison already shows the fee. Carrier size sits next to it and gets in the way. For a service dog, the useful line is no airline pet fee. For a pet or an emotional support animal, the useful line is the fee.
+
+**What I want to change**
+Pages: trip check, Travel Pass, and the practice copy. Not the frozen homepage.
+1. After the person picks a place, show a short list: what this trip needs. Each item can be checked off when the record is already in Pet Vault, uploaded, or requested from the vet.
+2. Use the dog's saved records to fill what we already have, and name what is still missing.
+3. Say boarding place, not kennel. Before a boarding stay, show the shots that must last through pickup day.
+4. Airline comparison leads with the cost. Service dog: no airline pet fee. Pet or emotional support animal: the fee, cheapest first. Carrier size and seat notes stay behind a tap.
+5. For the chosen airline, say how to add the pet: during booking, on the website, or by phone. Do not say every airline works the same way.
+
+Ready for review.
+
 ### 2026-12-30 (about 12:15pm PT): Nima's answers on Remove and the homepage passport
 Nima went back to the photo booth and passport plan. Nothing new is built yet. No prices, Stripe, database, or merge.
 
