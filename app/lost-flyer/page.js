@@ -7,7 +7,7 @@ import { LOGIN_CTA } from "../../lib/cta";
 import { rewardText } from "../../components/LostFlyerSheet";
 import { SITE_URL } from "../../lib/site";
 import { supabase } from "../../lib/supabaseClient";
-import { ensureSandbox, sandboxBackHref } from "../../lib/sandbox";
+import { ensureSandbox, sandboxBackHref, SAMPLE_PHOTO } from "../../lib/sandbox";
 import { BUCKET, toStoragePath } from "../../lib/storage";
 import { usePetAccess } from "../../lib/access";
 import { PRICES } from "../../lib/pricing";
@@ -80,8 +80,12 @@ function FlyerMaker() {
   // "Use {pet}'s details" also brings their photo. Downloaded as a file (not a signed URL)
   // so the flyer canvas can still be saved as an image.
   async function loadPetPhoto(p) {
+    if (String(p.photo_url || "").startsWith("sandbox/")) { setPhoto(SAMPLE_PHOTO); return; }
     const path = toStoragePath(p.photo_url);
-    if (!path) return;
+    if (!path) {
+      if (p.photo_url && /^(data:|blob:|https?:)/i.test(p.photo_url)) setPhoto(p.photo_url);
+      return;
+    }
     const { data } = await supabase.storage.from(BUCKET).download(path);
     if (data) setPhoto(URL.createObjectURL(data));
   }

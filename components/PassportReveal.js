@@ -47,7 +47,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
   }, []);
 
   useEffect(() => {
-    if (stage === 4) closeRef.current?.focus();
+    if (stage === 4) closeRef.current?.focus({ preventScroll: true });
   }, [stage]);
 
   useEffect(() => {
@@ -70,10 +70,10 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
 
   if (!host) return null;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${pet.name}'s passport is issued`} className="fixed inset-0 z-[1000] flex flex-col items-center justify-center px-5 py-8 overflow-y-auto overflow-x-hidden" style={{ background: "radial-gradient(120% 80% at 50% 30%, #1B2C52 0%, #0B1529 70%)" }}>
+    <div role="dialog" aria-modal="true" aria-label={`${pet.name}'s passport is issued`} className="fixed inset-0 z-[1000] flex flex-col items-center justify-start px-5 py-6 overflow-y-auto overflow-x-hidden" style={{ background: "radial-gradient(120% 80% at 50% 30%, #1B2C52 0%, #0B1529 70%)" }}>
       <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", color: tokens.gold, minHeight: 16 }}><span key={stage < 2 ? "a" : stage < 3 ? "b" : "c"} className="ppg-pp-fade inline-block">{stage < 2 ? `PRINTING ${String(pet.name || "").toUpperCase()}'S PASSPORT…` : stage < 3 ? "CHECKING THE DETAILS…" : "PASSPORT ISSUED"}</span></div>
 
-      <div className={`ppg-pp-book relative mt-5 ${stage >= 4 ? "" : "ppg-pp-float"}`} style={{ width: 360, maxWidth: "92vw" }}>
+      <div className={`ppg-pp-book relative mt-4 ${stage >= 4 ? "" : "ppg-pp-float"}`} style={{ width: 360, maxWidth: "92vw" }}>
         {/* The same passport card customers keep (components/PetPassport.js). */}
         <div className={`ppg-pp-page relative ${stage === 3 ? "is-thud" : ""}`}>
           <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
@@ -89,13 +89,14 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
         </div>
       </div>
 
+      <div className="mt-5 w-full" style={{ maxWidth: 340 }}>
       {stage >= 4 ? (
         <>
-          <div className="ppg-pp-fade mt-6 text-center" style={{ maxWidth: 340 }}>
+          <div className="ppg-pp-fade text-center">
             <h2 style={{ fontFamily: font.display, fontSize: 30, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>{sample ? "This is a sample passport" : <>{pet.name}&apos;s passport is ready!</>}</h2>
-            <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15.5, color: "rgba(255,255,255,.8)" }}>{sample ? "Make your pet's own passport in a few minutes. Benny walks you through it." : preview ? `Keep it to show it at the counter, add it to your phone, and share it with a sitter.` : `${pet.name}'s passport and QR code are ready. Show them at the counter, add them to your phone, or share them with a sitter.`}</p>
+            {sample ? <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15.5, color: "rgba(255,255,255,.8)" }}>Make your pet&apos;s own passport in a few minutes. Benny walks you through it.</p> : null}
           </div>
-          <div className="ppg-pp-fade mt-5 flex flex-col gap-2.5 w-full" style={{ maxWidth: 340, animationDelay: ".35s" }}>
+          <div className="ppg-pp-fade mt-4 flex flex-col gap-2.5 w-full sticky bottom-0 pb-1" style={{ animationDelay: ".35s", background: "linear-gradient(180deg, rgba(11,21,41,0), #0B1529 22%)" }}>
             {sample ? (
               <>
                 <a href="/passport/create" className="rounded-full flex items-center justify-center" style={{ height: 54, background: tokens.primary, color: "#fff", fontFamily: font.body, fontSize: 17, fontWeight: 800, textDecoration: "none" }}>Make your pet&apos;s passport</a>
@@ -117,6 +118,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
           </div>}
         </>
       ) : null}
+      </div>
     </div>,
     host
   );

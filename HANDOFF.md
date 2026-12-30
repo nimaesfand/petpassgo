@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-29 (about 10:30pm PT): View passport needed two taps
+The practice copy opened two passport reveals, because About also started one. One tap now closes it. The passport stays in place, and View passport stays on screen. After View passport, the page opens at the top of the pet. Trips flown stamps show the arrival city. Records weight is labeled Weight log. Print, tags, and the lost flyer keep the practice copy, and the flyer uses Benny's sample photo.
+
+What to check: open the practice copy, tap View passport once, and you should see Benny at the top. Records says Weight log. The lost flyer page shows Benny's photo.
+
+Ready for testing.
+
 ### 2026-12-29 (about 10:25pm PT): Practice-copy review fixes
 Nima reviewed the practice copy and pointed at broken links, repeated buttons, and unclear labels. No prices, Stripe, database, or merge.
 

@@ -461,7 +461,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.allergies || pet.food || pet.vet_name || "Food, routine, carrier size"}>
             <PetCareCard pet={pet} userId={userId} onChanged={onPhotoUpdated} />
           </Fold>
-          <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb` : "Not logged yet")}>
+          <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight log" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb on the passport` : "Track changes over time")}>
             {measurements.length > 0 && (
               <div className="flex flex-col gap-2 mb-3">
                 {measurements.slice(0, showLog ? undefined : 4).map((m, i) => {

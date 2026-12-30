@@ -177,7 +177,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const [booth, setBooth] = useState(false);
 
   const missing = owner ? passportMissing(pet) : [];
-  const readyToIssue = owner && pet?.id && !pet.passport_issued_at && missing.length === 0;
+  const readyToIssue = owner && v === "passport" && pet?.id && !pet.passport_issued_at && missing.length === 0;
   useEffect(() => {
     if (!readyToIssue) return;
     try { if (sessionStorage.getItem(`ppg-issued-${pet.id}`)) return; } catch {}
@@ -192,9 +192,10 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     setJustIssued(true);
     onChanged?.();
     setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
       const top = document.getElementById(`pet-top-${pet.id}`);
       const scroller = document.querySelector(".ppg-account-scroll");
-      if (top && scroller) scroller.scrollTo({ top: Math.max(0, top.offsetTop - 12), behavior: "smooth" });
+      if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
       else top?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 120);
   }
