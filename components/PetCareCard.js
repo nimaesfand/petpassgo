@@ -67,7 +67,7 @@ export default function PetCareCard({ pet, userId, onChanged }) {
       return;
     }
     setSaving(false);
-    if (!error) { setSaved(true); pingSaved(); onChanged?.(); }
+    if (!error) { setSaved(true); pingSaved(); onChanged?.(); setTimeout(() => setSaved(false), 4000); }
     else alert("Couldn't save Care. Please try again.");
   }
 

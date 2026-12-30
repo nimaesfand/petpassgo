@@ -363,7 +363,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         onPhotoTap={owner ? () => setBooth(true) : null}
         onDark
       /></div></div> : null}
-      {showPassport && owner && v !== "id" && pet?.id ? (
+      {(v === "trip" || (showPassport && v !== "id" && v !== "passport")) && owner && pet?.id ? (
         <details className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer" style={{ listStyle: "none" }}>
             <span className="min-w-0">

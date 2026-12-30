@@ -129,17 +129,7 @@ function RoleSeal({ kind, attestedAt }) {
   const d = attestedAt ? new Date(attestedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toUpperCase() : "";
   const sub = kind === "esa" ? "FLIES AS A PET" : d ? `HANDLER STATEMENT · ${d}` : "STATEMENT NOT SIGNED";
   return (
-    <div className="inline-flex items-center gap-2 mt-2 rounded-xl pl-1.5 pr-3 py-1.5" style={{ background: `linear-gradient(135deg, ${c.a}, ${c.b})`, boxShadow: `inset 0 0 0 1.5px ${tokens.gold}, 0 3px 10px ${c.glow}` }}>
-      <span aria-hidden="true" className="flex items-center justify-center rounded-full flex-shrink-0" style={{ width: 30, height: 30, background: "#fff", boxShadow: `0 0 0 2px ${tokens.gold}` }}>
-        {kind === "esa" ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill={c.soft} stroke={c.a} strokeWidth="2" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c.a} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2.5l7.5 3v5.6c0 4.6-3.1 8.6-7.5 10.4-4.4-1.8-7.5-5.8-7.5-10.4V5.5z" fill={c.soft} />
-            <path d="M8.3 12.2l2.5 2.5 4.9-5" />
-          </svg>
-        )}
-      </span>
+    <div className="inline-flex items-center mt-2 rounded-full px-3 py-1.5" style={{ background: c.a, boxShadow: `inset 0 0 0 1px ${tokens.gold}` }}>
       <span className="min-w-0">
         <span className="block" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 11.5, letterSpacing: "0.16em", color: "#fff", lineHeight: 1.1 }}>{c.title}</span>
         <span className="block" style={{ fontFamily: font.body, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", color: "#F7D98C", lineHeight: 1.3 }}>{sub}</span>
@@ -327,6 +317,10 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
 
 // Owner: open travel mode, a full-screen view of everything about the pet.
 async function openTravelMode(pet) {
+  if (typeof window !== "undefined" && window.__ppgSandbox) {
+    window.open(`/id/${pet.public_slug || pet.id}`, "_blank", "noopener");
+    return;
+  }
   const win = window.open("", "_blank");
   try {
     const { data } = await supabase.auth.getSession();
@@ -339,6 +333,10 @@ async function openTravelMode(pet) {
 
 // Owner: download the print-ready QR tag sheet.
 async function downloadTagPdf(pet) {
+  if (typeof window !== "undefined" && window.__ppgSandbox) {
+    window.location.href = `/account/tags?pet=${pet.id}`;
+    return;
+  }
   try {
     const { data: s } = await supabase.auth.getSession();
     const r = await fetch("/api/tag-pdf", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ pet_id: pet.id }) });
@@ -404,15 +402,15 @@ function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
           <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.16em", color: tokens.gold }} className="mb-2">TRAVEL STAMPS</div>
           <div className="flex flex-wrap gap-2.5">
             {stamps.slice(0, 6).map((s, i) => (
-              <div key={s.id || i} className="flex flex-col items-center justify-center text-center px-2 py-1.5" style={{ minWidth: 92, border: `2px solid ${["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3]}`, borderRadius: 12, color: ["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3], transform: i % 2 ? "rotate(4deg)" : "rotate(-4deg)" }}>
-                <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 14 }}>{[s.origin, s.destination].filter(Boolean).map((x) => (String(x).match(/\(([A-Z]{3})\)/) || [])[1] || x).join(" → ")}</div>
+              <div key={s.id || i} className="flex flex-col items-center justify-center text-center px-2" style={{ width: 92, height: 92, border: `2px solid ${["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3]}`, borderRadius: "50%", color: ["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3], transform: i % 2 ? "rotate(8deg)" : "rotate(-8deg)" }}>
+                <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 10, letterSpacing: ".12em" }}>FLOWN</div>
+                <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 14 }}>{[s.origin, s.destination].filter(Boolean).map((x) => (String(x).match(/\(([A-Z]{3})\)/) || [])[1] || x).join(" → ")}</div>
                 {stampDate(s.travelDate || s.travel_date) ? <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 10.5 }}>{stampDate(s.travelDate || s.travel_date)}</div> : null}
               </div>
             ))}
           </div>
         </div>
       ) : null}
-      {pet.passport_issued_at && code ? <div className="relative px-4 sm:px-6 pb-2" style={{ fontFamily: font.body, fontSize: 12, color: "rgba(255,255,255,.75)" }}>Verification code <b style={{ fontFamily: MONO, color: "#fff", letterSpacing: ".1em" }}>{code}</b> · petpassgo.com/verify</div> : null}
       <div className="relative px-4 sm:px-6 pb-3"><Microprint dark /></div>
     </article>
   );

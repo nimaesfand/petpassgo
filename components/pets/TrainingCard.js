@@ -33,6 +33,7 @@ export default function TrainingCard({ pet, userId, onChanged }) {
   const trainerErr = by === "trainer" ? (whoCheck.error || bizCheck.error || "") : by === "program" ? (bizCheck.error || "") : "";
   const trainerMissing = (by === "trainer" && !who.trim() && !biz.trim()) || (by === "program" && !biz.trim());
   const [saving, setSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   const [signing, setSigning] = useState(false);
   const [tasks, setTasks] = useState(Array.isArray(t.tasks) ? t.tasks : []);
@@ -77,11 +78,11 @@ export default function TrainingCard({ pet, userId, onChanged }) {
     setSaving(true);
     const keepTasks = pet.service_attested_at ? Array.from(new Set([...levels, "tasks"])) : levels;
     if (trainerErr) { alert(trainerErr); return; }
-    const training = { ...t, levels: keepTasks, trained_by: by || null, program: null, trainer_name: by === "trainer" ? whoCheck.value || null : null, trainer_business: by && by !== "owner" ? bizCheck.value || null : null, trained_where: where || null };
+    const training = { ...t, levels: keepTasks, tasks, trained_by: by || null, program: null, trainer_name: by === "trainer" ? whoCheck.value || null : null, trainer_business: by && by !== "owner" ? bizCheck.value || null : null, trained_where: where || null };
     const { error } = await supabase.from("pets").update({ training, trained: keepTasks.length ? true : pet.trained }).eq("id", pet.id).eq("user_id", userId);
     setSaving(false);
     if (error) { alert("Couldn't save training. Please try again."); return; }
-    pingSaved(); onChanged?.();
+    pingSaved(); setJustSaved(true); onChanged?.();
   }
 
   async function call(body) {
@@ -146,7 +147,20 @@ export default function TrainingCard({ pet, userId, onChanged }) {
           </select>
         </label>
       ) : null}
-      <button type="button" disabled={saving} onClick={saveTraining} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save training"}</button>
+      {isDog && isService ? (
+        <div className="grid gap-2">
+          <span style={lab}>What is {name} trained to do?</span>
+          <span style={hint}>Pick every task. Only the type can show on the passport.</span>
+          {TASK_GROUPS.map((g) => (
+            <div key={g.key} className="grid gap-1.5">
+              <span style={{ ...hint, fontWeight: 800, color: tokens.navy }}>{g.label.replace(/ tasks$/, "")}</span>
+              <div className="flex flex-wrap gap-2">{g.tasks.map(([k, l]) => <Chip key={k} on={tasks.includes(k)} onClick={() => toggle(tasks, setTasks, k)}>{l}</Chip>)}</div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <button type="button" disabled={saving} onClick={saveTraining} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : justSaved ? "Training saved" : "Save training"}</button>
+      {justSaved ? <a href={`/assessment?pet=${isService ? "service" : "dog"}`} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start", textDecoration: "none" }}>Plan the trip</a> : null}
 
       {isDog ? (
         <div className="rounded-2xl p-4 grid gap-3" style={{ background: "#ECF6F4", border: "1.5px solid #9FD3CA" }}>
@@ -190,14 +204,6 @@ export default function TrainingCard({ pet, userId, onChanged }) {
           {signing ? (
             <form onSubmit={sign} className="grid gap-4">
               <div className="grid gap-2">
-                <span style={lab}>What is {name} trained to do?</span>
-                <span style={hint}>Pick every task. Only the type (for example &quot;Psychiatric tasks&quot;) can show on the passport.</span>
-                {TASK_GROUPS.map((g) => (
-                  <div key={g.key} className="grid gap-1.5">
-                    <span style={{ ...hint, fontWeight: 800, color: tokens.navy }}>{g.label.replace(/ tasks$/, "")}</span>
-                    <div className="flex flex-wrap gap-2">{g.tasks.map(([k, l]) => <Chip key={k} on={tasks.includes(k)} onClick={() => toggle(tasks, setTasks, k)}>{l}</Chip>)}</div>
-                  </div>
-                ))}
                 <label className="flex items-center gap-2" style={{ ...hint, color: tokens.ink }}>
                   <input type="checkbox" checked={showTasks} onChange={(e) => setShowTasks(e.target.checked)} style={{ width: 18, height: 18 }} />
                   Show training details on the passport and at the gate (off keeps them private)

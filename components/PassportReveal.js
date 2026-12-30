@@ -41,8 +41,8 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
     // A calm sequence: the closed book floats in, opens, the details fill in
     // one by one, the stamp lands, then the celebration.
     const t = sample
-      ? [setTimeout(() => setStage(1), 900), setTimeout(() => setStage(2), 1900), setTimeout(() => setStage(3), 3300), setTimeout(() => setStage(4), 4000)]
-      : [setTimeout(() => setStage(1), 1700), setTimeout(() => setStage(2), 3300), setTimeout(() => setStage(3), 5600), setTimeout(() => setStage(4), 6500)];
+      ? [setTimeout(() => setStage(1), 1400), setTimeout(() => setStage(2), 2800), setTimeout(() => setStage(3), 4600), setTimeout(() => setStage(4), 5600)]
+      : [setTimeout(() => setStage(1), 2200), setTimeout(() => setStage(2), 4200), setTimeout(() => setStage(3), 6800), setTimeout(() => setStage(4), 7800)];
     return () => t.forEach(clearTimeout);
   }, []);
 

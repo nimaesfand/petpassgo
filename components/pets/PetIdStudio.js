@@ -153,10 +153,10 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="download" title="Save picture" sub="Passport with the QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
+            <ActionTile icon="download" title="Download passport" sub="Tall passport image" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
             <ActionTile icon="send" title={copied ? "Link copied" : "Share page"} sub="Send the page link" onClick={share} />
             <ActionTile icon="printer" title="Print passport" sub="Front and QR side" href={`/account/passport/print?pet=${pet.id}`} />
-            <ActionTile icon="external" title="Finder page" sub="What a scan shows" href={profileUrl(pet)} />
+            <ActionTile icon="external" title="Collar tag page" sub="What a scan shows" href={profileUrl(pet)} />
             <ActionTile icon="tag" title="Collar tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
             <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="The finder page link" onClick={copy} />
           </div>

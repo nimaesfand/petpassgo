@@ -20,7 +20,7 @@ import { requirementQueryTypes, segmentPlans } from "../../lib/segments";
 import SiteHeader from "../../components/SiteHeader";
 import { useTripPet, TripCountdown } from "../../components/TripLive";
 import TravelPassDashboard from "../../components/TravelPassDashboard";
-import { maskChip, ChipVault, HealthPassport, ShareCard, WalletCard, ActivationChecklist } from "../../components/PetIdV2";
+import { maskChip, ChipVault, HealthPassport, WalletCard, ActivationChecklist } from "../../components/PetIdV2";
 import { WhatsNeededNext, TravelStamps } from "../../components/PetExtras";
 import VetImport from "../../components/VetImport";
 import PetQr from "../../lib/PetQr";
@@ -374,6 +374,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     window.addEventListener("ppg-share-records", open);
     return () => window.removeEventListener("ppg-share-records", open);
   }, [pet.id]);
+  useEffect(() => { setShareOpen(false); }, [section]);
   const [shareKey, setShareKey] = useState(0);
   const [healthRows, setHealthRows] = useState([]);
   const [healthKey, setHealthKey] = useState(0);
@@ -406,7 +407,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   return (
     <div id={`pet-top-${pet.id}`} className="ppg-vault-shell mb-8 grid grid-cols-1 gap-4 min-w-0">
       <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
-      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field === "weight_lb") { const jump = () => { window.dispatchEvent(new CustomEvent("ppg-open-fold", { detail: { id: `edit-${pet.id}` } })); const fold = document.getElementById(`edit-${pet.id}`); fold?.scrollIntoView({ behavior: "smooth", block: "center" }); fold?.querySelector('[aria-label="Weight in pounds"]')?.focus(); }; setTimeout(jump, 80); setTimeout(jump, 280); } else if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }} />
+      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field === "weight_lb") { const jump = () => { window.dispatchEvent(new CustomEvent("ppg-open-fold", { detail: { id: `edit-${pet.id}` } })); const fold = document.getElementById(`edit-${pet.id}`); fold?.scrollIntoView({ behavior: "smooth", block: "center" }); fold?.querySelector('[aria-label="Weight in pounds"]')?.focus(); }; setTimeout(jump, 80); setTimeout(jump, 280); } else if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }} />
 
       <PetNotices pet={pet} onAdded={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
 
@@ -439,6 +440,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <Fold icon="plane" color={th("about").color} soft={th("about").soft} title="Trips flown" hint="Every Travel Pass adds a stamp">
             <TravelStamps pet={pet} />
           </Fold>
+          <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="trip" />
         </>)}
 
         {section === "records" && (<>
@@ -494,8 +496,8 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
             <ChipVault pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
           <PetDocumentsCard pet={pet} userId={userId} />
-          {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
-          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing paperwork" hint="Landlord forms, references, pet bio">
+          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing" hint="Letters, landlord forms, references, pet bio">
+            {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
             <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
           </Fold>
         </>)}
@@ -509,13 +511,10 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
                 <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Share records</h3>
                 <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>Pick who gets them, and what to send.</p>
               </div>
-              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-compact flex-shrink-0 relative" style={{ background: tokens.gold, color: tokens.navy, border: "none" }}>Send</button>
+              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn flex-shrink-0 relative" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 48, padding: "10px 18px" }}>Share records</button>
             </div>
             <div className="px-4 sm:px-6 pb-4"><RecentShares pet={pet} refreshKey={shareKey} /></div>
           </section>
-          <Fold icon="send" color={th("share").color} soft={th("share").soft} title="Link for a sitter" hint="A private page that expires. Care notes, not the files.">
-            <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
-          </Fold>
         </>)}
 
         {section === "lost" && (

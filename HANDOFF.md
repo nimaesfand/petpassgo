@@ -24,6 +24,29 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 11:10am PT): Second vault walkthrough built
+Nima approved the plan, and asked to keep the missing-detail prompts, such as weight. The sample photo is now the dachshund park photo already on the site. No prices, Stripe, database, or merge. Homepage unchanged.
+
+**What changed**
+1. Share records is off the top. The Share tab still has it. The share sheet closes when the tab changes.
+2. If weight is missing, the prompt says Weight is missing.
+3. Edit details sits under the passport. Plan a trip is below that.
+4. Download passport saves a tall passport image. Collar tag page replaces Finder page.
+5. The passport back no longer shows the verification code. Travel stamps are round. Tag PDF and Travel mode stay in the practice copy.
+6. Add a record has common shot buttons, and the date field says Date of the shot.
+7. Housing letters and housing paperwork are in one Housing section. Link for a sitter is gone.
+8. Service dog tasks show before the statement. After Save training, Plan the trip appears.
+9. Save care keeps Saved on the card for a few seconds.
+
+**What to check**
+1. Open the practice copy. The prompt says Weight is missing. Share records is not under the photo.
+2. Download passport. The image is tall, like the passport.
+3. Open Share records, then tap Lost. The share sheet closes.
+4. Records: Add a record shows Rabies, DHPP, and Bordetella. Housing is one section.
+5. Plan a trip: the task list is visible before signing. Save training, then Plan the trip shows.
+
+Ready for testing.
+
 ### 2026-12-30 (about 10:55am PT): Plan after Nima's second vault walkthrough
 Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
 
