@@ -6,7 +6,8 @@ import PetQr from "../../lib/PetQr";
 import { Wordmark } from "../Logo";
 import { PetIllustration } from "../PetIdCard";
 import { tokens, font } from "../../lib/theme";
-import { profileLabel } from "../../lib/petProfile";
+import { profileLabel, profileUrl } from "../../lib/petProfile";
+import { sandboxBackHref } from "../../lib/sandbox";
 
 // One printable US Letter sheet: 8 collar tags, 2 carrier/crate stickers and a
 // fold-over wallet card. All sizes are in real inches so they print true to size.
@@ -86,6 +87,15 @@ function WalletCard({ pet, photo }) {
 
 export default function TagSheet({ pet, photoUrl }) {
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const backHref = typeof window !== "undefined" ? sandboxBackHref() : "/account?tab=vault";
+  async function shareLink() {
+    const url = profileUrl(pet);
+    try {
+      if (navigator.share) { await navigator.share({ title: `${pet.name}'s collar tag page`, url }); return; }
+    } catch { return; }
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  }
   async function downloadPdf() {
     setBusy(true);
     try {
@@ -113,9 +123,10 @@ export default function TagSheet({ pet, photoUrl }) {
           <li>Cut on the dashed lines. Cover collar tags with clear packing tape, or slip one into a clear tag holder (about $5 online).</li>
         </ol>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download print-ready PDF"}</button>
+          <button type="button" onClick={shareLink} className="ppg-btn ppg-btn-secondary">{copied ? "Link copied" : "Share the link"}</button>
+          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download"}</button>
           <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-secondary">Print this page</button>
-          <a href="/account?tab=vault" className="ppg-btn ppg-btn-secondary">Back to {pet.name}</a>
+          <a href={backHref} className="ppg-btn ppg-btn-secondary">Back to {pet.name}</a>
         </div>
       </div>
 

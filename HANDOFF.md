@@ -24,6 +24,28 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 1:20pm PT): Nima's second practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, or homepage. Trip-pass work not started.
+
+**What changed**
+1. The service dog badge keeps the blue shine, and now has a soft pulse and a small moving shield.
+2. Pet, service dog, and emotional support badges are the same height, so the passport stays the same size for every role.
+3. Share link is gone as its own tile. Collar tags opens Benny's QR tags, with Share the link, Download, Print this page, and Back to Benny.
+4. In the practice copy, Back to Benny returns to the practice copy and stays signed in.
+5. Print or download is rust. Collar tags is teal.
+6. The Share panel fills the space under the tabs.
+7. The lost flyer is cream, with a round photo in a gold ring and the line Help bring Benny home.
+
+**What to check**
+1. Open the practice copy, Passport tab. The service dog badge should look blue and shiny, with a little motion.
+2. Edit Benny's details. Switch Pet, Service dog, and Emotional support. The badge and the passport should stay the same size.
+3. Under the passport there should be two colored tiles. Collar tags should open the QR tags page with Share the link, Download, Print this page, and Back to Benny.
+4. Tap Back to Benny. It should return to the practice copy, still signed in, not the login page.
+5. Share tab: the green panel should fill the space below, with Share records and Send to a new vet inside it.
+6. Lost tab: the flyer preview should look warm, with a round photo, not a mugshot.
+
+Ready for testing.
+
 ### 2026-12-30 (about 1:05pm PT): Nima's practice-copy notes
 Nima reviewed the preview and asked for these changes. No prices, Stripe, database, or merge. Homepage passport unchanged. Collar tag name stays until he picks.
 

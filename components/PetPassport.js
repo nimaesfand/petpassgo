@@ -112,10 +112,10 @@ function trainingText(pet) {
 }
 
 // Role badge under the photo: deep blue (service dog) or deep red (ESA), metallic sheen.
-function RoleLabel({ kind, signed }) {
-  // Same badge as the sample passports.
+function RoleLabel({ kind, signed, lively = false }) {
+  // Same badge as the sample passports, unless the vault asks for the livelier one.
   const sub = kind === "esa" ? "Flies as a pet" : kind === "pet" ? "Records in Pet Vault" : signed ? "Handler statement signed" : "Statement not signed yet";
-  return <RoleBadge kind={kind} sub={sub} width="100%" />;
+  return <RoleBadge kind={kind} sub={sub} width="100%" lively={lively} />;
 }
 
 // Role seals. Service dogs (including psychiatric service dogs) get blue; emotional
@@ -225,7 +225,7 @@ export function shortName(full) {
 // One passport look everywhere (Nima, Nov 25): the same tall card as the sample
 // passports on the landing pages. Photo with a gold frame and the role badge,
 // big name, handler or owner, ISSUED stamp, two-column details, MRZ lines, holo seal.
-function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPhotoTap, onFlip, rabies }) {
+function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPhotoTap, onFlip, rabies, livelyBadge = false }) {
   const st = statusOf(pet.role);
   const age = ageLabel(pet.date_of_birth);
   // Full name for the owner, prints and samples; first name + last initial anywhere it's shared.
@@ -280,7 +280,7 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
                 </button>
               ) : null}
             </div>
-            <RoleLabel kind={badge} signed={!!pet.service_attested_at} />
+            <RoleLabel kind={badge} signed={!!pet.service_attested_at} lively={livelyBadge} />
           </div>
           <div className="min-w-0" style={{ flex: 1 }}>
             <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: ".16em", color: "#4B5565" }}>NAME</div>
@@ -430,6 +430,7 @@ export default function PetPassport({
   onPhotoTap = null,
   frontOnly = false,
   onDark = false,
+  livelyBadge = false,
 }) {
   const [flipped, setFlipped] = useState(false);
   const [rabies, setRabies] = useState(null);
@@ -449,7 +450,7 @@ export default function PetPassport({
     }
     return () => { live = false; };
   }, [pet?.id, pet?.passport_issued_at, pet?.verify_code, owner, sample]);
-  const front = <Front pet={pet} photo={photo} owner={owner} chipValue={chipValue} sheet={sheet} pending={pending} justIssued={justIssued} onPhotoTap={onPhotoTap} onFlip={sheet ? null : flip} rabies={rabies} />;
+  const front = <Front pet={pet} photo={photo} owner={owner} chipValue={chipValue} sheet={sheet} pending={pending} justIssued={justIssued} onPhotoTap={onPhotoTap} onFlip={sheet ? null : flip} rabies={rabies} livelyBadge={livelyBadge} />;
   const back = <Back pet={pet} stamps={stamps} owner={owner} qr={qr} code={code} onFlip={sheet ? null : flip} onCheckin={owner && !sheet && !sample ? () => openTravelMode(pet) : null} />;
 
   if (frontOnly) return front;

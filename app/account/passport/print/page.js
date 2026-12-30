@@ -38,7 +38,7 @@ function Sheet({ pet, stamps, photo, sample }) {
         <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-primary">Print passport</button>
       </div>
       <div className="ppg-print-sheet" style={{ width: "8.5in", maxWidth: "100%", margin: "0 auto", overflow: "hidden", background: "#fff" }}>
-        <PetPassport pet={pet} photo={photo} stamps={stamps} owner sheet chipValue={pet.microchip_number || ""} />
+        <PetPassport livelyBadge pet={pet} photo={photo} stamps={stamps} owner sheet chipValue={pet.microchip_number || ""} />
       </div>
     </main>
   );

@@ -354,6 +354,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
       {showPassport ? <div className="rounded-[28px] p-3 sm:p-5 relative overflow-hidden" style={{ background: "linear-gradient(160deg, #08101F 0%, #1B2C52 52%, #0F3D3A 100%)", boxShadow: "0 22px 48px rgba(8,16,31,.34), inset 0 0 0 1px rgba(242,184,75,.34)" }}>
         <span aria-hidden="true" className="ppg-foil-live" />
         <div className="relative"><PetPassport
+        livelyBadge
         pet={pet}
         photo={photo}
         stamps={stampRows}

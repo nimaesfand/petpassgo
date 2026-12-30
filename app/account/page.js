@@ -505,8 +505,8 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         </>)}
 
         {section === "share" && (<>
-          <section className="rounded-3xl overflow-hidden min-w-0 ppg-paper flex flex-col" style={{ minHeight: "58vh" }}>
-            <div className="relative overflow-hidden px-4 sm:px-6 py-6 flex flex-col gap-4" style={{ background: `linear-gradient(135deg, ${th("share").deep} 0%, ${th("share").color} 100%)`, color: "#fff", flex: 1 }}>
+          <section className="rounded-3xl overflow-hidden min-w-0 flex flex-col" style={{ minHeight: "calc(100dvh - 240px)", background: `linear-gradient(160deg, ${th("share").deep} 0%, ${th("share").color} 100%)` }}>
+            <div className="relative overflow-hidden px-4 sm:px-6 py-6 flex flex-col gap-4" style={{ color: "#fff", flex: 1 }}>
               <span aria-hidden="true" className="ppg-foil-live" />
               <div className="relative min-w-0">
                 <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>SHARE</div>

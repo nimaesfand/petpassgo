@@ -434,6 +434,11 @@ textarea {
 }
 @media print { .ppg-foil { display: none; } }
 .ppg-badge-pet { background: linear-gradient(135deg, #5A1A06 0%, #C2410C 36%, #F7A26B 50%, #C2410C 64%, #5A1A06 100%); border: 1px solid #5A1A06; }
+.ppg-badge-live.ppg-badge-service { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1px rgba(242,184,75,.55), 0 0 16px rgba(59,130,246,.45); animation: ppg-badge-glow 2.8s ease-in-out infinite; }
+.ppg-badge-icon { animation: ppg-badge-bob 2.4s ease-in-out infinite; }
+@keyframes ppg-badge-glow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 1px rgba(242,184,75,.45), 0 0 10px rgba(59,130,246,.28); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.65), 0 0 0 1px rgba(242,184,75,.8), 0 0 18px rgba(96,165,250,.55); } }
+@keyframes ppg-badge-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@media (prefers-reduced-motion: reduce) { .ppg-badge-live.ppg-badge-service, .ppg-badge-icon { animation: none; } }
 
 /* The account app scrolls inside .ppg-account-scroll; stop the page behind it from scrolling too (no second scrollbar on phones). */
 body:has(.ppg-account-app) { padding-bottom: 0 !important; overflow: hidden; height: 100dvh; }

@@ -76,7 +76,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
       <div className={`ppg-pp-book relative mt-4 ${stage >= 4 ? "" : "ppg-pp-float"}`} style={{ width: 360, maxWidth: "92vw" }}>
         {/* The same passport card customers keep (components/PetPassport.js). */}
         <div className={`ppg-pp-page relative ${stage === 3 ? "is-thud" : ""}`}>
-          <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
+          <PetPassport frontOnly livelyBadge sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
         </div>
 
         <div className={`ppg-pp-cover ppg-pp-cover-foil absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-3 ${stage >= 1 ? "is-open" : ""}`} style={{ zIndex: 6, background: "radial-gradient(120% 80% at 30% 0%, #243868 0%, #14213D 46%, #0C1528 100%)", boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.35), inset 10px 0 18px rgba(0,0,0,.28)" }} aria-hidden="true">

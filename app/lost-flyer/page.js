@@ -107,30 +107,30 @@ function FlyerMaker() {
       // Same layout as the Report lost flyer (components/LostFlyerSheet.js).
       const RED = "#B91C1C";
       const NAVY = "#14213D";
-      ctx.fillStyle = "#FBF7EE"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 168);
-      ctx.textAlign = "center"; ctx.fillStyle = "#F2B84B"; ctx.font = "800 28px system-ui, sans-serif"; ctx.fillText("PLEASE HELP", W / 2, 58);
+      ctx.fillStyle = "#FFF8EE"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.fillStyle = "#C2410C"; ctx.font = "800 26px system-ui, sans-serif"; ctx.fillText("A LITTLE HELP, PLEASE", W / 2, 64);
       const petName = f.name.trim() || "Your pet";
-      const ask = `Have you seen ${petName}?`;
-      let askSize = 64;
-      ctx.fillStyle = "#fff"; ctx.font = `900 ${askSize}px system-ui, sans-serif`;
+      const ask = `Help bring ${petName} home`;
+      let askSize = 58;
+      ctx.fillStyle = NAVY; ctx.font = `900 ${askSize}px system-ui, sans-serif`;
       while (askSize > 32 && ctx.measureText(ask).width > 960) { askSize -= 3; ctx.font = `900 ${askSize}px system-ui, sans-serif`; }
       ctx.fillText(ask, W / 2, 128);
-      const pw = 460, ph = 460, px = (W - pw) / 2, py = 196;
-      ctx.fillStyle = "#fff"; ctx.fillRect(px - 10, py - 10, pw + 20, ph + 20);
-      if (img) { const s = Math.max(pw / img.width, ph / img.height); const iw = img.width * s, ih = img.height * s; ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip(); ctx.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); ctx.restore(); }
-      else { ctx.fillStyle = tokens.sky; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = NAVY; ctx.font = "700 40px system-ui, sans-serif"; ctx.fillText("Add a photo", W / 2, py + ph / 2); }
-      ctx.fillStyle = NAVY; ctx.font = "900 52px system-ui, sans-serif"; ctx.fillText(petName, W / 2, 710);
+      const pw = 380, ph = 380, px = (W - pw) / 2, py = 168;
+      ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2 + 10, 0, Math.PI * 2); ctx.fillStyle = "#F2B84B"; ctx.fill();
+      ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+      if (img) { const s = Math.max(pw / img.width, ph / img.height); const iw = img.width * s, ih = img.height * s; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); ctx.restore(); }
+      else { ctx.fillStyle = NAVY; ctx.font = "700 36px system-ui, sans-serif"; ctx.fillText("Add a photo", W / 2, py + ph / 2); }
+      ctx.fillStyle = NAVY; ctx.font = "900 48px system-ui, sans-serif"; ctx.fillText(petName, W / 2, 620);
       const details = [f.desc.trim() || "Breed, color, size, collar", f.chipped ? "Microchipped" : ""].filter(Boolean).join(" · ");
       ctx.font = "800 30px system-ui, sans-serif"; ctx.fillStyle = NAVY;
-      let y = wrap(ctx, details, W / 2, 752, 920, 38, 2);
+      let y = wrap(ctx, details, W / 2, 662, 920, 38, 2);
       ctx.font = "700 30px system-ui, sans-serif"; ctx.fillStyle = "#1A2333";
       ctx.fillText([f.area && `Last seen ${f.area}`, f.date].filter(Boolean).join(" · ") || "Last seen", W / 2, y + 6);
       y += 6;
       const rw = rewardText(f.reward);
       if (rw) { ctx.font = "900 40px system-ui, sans-serif"; ctx.fillStyle = RED; ctx.fillText(rw, W / 2, y + 50); y += 50; }
       ctx.font = "700 24px system-ui, sans-serif"; ctx.fillStyle = NAVY;
-      ctx.fillText(`If you see ${petName}, please don't chase. Scan the code or call instead.`, W / 2, y + 46);
+      ctx.fillText(`If you see ${petName}, please speak softly and scan the code. No chasing.`, W / 2, y + 46);
       ctx.fillStyle = tokens.line; ctx.fillRect(60, H - 220, W - 120, 3);
       ctx.fillStyle = tokens.navy;
       if (qrImg) {

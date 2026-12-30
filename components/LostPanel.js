@@ -143,7 +143,7 @@ export default function LostPanel({ pet, userId, onChanged }) {
           </button>
         </div>
         <div className="min-w-0">
-          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-2xl" style={{ width: 210, height: 262, border: `1.5px solid ${tokens.gold}`, boxShadow: "0 16px 32px rgba(8,16,31,.18)", background: "#fff", pointerEvents: "none" }}>
+          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-2xl" style={{ width: 210, height: 272, border: `1.5px solid ${tokens.gold}`, boxShadow: "0 16px 32px rgba(8,16,31,.18)", background: "#FFF8EE", pointerEvents: "none" }}>
             <div style={{ width: 816, transform: "scale(0.2574)", transformOrigin: "top left" }}>
               <LostFlyerSheet name={pet.name} kind={kind} breed={pet.breed} color={pet.color} sex={pet.sex} weight={pet.weight_lb} chipped={!!(pet.microchip_number || pet.microchipped)} animalType={pet.animal_type} placeholder qr={qr}
                 photo={photo ? <SignedImg value={photo} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} /> : null} />

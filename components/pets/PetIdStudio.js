@@ -39,16 +39,16 @@ function Switch({ on, onClick, label }) {
   );
 }
 
-function ActionTile({ icon, title, sub, onClick, href, busy }) {
+function ActionTile({ icon, title, sub, onClick, href, busy, tone }) {
   const inner = (
     <>
-      <span className="flex items-center justify-center rounded-2xl" style={{ width: 44, height: 44, background: T.soft, color: T.color }}><Icon name={icon} size={21} /></span>
-      <span className="block text-center" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13.5, color: tokens.navy, lineHeight: 1.15 }}>{busy || title}</span>
-      <span className="hidden sm:block text-center" style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>{sub}</span>
+      <span className="flex items-center justify-center rounded-2xl" style={{ width: 44, height: 44, background: tone ? "rgba(255,255,255,.22)" : T.soft, color: tone ? "#fff" : T.color }}><Icon name={icon} size={21} /></span>
+      <span className="block text-center" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13.5, color: tone ? "#fff" : tokens.navy, lineHeight: 1.15 }}>{busy || title}</span>
+      <span className="hidden sm:block text-center" style={{ fontFamily: font.body, fontSize: 12.5, color: tone ? "rgba(255,255,255,.86)" : tokens.muted }}>{sub}</span>
     </>
   );
   const cls = "ppg-lift flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 min-w-0";
-  const style = { background: "linear-gradient(180deg, #fff 0%, #F7F1E4 100%)", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
+  const style = { background: tone || "linear-gradient(180deg, #fff 0%, #F7F1E4 100%)", border: tone ? "none" : `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
   return href
     ? <a href={href} target="_blank" rel="noopener" className={cls} style={style}>{inner}</a>
     : <button type="button" onClick={onClick} className={cls} style={style}>{inner}</button>;
@@ -153,10 +153,9 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, tools
       {toolsOnly ? (
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
-          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="printer" title="Print or download" sub="Passport, front and back" onClick={() => setPrintOpen((v) => !v)} />
-            <ActionTile icon="tag" title="Collar tags" sub="Print tags to clip on the collar" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
-            <ActionTile icon="link" title={copied ? "Copied!" : "Share link"} sub="Copy the link a finder opens" onClick={copy} />
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+            <ActionTile icon="printer" title="Print or download" sub="Passport, front and back" tone="linear-gradient(135deg, #9A3412, #C2410C)" onClick={() => setPrintOpen((v) => !v)} />
+            <ActionTile icon="tag" title="Collar tags" sub="Print, download, or share the link" tone="linear-gradient(135deg, #115E59, #0F766E)" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
           </div>
           {printOpen ? (
             <div className="rounded-2xl p-3 grid gap-2" style={{ background: "#fff", border: `1.5px solid ${tokens.line}` }}>
