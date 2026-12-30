@@ -134,7 +134,7 @@ export default function LostPanel({ pet, userId, onChanged }) {
   if (!report && !form) {
     const kind = /cat/i.test(pet.animal_type || "") ? "CAT" : /dog/i.test(pet.animal_type || "Dog") ? "DOG" : "PET";
     return (
-      <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_210px] items-center">
+      <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_300px] items-start">
         <div className="min-w-0">
           <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>Create a lost flyer if you ever need it</div>
           <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.5 }}>Most lost pets go missing at home, at the park, or on a walk. This makes {pet.name}&apos;s flyer and lost page, and emails you if someone scans the tag.</p>
@@ -143,9 +143,9 @@ export default function LostPanel({ pet, userId, onChanged }) {
           </button>
         </div>
         <div className="min-w-0">
-          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-2xl" style={{ width: 210, height: 272, border: `1.5px solid ${tokens.gold}`, boxShadow: "0 16px 32px rgba(8,16,31,.18)", background: "#FFF8EE", pointerEvents: "none" }}>
-            <div style={{ width: 816, transform: "scale(0.2574)", transformOrigin: "top left" }}>
-              <LostFlyerSheet name={pet.name} kind={kind} breed={pet.breed} color={pet.color} sex={pet.sex} weight={pet.weight_lb} chipped={!!(pet.microchip_number || pet.microchipped)} animalType={pet.animal_type} placeholder qr={qr}
+          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-2xl" style={{ width: 300, height: 340, border: `1.5px solid ${tokens.gold}`, boxShadow: "0 16px 32px rgba(8,16,31,.18)", background: "#FFF8EE", pointerEvents: "none" }}>
+            <div style={{ width: 816, transform: "scale(0.3676)", transformOrigin: "top left", height: 925 }}>
+              <LostFlyerSheet compact name={pet.name} kind={kind} breed={pet.breed} color={pet.color} sex={pet.sex} weight={pet.weight_lb} chipped={!!(pet.microchip_number || pet.microchipped)} animalType={pet.animal_type} placeholder qr={qr}
                 photo={photo ? <SignedImg value={photo} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} /> : null} />
             </div>
           </div>

@@ -127,7 +127,7 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
   return (
     <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip ppg-paper">
       {docs.length ? <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">{`${docs.length} on file`}</h3> : (
-        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title="Upload their records" text="Rabies certificate, vaccine records, health papers. We can send them to a groomer, boarding stay, sitter, or vet." /></div>
+        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title="Keep the original papers" text="Store the PDF or photo itself, so you can show it or send it. This does not read the dates. To fill in vaccine names and dates from a photo, use Read a vaccine card above." /></div>
       )}
       <div className="grid gap-3 min-w-0">
         {docs.map((doc) => {
@@ -171,8 +171,8 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
         <label className="ppg-lift mt-4 flex items-center gap-4 rounded-2xl p-4 cursor-pointer min-w-0" style={{ border: "2px dashed #4338CA", background: "#EEF0FF" }}>
           <span className="flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 48, height: 48, background: "#4338CA", color: "#fff", fontSize: 28, fontWeight: 700, lineHeight: 1 }} aria-hidden="true">+</span>
           <span className="min-w-0">
-            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Add a document</span>
-            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>PDF or photo: health certificate, rabies, vet records</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Keep a PDF or photo</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>The original paper stays on file. Dates are not filled in from this.</span>
           </span>
           <input aria-label="Document file" type="file" accept={DOC_ACCEPT} className="ppg-hp" onChange={(e) => setForm({ ...form, file: e.target.files?.[0] || null })} />
         </label>

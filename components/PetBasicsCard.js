@@ -42,6 +42,9 @@ export default function PetBasicsCard({ pet, userId, onChanged, bare = false }) 
     handler_name: pet.handler_name || "",
     role: pet.role || "Pet",
     trained: pet.trained == null ? "" : pet.trained ? "yes" : "no",
+    carrier_length_in: pet.carrier_length_in ?? "",
+    carrier_width_in: pet.carrier_width_in ?? "",
+    carrier_height_in: pet.carrier_height_in ?? "",
   }));
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -60,6 +63,9 @@ export default function PetBasicsCard({ pet, userId, onChanged, bare = false }) 
       microchip_number: form.microchip_number.trim() || null,
       handler_name: form.handler_name.trim() || null,
       trained: form.trained === "" ? null : form.trained === "yes",
+      carrier_length_in: form.carrier_length_in === "" ? null : Number(form.carrier_length_in),
+      carrier_width_in: form.carrier_width_in === "" ? null : Number(form.carrier_width_in),
+      carrier_height_in: form.carrier_height_in === "" ? null : Number(form.carrier_height_in),
     };
     const before = {
       name: pet.name || "", animal_type: pet.animal_type || "Dog", role: pet.role || "Pet", breed: pet.breed || "",
@@ -111,6 +117,15 @@ export default function PetBasicsCard({ pet, userId, onChanged, bare = false }) 
             <label style={label}>Sex<select aria-label="Sex" value={form.sex} onChange={set("sex")} style={input}><option value="">Select</option><option>Male</option><option>Female</option></select></label>
             <label style={label}>Color<input aria-label="Color" value={form.color} onChange={set("color")} style={input} /></label>
             <label style={label}>Trained (house, leash or crate)<select aria-label="Trained" value={form.trained} onChange={set("trained")} style={input}><option value="">Not set</option><option value="yes">Yes</option><option value="no">Not yet</option></select></label>
+          </div>
+          <div>
+            <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>Carrier size, in inches</div>
+            <p className="mt-1 mb-2" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>The carrier they travel in, not the animal.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
+              <label className="min-w-0" style={label}>Length<input type="number" step="0.1" min="0.1" aria-label="Carrier length in inches" placeholder="Length" value={form.carrier_length_in} onChange={set("carrier_length_in")} style={input} /></label>
+              <label className="min-w-0" style={label}>Width<input type="number" step="0.1" min="0.1" aria-label="Carrier width in inches" placeholder="Width" value={form.carrier_width_in} onChange={set("carrier_width_in")} style={input} /></label>
+              <label className="min-w-0" style={label}>Height<input type="number" step="0.1" min="0.1" aria-label="Carrier height in inches" placeholder="Height" value={form.carrier_height_in} onChange={set("carrier_height_in")} style={input} /></label>
+            </div>
           </div>
           <label style={label}>Microchip number<input aria-label="Microchip number" value={form.microchip_number} onChange={set("microchip_number")} autoComplete="off" style={input} /></label>
           <label style={label}>Owner name<input aria-label="Owner name" maxLength={80} value={form.handler_name} onChange={set("handler_name")} style={input} /></label>

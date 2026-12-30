@@ -24,6 +24,30 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 2:20pm PT): Nima's third practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet.
+
+**What changed**
+1. Empty dog, cat, and other pictures are illustrated profile pictures, not real animal photos.
+2. Share shows what you send to a vet and what the vet receives.
+3. The lost flyer preview is bigger, and the empty space under the QR is gone from that preview.
+4. Lease renewal moved to Housing and travel forms. Next visit is grooming, daycare, boarding, training, or a vet visit.
+5. Vet, allergies and care starts with clinic and phone, then allergies, medications, food, meals, and temperament. Carrier size is on Edit details.
+6. Read a vaccine card fills in names and dates. Keep the original papers stores the file.
+7. QR tags are two circles, two squares, two bones, and two rectangles. Stickers and the wallet card stay.
+8. The QR tags page has a clear Back to Benny button and an X.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a profile picture, not a real dog.
+2. Share tab: the empty space should show the send-to-vet picture.
+3. Lost tab: the flyer preview should be bigger, with no odd empty band under the QR.
+4. Records: Coming up should not ask for a lease date. Housing should, for an emotional support animal.
+5. Vet, allergies and care: clinic first, then allergies, medications, food, meals, temperament. Carrier size should be under Edit details.
+6. Read a vaccine card and Keep the original papers should say how they differ.
+7. Collar tags: mixed shapes, stickers, wallet card, Back to Benny, and the X. Back to Benny should stay in the practice copy.
+
+Ready for testing.
+
 ### 2026-12-30 (about 1:20pm PT): Nima's second practice-copy notes
 Nima reviewed the practice copy again. No prices, Stripe, database, merge, or homepage. Trip-pass work not started.
 

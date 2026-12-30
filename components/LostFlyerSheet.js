@@ -19,12 +19,12 @@ export function flyerDetails({ breed, color, sex, weight, chipped }) {
   return [breed, color, sex, Number(weight) > 0 ? `${Math.round(Number(weight))} lb` : null, chipped ? "Microchipped" : null].filter(Boolean).join(" · ");
 }
 
-export default function LostFlyerSheet({ name, kind = "PET", breed, color, sex, weight, chipped, area, date, note, reward, phone, pageUrl, qr, photo, animalType = "Dog", placeholder }) {
+export default function LostFlyerSheet({ name, kind = "PET", breed, color, sex, weight, chipped, area, date, note, reward, phone, pageUrl, qr, photo, animalType = "Dog", placeholder, compact = false }) {
   const details = flyerDetails({ breed, color, sex, weight, chipped });
   const rw = rewardText(reward);
   const petName = name || "this pet";
   return (
-    <article className="ppg-print-sheet mx-auto min-w-0" style={{ width: "8.5in", minHeight: "11in", maxWidth: "100%", overflow: "hidden", color: tokens.ink, fontFamily: font.body, background: CREAM, borderRadius: 18, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>
+    <article className="ppg-print-sheet mx-auto min-w-0" style={{ width: "8.5in", minHeight: compact ? undefined : "11in", maxWidth: "100%", overflow: "hidden", color: tokens.ink, fontFamily: font.body, background: CREAM, borderRadius: 18, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" }}>
       <div className="text-center" style={{ padding: "22px 18px 8px" }}>
         <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13, letterSpacing: "0.16em", color: "#C2410C" }}>A LITTLE HELP, PLEASE</div>
         <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 36, lineHeight: 1.08, marginTop: 6, color: NAVY }}>Help bring {petName} home</div>
@@ -49,6 +49,7 @@ export default function LostFlyerSheet({ name, kind = "PET", breed, color, sex, 
             {pageUrl ? <div style={{ fontSize: 12, marginTop: 4, overflowWrap: "anywhere" }}>{pageUrl}</div> : null}
           </div>
         </div>
+        {compact ? null : <div style={{ marginTop: 18, fontFamily: font.display, fontWeight: 800, fontSize: 18, color: NAVY }}>Please help {petName} get home.</div>}
       </div>
     </article>
   );

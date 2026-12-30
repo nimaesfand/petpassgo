@@ -36,7 +36,7 @@ import PetCareCard from "../../components/PetCareCard";
 import PetDocumentsCard from "../../components/PetDocumentsCard";
 import PetLettersCard from "../../components/PetLettersCard";
 import ShareRecordsSheet, { RecentShares } from "../../components/ShareRecordsSheet";
-import ComingUpCard from "../../components/ComingUpCard";
+import ComingUpCard, { LeaseRenewalCard } from "../../components/ComingUpCard";
 import PetNotices from "../../components/PetNotices";
 import VetConnectCard from "../../components/VetConnectCard";
 import VetRecordsRequest from "../../components/VetRecordsRequest";
@@ -458,12 +458,12 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <div className="mt-4"><VetRecordsRequest pet={pet} /></div>
             </div>
           </div>
-          <ComingUpCard pet={pet} health={healthRows} onSaved={onPhotoUpdated} />
+          <ComingUpCard pet={pet} userId={userId} health={healthRows} onSaved={onPhotoUpdated} />
           <VetConnectCard pet={pet} />
-          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan a vet record" hint="Snap a photo, we fill it in">
+          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Read a vaccine card" hint="Snap a photo. We fill in the names and dates.">
             <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
           </Fold>
-          <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.allergies || pet.food || pet.vet_name || "Food, routine, carrier size"}>
+          <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.vet_name || pet.allergies || pet.food || "Clinic, allergies, food, and meals"}>
             <PetCareCard pet={pet} userId={userId} onChanged={onPhotoUpdated} />
           </Fold>
           <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight log" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb on the passport` : "Track changes over time")}>
@@ -499,6 +499,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           </Fold>
           <PetDocumentsCard pet={pet} userId={userId} />
           <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing and travel forms" hint="Housing letters, travel letters, landlord forms">
+            {pet.role === "Emotional support animal" ? <LeaseRenewalCard pet={pet} onSaved={onPhotoUpdated} /> : null}
             {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
             <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
           </Fold>
@@ -516,6 +517,23 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <div className="relative flex flex-col sm:flex-row gap-2">
                 <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Share records</button>
                 <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Send to a new vet</button>
+              </div>
+              <div className="relative grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch mt-2" style={{ flex: 1 }}>
+                <div className="rounded-2xl p-4 flex flex-col justify-center" style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", minHeight: 180 }}>
+                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }}>YOU SEND</div>
+                  <div className="mt-2" style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>To a new vet</div>
+                  <ul className="mt-2 grid gap-1" style={{ fontFamily: font.body, fontSize: 15, lineHeight: 1.4, paddingLeft: 18 }}>
+                    <li>{pet.name}&apos;s vaccine dates</li>
+                    <li>Rabies and other papers you picked</li>
+                    <li>A one-page summary</li>
+                  </ul>
+                </div>
+                <div className="hidden sm:flex items-center justify-center" style={{ fontFamily: font.display, fontSize: 28, fontWeight: 800, color: tokens.gold }} aria-hidden="true">→</div>
+                <div className="rounded-2xl p-4 flex flex-col justify-center" style={{ background: "#fff", color: tokens.navy, minHeight: 180 }}>
+                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>THE VET RECEIVES</div>
+                  <div className="mt-2" style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>An email with the files</div>
+                  <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15, lineHeight: 1.45, color: tokens.ink }}>They open the summary and the papers. You get a copy too. Nothing is posted in public.</p>
+                </div>
               </div>
               <div className="relative mt-auto"><RecentShares pet={pet} refreshKey={shareKey} /></div>
             </div>

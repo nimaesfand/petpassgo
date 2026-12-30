@@ -7,24 +7,36 @@ import { pingSaved } from "./SavedToast";
 
 const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens.line}`, borderRadius: 12, padding: "12px 14px", width: "100%", background: "#fff", color: tokens.ink };
 const label = { fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy, display: "grid", gap: 6 };
-function numOrNull(v) {
-  if (v === "" || v == null) return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
+const MEALS = ["Breakfast", "Lunch", "Dinner"];
+
+function parseFeed(raw) {
+  const meals = { Breakfast: "", Lunch: "", Dinner: "" };
+  const notes = [];
+  String(raw || "").split(/\n/).forEach((line) => {
+    const m = line.trim().match(/^(Breakfast|Lunch|Dinner)\s+(.+)$/i);
+    if (m) meals[m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()] = m[2].trim();
+    else if (line.trim()) notes.push(line.trim());
+  });
+  return { meals, notes: notes.join("\n") };
+}
+
+function packFeed(meals, notes) {
+  const lines = MEALS.filter((m) => meals[m]).map((m) => `${m} ${meals[m]}`);
+  if (notes.trim()) lines.push(notes.trim());
+  return lines.join("\n").slice(0, 500) || null;
 }
 
 export default function PetCareCard({ pet, userId, onChanged }) {
+  const parsed = parseFeed(pet.feeding_schedule);
   const [form, setForm] = useState(() => ({
     food: pet.food || "",
-    feeding_schedule: pet.feeding_schedule || "",
     allergies: pet.allergies || "",
     vet_name: pet.vet_name || "",
     vet_phone: pet.vet_phone || "",
     temperament: pet.temperament || "",
-    carrier_length_in: pet.carrier_length_in ?? "",
-    carrier_width_in: pet.carrier_width_in ?? "",
-    carrier_height_in: pet.carrier_height_in ?? "",
+    feedNotes: parsed.notes,
   }));
+  const [meals, setMeals] = useState(parsed.meals);
   const [meds, setMeds] = useState([]);
   const [med, setMed] = useState({ name: "", dose: "", timing: "" });
   const [saving, setSaving] = useState(false);
@@ -50,11 +62,8 @@ export default function PetCareCard({ pet, userId, onChanged }) {
       allergies: form.allergies.trim() || null,
       vet_name: form.vet_name.trim() || null,
       vet_phone: form.vet_phone.trim() || null,
-      carrier_length_in: numOrNull(form.carrier_length_in),
-      carrier_width_in: numOrNull(form.carrier_width_in),
-      carrier_height_in: numOrNull(form.carrier_height_in),
       food: form.food.trim() || null,
-      feeding_schedule: form.feeding_schedule.trim() || null,
+      feeding_schedule: packFeed(meals, form.feedNotes),
       temperament: form.temperament.trim() || null,
     };
     let { error } = await supabase.from("pets").update(patch).eq("id", pet.id).eq("user_id", userId);
@@ -91,55 +100,77 @@ export default function PetCareCard({ pet, userId, onChanged }) {
     setMeds((rows) => rows.filter((r) => r.id !== id));
   }
 
+  function toggleMeal(name) {
+    setMeals((m) => ({ ...m, [name]: m[name] ? "" : "08:00" }));
+  }
+
   return (
     <section data-pet-care className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
-      <h3 style={{ fontFamily: font.display, fontSize: 22, fontWeight: 700, color: tokens.navy }} className="mb-4">Care</h3>
-      <form onSubmit={save} className="grid gap-3">
-        <label style={label}>Food<textarea aria-label="Food" rows={2} value={form.food} onChange={set("food")} style={input} /></label>
-        <label style={label}>Feeding schedule<textarea aria-label="Feeding schedule" rows={2} value={form.feeding_schedule} onChange={set("feeding_schedule")} style={input} /></label>
-        <label style={label}>Allergies<textarea aria-label="Allergies" rows={2} maxLength={500} value={form.allergies} onChange={set("allergies")} style={input} /></label>
+      <form onSubmit={save} className="grid gap-4">
         <div className="grid sm:grid-cols-2 gap-3">
           <label style={label}>Vet clinic<input aria-label="Vet clinic name" value={form.vet_name} onChange={set("vet_name")} style={input} /></label>
           <label style={label}>Vet phone<input aria-label="Vet phone" value={form.vet_phone} onChange={set("vet_phone")} style={input} inputMode="tel" /></label>
         </div>
-        <label style={label}>Temperament and behavior<textarea aria-label="Temperament" rows={3} value={form.temperament} onChange={set("temperament")} style={input} /></label>
+        <label style={label}>Allergies
+          <span style={{ fontWeight: 500, color: tokens.muted, fontSize: 13.5 }}>What they react to, and what to do.</span>
+          <textarea aria-label="Allergies" rows={2} maxLength={500} value={form.allergies} onChange={set("allergies")} placeholder="Chicken. Itchy ears. No chicken treats." style={input} />
+        </label>
+
         <div>
-          <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>Carrier size, in inches</div>
-          <p className="mt-1 mb-2" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>The carrier they travel in, not the animal.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
-            <label className="min-w-0" style={label}>Length<input type="number" step="0.1" min="0.1" aria-label="Carrier length in inches" placeholder="Length" value={form.carrier_length_in} onChange={set("carrier_length_in")} style={input} /></label>
-            <label className="min-w-0" style={label}>Width<input type="number" step="0.1" min="0.1" aria-label="Carrier width in inches" placeholder="Width" value={form.carrier_width_in} onChange={set("carrier_width_in")} style={input} /></label>
-            <label className="min-w-0" style={label}>Height<input type="number" step="0.1" min="0.1" aria-label="Carrier height in inches" placeholder="Height" value={form.carrier_height_in} onChange={set("carrier_height_in")} style={input} /></label>
+          <h4 style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }} className="mb-3">Medications</h4>
+          <div className="grid gap-2 mb-3">
+            {meds.map((row) => (
+              <div key={row.id} className="rounded-2xl p-3 flex items-start justify-between gap-3" style={{ background: tokens.paper }}>
+                <div>
+                  <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }}>{row.name}</div>
+                  <div style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>{[row.dose, row.timing, !row.dose && !row.timing ? row.notes : ""].filter(Boolean).join(" · ")}</div>
+                </div>
+                <button type="button" onClick={() => removeMed(row.id)} className="ppg-btn ppg-btn-secondary">Remove</button>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2">
+            <label style={label}>Medication<input aria-label="Medication name" value={med.name} onChange={(e) => setMed({ ...med, name: e.target.value })} style={input} /></label>
+            <div className="grid sm:grid-cols-2 gap-2">
+              <label style={label}>Dose<input aria-label="Dose" value={med.dose} onChange={(e) => setMed({ ...med, dose: e.target.value })} style={input} /></label>
+              <label style={label}>Timing<input aria-label="Timing" value={med.timing} onChange={(e) => setMed({ ...med, timing: e.target.value })} style={input} /></label>
+            </div>
+            <button type="button" onClick={addMed} className="ppg-btn ppg-btn-secondary" style={{ justifySelf: "start" }}>Add medication</button>
           </div>
         </div>
+
+        <label style={label}>Food
+          <span style={{ fontWeight: 500, color: tokens.muted, fontSize: 13.5 }}>What they eat, homemade or store-bought.</span>
+          <textarea aria-label="Food" rows={2} value={form.food} onChange={set("food")} placeholder="Store-bought kibble, or homemade chicken and rice" style={input} />
+        </label>
+
+        <div>
+          <div style={label}>Feeding schedule</div>
+          <p className="mt-1 mb-2" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Pick the meals, then the time.</p>
+          <div className="flex flex-wrap gap-2 mb-2">
+            {MEALS.map((name) => (
+              <button key={name} type="button" onClick={() => toggleMeal(name)} className="ppg-chip-btn" aria-pressed={!!meals[name]} style={meals[name] ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{name}</button>
+            ))}
+          </div>
+          <div className="grid gap-2">
+            {MEALS.filter((name) => meals[name]).map((name) => (
+              <label key={name} style={label}>{name} time
+                <input type="time" aria-label={`${name} time`} value={meals[name]} onChange={(e) => setMeals((m) => ({ ...m, [name]: e.target.value }))} style={input} />
+              </label>
+            ))}
+          </div>
+          <label className="mt-2" style={label}>Feeding notes <span style={{ fontWeight: 400, color: tokens.muted, fontSize: 13.5 }}>(optional)</span>
+            <textarea aria-label="Feeding notes" rows={2} value={form.feedNotes} onChange={set("feedNotes")} placeholder="Half a cup, with a little warm water" style={input} />
+          </label>
+        </div>
+
+        <label style={label}>Temperament and behavior<textarea aria-label="Temperament" rows={3} value={form.temperament} onChange={set("temperament")} placeholder="Friendly with people. Nervous around other dogs." style={input} /></label>
+
         <div className="flex items-center gap-3 flex-wrap">
           <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Save care"}</button>
           {saved ? <span className="rounded-full px-3 py-1" style={{ fontFamily: font.body, fontSize: 14, fontWeight: 800, color: tokens.green, background: "#EAF6EE" }}>Saved</span> : null}
         </div>
       </form>
-
-      <div className="mt-6 pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
-        <h4 style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }} className="mb-3">Medications</h4>
-        <div className="grid gap-2 mb-3">
-          {meds.map((row) => (
-            <div key={row.id} className="rounded-2xl p-3 flex items-start justify-between gap-3" style={{ background: tokens.paper }}>
-              <div>
-                <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }}>{row.name}</div>
-                <div style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>{[row.dose, row.timing, !row.dose && !row.timing ? row.notes : ""].filter(Boolean).join(" · ")}</div>
-              </div>
-              <button type="button" onClick={() => removeMed(row.id)} className="ppg-btn ppg-btn-secondary">Remove</button>
-            </div>
-          ))}
-        </div>
-        <form onSubmit={addMed} className="grid gap-2">
-          <label style={label}>Medication<input required aria-label="Medication name" value={med.name} onChange={(e) => setMed({ ...med, name: e.target.value })} style={input} /></label>
-          <div className="grid sm:grid-cols-2 gap-2">
-            <label style={label}>Dose<input aria-label="Dose" value={med.dose} onChange={(e) => setMed({ ...med, dose: e.target.value })} style={input} /></label>
-            <label style={label}>Timing<input aria-label="Timing" value={med.timing} onChange={(e) => setMed({ ...med, timing: e.target.value })} style={input} /></label>
-          </div>
-          <button type="submit" className="ppg-btn ppg-btn-secondary" style={{ justifySelf: "start" }}>Add medication</button>
-        </form>
-      </div>
     </section>
   );
 }

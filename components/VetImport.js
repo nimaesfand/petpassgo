@@ -79,10 +79,11 @@ export default function VetImport({ pet, userId, onSaved }) {
 
   return (
     <section id="vet-import" style={{ borderTop: `1px solid ${tokens.line}`, paddingTop: 16, marginTop: 16 }} aria-label="Smart vet paperwork import">
-      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Smart import from vet paperwork</div>
+      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Read a vaccine card or vet paper</div>
+      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>Snap a photo and we fill in the vaccine names and dates. This does not keep the paper itself. To keep the original file, use Keep the original papers below.</p>
       {phase !== "review" && phase !== "done" && (
         <label className="inline-block mt-3 rounded-full px-5 py-2.5 cursor-pointer" style={{ background: tokens.navy, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 14.5, opacity: phase === "reading" ? 0.6 : 1 }}>
-          {phase === "reading" ? "Reading your paperwork…" : "Upload vet paperwork"}
+          {phase === "reading" ? "Reading your paperwork…" : "Snap or choose a photo"}
           <input type="file" accept="image/*,application/pdf" disabled={phase === "reading"} onChange={onFile} style={{ display: "none" }} />
         </label>
       )}
