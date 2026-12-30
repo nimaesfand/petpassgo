@@ -24,6 +24,30 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:10am PT): Plan for a more premium Pet Vault
+Nima sent a Short about design sites that make sites look less generic, and asked for a plan. Nothing is built yet. No prices, Stripe, database, or merge. The homepage stays frozen.
+
+**What I looked at**
+1. MotionSites: libraries of animated landing pages. Most of those are movie-style scroll pages. That does not fit a pet records page.
+2. CTA Gallery: real buttons and signup blocks. The useful part is one clear action, with words that say what happens.
+3. Fontshare: free fonts, including Satoshi and Clash Display. Pet Vault already uses Bricolage Grotesque and Inter. A new font would change the whole site, including the frozen homepage, so I would leave the fonts alone for now.
+4. Footer Design: footer galleries. Pet Vault is an app screen. I would not redesign the site footer in this pass.
+5. MotionSites Studio: a paid service that restyles a site. We do not need it. The useful part is keeping our own navy, gold, and orange.
+6. 60fps: short app animations. The useful ones are a card flip with a little weight, a tab change, and a small success after save. Mileways Passbook is the closest match to our passport flip.
+
+**What I want to change, on Pet Vault only**
+Pages: `/account?tab=vault` and the practice copy `/sandbox/pets?tab=vault`.
+1. Passport flip settles with a short spring, like a real card. Tap still flips it.
+2. Switching Passport, Records, Share, and Lost uses one short fade. No extra bounce.
+3. Saving a detail shows a small Saved mark, then it goes away. No extra confetti.
+4. The main buttons stay large and say the action: Share records, Add weight, Print passport.
+5. Motion stays off when the phone asks for less motion.
+
+**What I would leave out**
+Movie-style scrolling, 3D scenes, a new font, a new footer, and any paid design service.
+
+Ready for review.
+
 ### 2026-12-29 (about 10:30pm PT): View passport needed two taps
 The practice copy opened two passport reveals, because About also started one. One tap now closes it. The passport stays in place, and View passport stays on screen. After View passport, the page opens at the top of the pet. Trips flown stamps show the arrival city. Records weight is labeled Weight log. Print, tags, and the lost flyer keep the practice copy, and the flyer uses Benny's sample photo.
 
