@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 11:55am PT): Everyday scenarios saved
+Nima asked to save real everyday situations, so later wording and features can meet people in the moment they are stuck. The scenarios are in SCENARIOS.md. Nothing on the site changed. No prices, Stripe, database, or merge.
+
+The file covers boarding turned away over vaccines, a groomer refusing a rabies tag, a new vet with no history, a sitter missing the care details, a store or driver asking a service dog handler for papers, a pet refused on a regular ride, and travel problems such as a missing pet reservation and the trip home.
+
+Ready for review.
+
 ### 2026-12-30 (about 11:50am PT): Plan after Nima's notes on the photo booth, passport cover, and vault actions
 Nima agreed with the last plan and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. The homepage stays frozen unless Nima says the passport look may change there too.
 
