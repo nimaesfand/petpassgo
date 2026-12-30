@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 11:50am PT): Plan after Nima's notes on the photo booth, passport cover, and vault actions
+Nima agreed with the last plan and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. The homepage stays frozen unless Nima says the passport look may change there too.
+
+**What I checked**
+1. The closed passport, before it opens, is a flat navy card with a gold line, the wordmark, and the pet's name. A real passport cover is a textured booklet with gold foil lettering, a centered emblem, and a small chip mark.
+2. Bev already blinks and types her line. The booth itself is a dark screen, a white photo box, and four tip rows. It does not feel like a booth.
+3. The site photos we already have are Benny, Milo, and Luna, the characters. Luna's photo also shows an emotional support harness. Those should not become the empty photo for every dog or cat.
+4. Remove deletes that pet's profile, photo, and uploaded files. It cannot be undone. Pet Vault stays on the account. The owner can make a new pet. It is there for a duplicate, a pet added by mistake, or a pet who has died. It does not need to sit above Edit details.
+5. The passport card is shared with the homepage sample. A new cover or card look on the homepage would change a frozen page.
+
+**What I want to change**
+Pages: Pet Vault, the practice copy, the photo booth, and the passport reveal. Not the homepage, unless Nima says yes.
+1. Empty photo: a good stock photo for the species they picked, dog, cat, or other. Not Milo, and not the old flat drawing. The photo is only a stand-in until they add their own.
+2. Photo booth: keep Bev, and make the booth feel alive. She reacts when a photo arrives, when the light is poor, and when she accepts it. The photo sits in a booth frame. After she accepts it, the photo drops in like a print and the stamp lands. The close button says Close. Same booth when the passport is first made, and later when the photo is changed.
+3. Passport cover, the closed front before it opens: navy texture, gold foil PET PASSPORT, a paw emblem, the pet's name, and a slow gold shine. It opens like a booklet. It does not copy a government seal, and it does not say official.
+4. Save basics becomes Save. The fields that just saved get a short gold highlight, then settle.
+5. Take Remove off the top of the pet. I recommend leaving it out of the main screen. If Nima still wants a way to delete a pet, it can sit at the bottom, and it still asks once.
+6. Download passport matches the passport on screen, same photo crop and same details. Print and download become one choice.
+7. Print, tags, and the lost flyer keep the practice copy when they open in a new tab.
+8. Remove Share page. Collar tag page and Collar tags become one Collar tags choice. Copy link becomes Share link. The remaining tiles get a soft color, and they still lift on hover.
+9. Under Role, one line for the choice: a pet flies under the airline's pet rules; a service animal is a dog trained to do tasks; an emotional support animal flies as a pet, and a housing letter is separate.
+10. Plan a trip follows the saved role. A service dog gets tasks and Sign statement. An emotional support animal and a regular pet do not get the service dog statement.
+11. Training headings stand out from the choices.
+
+**Need Nima's call**
+1. Should Remove stay at all, or only move?
+2. May the new passport cover and card look also show on the frozen homepage sample, or only in Pet Vault and the reveal?
+
+Ready for review.
+
 ### 2026-12-30 (about 11:35am PT): Plan after Nima's third vault walkthrough
 Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
 
