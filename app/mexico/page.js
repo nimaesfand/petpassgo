@@ -2,7 +2,7 @@ import BorderGuide from "../../components/BorderGuide";
 
 export const metadata = {
   title: "Flying to Mexico with your dog: what you need, there and back",
-  description: "The screwworm certificate, the SENASICA inspection, and the CDC form to get your dog home. Get your pet ready to fly with PetPassGo.",
+  description: "A vet check close to the day your dog lands, a second check to come home, and the CDC form. Get your pet ready to fly with PetPassGo.",
   alternates: { canonical: "/mexico" },
 };
 
@@ -15,12 +15,21 @@ const GUIDE = {
   name: "Mexico",
   eyebrow: "FLYING TO MEXICO WITH YOUR DOG",
   title: "Take your dog to Mexico, and get them home again.",
-  lead: "Two vet certificates, two 5-day windows, an inspection when you land, and a CDC form for the flight home. Here's what you'll need.",
-  checked: "December 1, 2026",
-  stats: [["vet certificates, one each way", "2"], ["window for each one", "5 days"], ["old to come home", "6 mo+"]],
+  lead: "Mexico wants a vet to check your dog for screwworm close to the day you land. A check from last week is too early. Coming home, a vet in Mexico checks your dog again, and you fill in a CDC form. Here's what you'll need.",
+  checked: "December 30, 2026",
+  stats: [["vet papers, one each way", "2"], ["vet check before you land", "Close to the flight"], ["old to come home", "6 mo+"]],
+  explain: {
+    title: "Why the vet visit has to be close to the flight",
+    body: [
+      "Screwworm is a fly. It can lay eggs in a cut or scrape, and those eggs can hatch in a few days. Mexico wants a fresh look at your dog, not a paper from weeks ago. This check is not the rabies shot.",
+      "Mexico's form gives this example: if your dog enters Mexico on the 6th, the vet cannot sign the paper before the 2nd. A paper signed on the 1st is too early. Mexico may hold your dog or refuse entry.",
+      "Book a USDA-accredited vet after you know the day you land. Ask them to sign the paper by hand, in ink that is not black. Bring the original paper. The airline checks it at the counter.",
+      "Coming home is a second paper. A vet in Mexico checks your dog within 5 days before the flight back. Line that vet up before you leave, so you are not searching on vacation.",
+    ],
+  },
   traps: [
     { title: "Puppies can get in but not back.", body: "Dogs must be at least 6 months old on the day they return to the U.S. Check your return date before you book." },
-    { title: "There are two different screwworm certificates.", body: "One from a U.S. vet to enter Mexico, and a separate one from a vet in Mexico to come home. Both must be done within 5 days of the flight." },
+    { title: "There are two different screwworm certificates.", body: "One from a U.S. vet to enter Mexico, and a separate one from a vet in Mexico to come home. Each one has to be signed close to that flight." },
     { title: "Bring a clean, empty carrier.", body: "Mexican inspectors remove bedding, pads and toys, and only allow food for the day. Ticks mean your dog is held until they're identified." },
   ],
   phases: [
@@ -30,7 +39,7 @@ const GUIDE = {
       steps: [
         { icon: "calendar", title: "Check your dog will be 6 months old when you come home", when: "Before you book", warn: true, body: "CDC only lets dogs 6 months or older into the U.S., including U.S. dogs coming home. Your dog also needs a microchip that a universal scanner can read.", source: CDC_FAQ },
         { icon: "plane", title: "Book your dog's spot with the airline", when: "When you book", body: "Cabin pet spots are limited on every flight, and international pet fees are often higher than domestic ones. Your Travel Pass shows your airline's exact fee, carrier size and seat rules." },
-        { icon: "stethoscope", title: "Screwworm inspection certificate to enter Mexico", when: "Within 5 days of landing", body: "A USDA-accredited vet in the U.S. inspects your dog and signs a New World screwworm inspection certificate no more than 5 days before you arrive in Mexico. It doesn't need USDA endorsement. Ask your vet to sign it by hand in blue ink. Mexico doesn't accept digital signatures, and your dog could be held at the border. Even if your vet sends you a digital copy, bring the printed copy signed in ink. The airline checks it at the counter.", source: APHIS },
+        { icon: "stethoscope", title: "Screwworm check from a U.S. vet, close to the day you land", when: "Close to the day you land", body: "A USDA-accredited vet in the U.S. inspects your dog and signs Mexico's screwworm paper. If your dog lands on the 6th, the vet cannot sign it before the 2nd. It doesn't need a USDA stamp. Ask your vet to sign it by hand, in ink that is not black. Mexico doesn't accept digital signatures, and your dog could be held at the border. Even if your vet sends you a digital copy, bring the printed copy signed in ink. The airline checks it at the counter.", source: APHIS },
         { icon: "pin", title: "Line up a vet in Mexico for the trip home", when: "Before you leave", body: "You'll need a SENASICA-authorized vet in Mexico for your dog's certificate home. Find one before you travel so you're not searching on vacation.", source: NWS_HOME },
       ],
     },
@@ -46,7 +55,7 @@ const GUIDE = {
       title: "Coming home",
       when: "The last 5 days of your trip",
       steps: [
-        { icon: "stethoscope", title: "Screwworm-free certificate for U.S. re-entry", when: "Within 5 days before your flight home", warn: true, body: "A SENASICA-authorized vet in Mexico inspects your dog and certifies it free of New World screwworm within 5 days before you enter the U.S. Bring the paper certificate.", source: NWS_HOME },
+        { icon: "stethoscope", title: "Screwworm check from a vet in Mexico, close to the flight home", when: "Close to the flight home", warn: true, body: "A vet in Mexico who is allowed to sign this paper inspects your dog within 5 days before you fly back to the U.S. This is a different paper from the one you used to enter Mexico. Bring the paper certificate.", source: NWS_HOME },
         { icon: "file", title: "CDC Dog Import Form", when: "A few days before your flight home", body: "Fill it in online. If your dog has only been in the U.S. and Mexico in the past 6 months, it's the only CDC document you need, and the receipt works for repeat trips for 6 months.", source: CDC },
       ],
     },

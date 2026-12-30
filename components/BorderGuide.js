@@ -52,6 +52,14 @@ export default function BorderGuide({ g }) {
               </div>
             ))}
           </div>
+          {g.explain ? (
+            <div className="mt-5 rounded-3xl px-5 py-5" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+              <h3 style={{ fontFamily: D, fontWeight: 800, color: tokens.navy, fontSize: 22, lineHeight: 1.2, margin: 0 }}>{g.explain.title}</h3>
+              {g.explain.body.map((p) => (
+                <p key={p} className="mt-3" style={{ fontFamily: B, fontSize: 16.5, lineHeight: 1.55, color: tokens.ink }}>{p}</p>
+              ))}
+            </div>
+          ) : null}
           {g.cats ? <p className="mt-4 rounded-2xl px-4 py-3" style={{ background: "#fff", border: `1px solid ${tokens.line}`, fontFamily: B, fontSize: 15.5, lineHeight: 1.5, color: tokens.ink }}><b style={{ color: tokens.navy }}>Flying with a cat?</b> {g.cats}</p> : null}
         </section>
 

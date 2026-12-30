@@ -24,6 +24,22 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:35pm PT): Mexico timing, in plain words
+Nima said the Mexico 5-day rule was confusing and asked for a customer explanation that makes sense. This is a wording fix, plus one date bug. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What changed**
+1. The Mexico guide no longer leads with "two 5-day windows." It says a vet checks the dog close to the day it lands, and a check from last week is too early.
+2. A short box on /mexico explains why: screwworm eggs can hatch in a few days, so Mexico wants a fresh look. It uses Mexico's own example: if the dog enters on the 6th, the vet cannot sign the paper before the 2nd. A paper signed on the 1st is too early. The check is not the rabies shot.
+3. Travel Pass dates for the Mexico entry paper now match that example. Before this, a Jan 6 arrival was treated as OK from Jan 1. The form says Jan 1 is too early.
+4. The guides list and the vet brief use the same plain wording.
+
+**What to check**
+1. Open /mexico on a phone and on a computer. The top line should not say "5-day windows." Scroll to "Why the vet visit has to be close to the flight." It should give the 6th and the 2nd example, and say the check is not the rabies shot.
+2. Open /canada. It should look the same as before.
+3. Open /guides. The Mexico line should say a vet check close to the day you land.
+
+Ready for testing.
+
 ### 2026-12-30 (about 12:30pm PT): Nima's notes on seats, adding a pet, and the trip list
 Nima agreed with the simpler trip checklist and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
 

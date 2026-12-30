@@ -92,7 +92,7 @@ A dog can enter Canada or Mexico and still be refused on the way home to the U.S
 Source: CDC dog import rules.
 
 ### The certificate window
-Mexico's entry certificate is due within 5 days of arrival. Hawaii's rabies and blood-test waits are measured in months. Booking the flight first can make the trip impossible.
+Mexico wants a vet check close to the day the dog lands. If the dog lands on the 6th, the paper cannot be signed before the 2nd. Hawaii's rabies and blood-test waits are measured in months. Booking the flight first can make the trip impossible.
 Source: USDA APHIS Mexico guidance and Hawaii quarantine rules.
 
 ### Service dog abroad
