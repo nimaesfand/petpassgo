@@ -149,7 +149,7 @@ export default function PetLettersCard({ pet, userId }) {
   const today = todayPT();
 
   return (
-    <section id={`letters-${pet.id}`} className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+    <section id={`letters-${pet.id}`} className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip ppg-paper">
       <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Housing and travel letters</h3>
       <p className="mt-1 flex items-start gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={tokens.navy} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -160,7 +160,7 @@ export default function PetLettersCard({ pet, userId }) {
         {letters.map((l) => {
           const status = documentStatus(l.expires_on, today);
           return (
-            <article key={l.id} className="rounded-2xl p-4" style={{ background: tokens.paper }}>
+            <article key={l.id} className="rounded-2xl p-4" style={{ background: "#fff", border: "1px solid #E6DCC6" }}>
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 17, color: tokens.navy }}>{kindLabel(l.kind)}</div>
                 <span className="inline-flex items-center rounded-full px-3 py-1 flex-shrink-0 whitespace-nowrap" style={{ ...(CHIP[status] || CHIP["No expiry"]), fontFamily: font.body, fontSize: 14, fontWeight: 700 }}>{status}</span>

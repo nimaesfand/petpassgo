@@ -7,7 +7,7 @@ import { tokens, font } from "../../lib/theme";
 // so each tab is: one main thing up top, then a short list of these.
 export default function Fold({ icon, color = tokens.navy, soft = tokens.sky, title, hint, children, defaultOpen = false, id }) {
   return (
-    <details id={id} open={defaultOpen} className="ppg-fold group rounded-2xl" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+    <details id={id} open={defaultOpen} className="ppg-fold group rounded-2xl" style={{ background: "#FBF7EE", border: `1px solid #E6DCC6`, borderLeft: `4px solid ${color}`, boxShadow: "0 12px 26px rgba(8,16,31,.12)" }}>
       <summary className="flex items-center gap-3 px-4 py-3.5" style={{ cursor: "pointer", listStyle: "none" }}>
         <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 38, height: 38, background: soft, color }}><Icon name={icon} size={19} /></span>
         <span className="flex-1 min-w-0">

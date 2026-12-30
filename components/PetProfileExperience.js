@@ -343,8 +343,8 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   return (
     <div data-pet-profile={pet.id} className="grid grid-cols-1 gap-4 min-w-0 max-w-full">
       {reveal ? <PassportReveal pet={pet} photo={photo} issuedAt={reveal} onClose={finishReveal} /> : null}
-      {showPassport ? <div className="rounded-[28px] p-3 sm:p-5 relative overflow-hidden" style={{ background: "linear-gradient(160deg, #0B1529 0%, #1B2C52 55%, #0F3D3A 100%)", boxShadow: "0 22px 48px rgba(20,33,61,.22)" }}>
-        <span aria-hidden="true" className="ppg-foil" style={{ mixBlendMode: "screen", opacity: 0.38 }} />
+      {showPassport ? <div className="rounded-[28px] p-3 sm:p-5 relative overflow-hidden" style={{ background: "linear-gradient(160deg, #08101F 0%, #1B2C52 52%, #0F3D3A 100%)", boxShadow: "0 22px 48px rgba(8,16,31,.34), inset 0 0 0 1px rgba(242,184,75,.34)" }}>
+        <span aria-hidden="true" className="ppg-foil-live" />
         <div className="relative"><PetPassport
         pet={pet}
         photo={photo}
@@ -358,13 +358,13 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
       /></div></div> : null}
       {showPassport && owner && pet?.id ? (
         <div className="grid grid-cols-2 gap-2 ppg-no-print">
-          <button type="button" onClick={() => document.querySelector("[data-pet-passport]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ppg-btn ppg-btn-secondary">Show passport</button>
-          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("ppg-share-records", { detail: { petId: pet.id } }))} className="ppg-btn ppg-btn-primary">Email records</button>
+          <button type="button" onClick={() => document.querySelector("[data-pet-passport]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ppg-lift rounded-full min-h-[48px]" style={{ background: "rgba(255,255,255,.92)", color: tokens.navy, border: `1.5px solid ${tokens.gold}`, fontFamily: font.body, fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 22px rgba(8,16,31,.16)" }}>Show passport</button>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("ppg-share-records", { detail: { petId: pet.id } }))} className="ppg-lift rounded-full min-h-[48px]" style={{ background: `linear-gradient(135deg, ${tokens.gold}, #F7D98A)`, color: tokens.navy, border: "none", fontFamily: font.body, fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 22px rgba(242,184,75,.28)" }}>Email records</button>
         </div>
       ) : null}
       {showPassport && owner && v !== "id" && pet?.id ? (
         // The passport is the star. Trip and training extras stay tucked under it until tapped.
-        <details className="ppg-fold rounded-3xl group" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+        <details className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer" style={{ listStyle: "none" }}>
             <span className="min-w-0">
               <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Trips and training</span>

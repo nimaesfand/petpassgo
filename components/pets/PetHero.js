@@ -35,8 +35,8 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
   return (
     <>
     {booth ? <PhotoBooth pet={pet} onClose={() => setBooth(false)} onSave={(f) => onPhoto({ target: { files: [f], value: "" } })} /> : null}
-    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff", boxShadow: "0 18px 40px rgba(20,33,61,.22)" }}>
-      <span aria-hidden="true" className="ppg-foil" style={{ mixBlendMode: "screen", opacity: 0.42 }} />
+    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff", boxShadow: "0 18px 40px rgba(8,16,31,.28), inset 0 0 0 1px rgba(242,184,75,.28)" }}>
+      <span aria-hidden="true" className="ppg-foil-live" />
       <div aria-hidden="true" className="ppg-hero-paws" />
       <div className="relative flex items-center gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">

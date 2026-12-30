@@ -40,12 +40,16 @@ export default function ComingUpCard({ pet, onSaved }) {
   }
 
   return (
-    <section className="rounded-3xl p-4 sm:p-6 min-w-0" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
-      <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Coming up</h3>
-      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>
-        Add {pet.name}&apos;s next visit and we&apos;ll keep reminders for you.
-      </p>
-      <form onSubmit={save} className="grid gap-3 mt-4 min-w-0">
+    <section className="rounded-3xl overflow-hidden min-w-0 ppg-paper">
+      <div className="relative overflow-hidden px-4 sm:px-6 py-4" style={{ background: "linear-gradient(135deg, #0B1A45 0%, #1D4ED8 100%)", color: "#fff" }}>
+        <span aria-hidden="true" className="ppg-foil-live" />
+        <div className="relative" style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>NEXT VISIT</div>
+        <h3 className="relative" style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Coming up</h3>
+        <p className="relative mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.86)", lineHeight: 1.45 }}>
+          Add {pet.name}&apos;s next visit and we&apos;ll keep reminders for you.
+        </p>
+      </div>
+      <form onSubmit={save} className="grid gap-3 p-4 sm:p-6 min-w-0">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Kind of visit">
           {KINDS.map(([k, t]) => (
             <button key={k} type="button" onClick={() => setKind(kind === k ? "" : k)} className="ppg-chip-btn" aria-pressed={kind === k} style={kind === k ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{t}</button>

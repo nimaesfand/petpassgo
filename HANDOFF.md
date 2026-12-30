@@ -24,6 +24,24 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-29 (about 9:00pm PT): Pet Vault look
+Nima asked for a less boring vault, closer to the homepage animal cards. No prices, Stripe, database, or merge. Homepage was not changed.
+
+**What changed**
+1. Each pet now sits in a dark case, like a wallet. The passport, records, share, and lost cards sit on cream paper inside it.
+2. The shine on the pet header, tabs, passport stage, and section headers moves slowly. It stays still if the phone asks for less motion.
+3. Vaccine rows read like a pass: the shot name, then Current, Renew soon, or Expired, with the date large.
+4. Weight entries show a bar, and the newest log on the same day is first.
+5. A record a vet confirmed now says “Confirmed by your vet.”
+
+**What to check**
+1. Open Pet Vault. The pet sits in a dark case. Tap the passport. It still flips.
+2. Records: rabies shows Current and the date. Open Weight, log two numbers on the same day. The later one is on top, with a bar.
+3. Share and Lost still open. Send records still lets you pick each vaccine.
+4. The homepage animal cards look the same as before.
+
+Ready for testing.
+
 ### 2026-12-30 (about 8:50pm PT): Reminder set for Monday
 Nima asked to be reminded Monday, January 4, 2027 at 3:30 PM Pacific, so Sisqo can do the private pet email setup in `SETUP-LATER.md`.
 

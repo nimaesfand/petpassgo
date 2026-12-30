@@ -33,7 +33,7 @@ export default function VetRecordsRequest({ pet }) {
 
   return (
     <section className="rounded-3xl p-4 sm:p-6 min-w-0 relative overflow-hidden" style={{ background: "linear-gradient(135deg, #0B1A45 0%, #1E3A8A 100%)", color: "#fff" }}>
-      <span aria-hidden="true" className="ppg-foil" style={{ mixBlendMode: "screen", opacity: 0.45 }} />
+      <span aria-hidden="true" className="ppg-foil-live" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Request records from my vet</h3>

@@ -31,7 +31,7 @@ export default function FinderPrivacy({ pet, userId, onChanged }) {
     else onChanged?.();
   }
   return (
-    <div className="rounded-2xl p-4 mb-4" style={{ background: tokens.sky }}>
+    <div className="rounded-2xl p-4 mb-4" style={{ background: "#fff", border: "1px solid #E6DCC6" }}>
       <div style={{ fontFamily: font.display, fontSize: 19, fontWeight: 800, color: tokens.navy }}>If {pet.name} is lost</div>
       <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>Anyone who scans the tag can message you. Your email stays private. Name, photo, and the message button stay on.</p>
       <div className="grid gap-2 mt-3">

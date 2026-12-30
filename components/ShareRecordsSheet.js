@@ -126,12 +126,13 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={`Share ${pet.name}'s records`} className="ppg-kb-aware fixed inset-0 z-[80] flex items-end sm:items-center justify-center" style={{ background: "rgba(20,33,61,.45)" }} onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div className="w-full sm:max-w-[480px] rounded-t-3xl sm:rounded-3xl ppg-rise overflow-hidden" style={{ background: "#fff", maxHeight: "92vh", overflowY: "auto" }}>
-        <div className="relative px-5 pt-5 pb-4" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 100%)`, color: "#fff" }}>
-          <button type="button" aria-label="Close" onClick={onClose} disabled={busy} className="absolute" style={{ top: 14, right: 14, background: "rgba(255,255,255,.14)", border: "none", borderRadius: 999, width: 36, height: 36, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="x" size={18} /></button>
-          <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".14em", color: tokens.gold }}>SHARE RECORDS</div>
-          <h2 className="mt-1 pr-10" style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.1 }}>Send {pet.name}&apos;s records</h2>
-          <p className="mt-1.5" style={{ fontFamily: font.body, fontSize: 15, color: "#D5DEEB", lineHeight: 1.45 }}>Groomer, daycare, boarding, or a vet. Pick what to send. We email the files, and you get a copy.</p>
+      <div className="w-full sm:max-w-[480px] rounded-t-3xl sm:rounded-3xl ppg-rise overflow-hidden" style={{ background: "#FBF7EE", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 28px 60px rgba(8,16,31,.35)" }}>
+        <div className="relative overflow-hidden px-5 pt-5 pb-4" style={{ background: `linear-gradient(135deg, #08101F 0%, #1D3463 58%, #0F3D3A 100%)`, color: "#fff" }}>
+          <span aria-hidden="true" className="ppg-foil-live" />
+          <button type="button" aria-label="Close" onClick={onClose} disabled={busy} className="absolute z-10" style={{ top: 14, right: 14, background: "rgba(255,255,255,.14)", border: "none", borderRadius: 999, width: 36, height: 36, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="x" size={18} /></button>
+          <div className="relative" style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".14em", color: tokens.gold }}>SHARE RECORDS</div>
+          <h2 className="relative mt-1 pr-10" style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.1 }}>Send {pet.name}&apos;s records</h2>
+          <p className="relative mt-1.5" style={{ fontFamily: font.body, fontSize: 15, color: "#D5DEEB", lineHeight: 1.45 }}>Groomer, daycare, boarding, or a vet. Pick what to send. We email the files, and you get a copy.</p>
         </div>
 
         {sent ? (
@@ -153,7 +154,7 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
                     const saved = contacts.find((c) => c.kind === KIND[next]);
                     if (saved) { setName(saved.name || ""); setEmail(saved.email || ""); setSaveContact(false); }
                     else if (next) setSaveContact(true);
-                  }} className="ppg-chip-btn" aria-pressed={who === w} style={who === w ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{w}</button>
+                  }} className="ppg-chip-btn" aria-pressed={who === w} style={who === w ? { background: tokens.navy, color: "#fff", borderColor: tokens.gold, boxShadow: "0 8px 16px rgba(20,33,61,.18)" } : undefined}>{w}</button>
                 ))}
               </div>
             </div>

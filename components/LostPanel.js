@@ -138,12 +138,12 @@ export default function LostPanel({ pet, userId, onChanged }) {
         <div className="min-w-0">
           <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>Create a lost flyer if you ever need it</div>
           <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.5 }}>Most lost pets go missing at home, at the park, or on a walk. This makes {pet.name}&apos;s flyer and lost page, and emails you if someone scans the tag.</p>
-          <button data-report-lost onClick={openForm} className="ppg-btn w-full mt-4" style={{ background: "#B91C1C", color: "#fff", border: "none", minHeight: 56, fontSize: 17 }}>
+          <button data-report-lost onClick={openForm} className="ppg-btn ppg-lift w-full mt-4" style={{ background: "linear-gradient(135deg, #7F1D1D, #B91C1C)", color: "#fff", border: "none", minHeight: 56, fontSize: 17, boxShadow: "0 12px 24px rgba(185,28,28,.28)" }}>
             Create {pet.name}&apos;s lost flyer
           </button>
         </div>
         <div className="min-w-0">
-          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-xl" style={{ width: 210, height: 262, border: `1px solid ${tokens.line}`, boxShadow: "0 10px 24px rgba(20,33,61,.12)", background: "#fff", pointerEvents: "none" }}>
+          <div aria-hidden="true" className="mx-auto overflow-hidden rounded-2xl" style={{ width: 210, height: 262, border: `1.5px solid ${tokens.gold}`, boxShadow: "0 16px 32px rgba(8,16,31,.18)", background: "#fff", pointerEvents: "none" }}>
             <div style={{ width: 816, transform: "scale(0.2574)", transformOrigin: "top left" }}>
               <LostFlyerSheet name={pet.name} kind={kind} breed={pet.breed} color={pet.color} sex={pet.sex} weight={pet.weight_lb} chipped={!!(pet.microchip_number || pet.microchipped)} animalType={pet.animal_type} placeholder qr={qr}
                 photo={photo ? <SignedImg value={photo} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} /> : null} />

@@ -125,7 +125,7 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
   const today = todayPT();
 
   return (
-    <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+    <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip ppg-paper">
       {docs.length ? <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">{`${docs.length} on file`}</h3> : (
         <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title="Upload their records" text="Rabies certificate, vaccine records, health papers. We can send them to a groomer, boarding stay, sitter, or vet." /></div>
       )}
@@ -134,7 +134,7 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
           const status = documentStatus(doc.expires_on, today);
           const pending = ask?.doc?.id === doc.id;
           return (
-            <article key={doc.id} className="rounded-2xl p-4" style={{ background: tokens.paper }}>
+            <article key={doc.id} className="rounded-2xl p-4 ppg-lift" style={{ background: "#fff", border: "1px solid #E6DCC6", borderLeft: "4px solid #4338CA" }}>
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0" style={{ fontFamily: font.body, fontWeight: 700, fontSize: 17, color: tokens.navy, overflowWrap: "anywhere" }}>{doc.document_type}</div>
                 <StatusChip status={status} />

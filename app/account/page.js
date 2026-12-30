@@ -93,7 +93,8 @@ const th = (k) => SECTION_THEME[k];
 function SectionBanner({ k, title, text }) {
   const th = SECTION_THEME[k];
   return (
-    <div className="relative overflow-hidden rounded-3xl px-5 py-5 flex items-center gap-4" style={{ background: `linear-gradient(120deg, ${th.color}, ${th.deep})`, color: "#fff" }}>
+    <div className="relative overflow-hidden rounded-3xl px-5 py-5 flex items-center gap-4" style={{ background: `linear-gradient(120deg, ${th.color}, ${th.deep})`, color: "#fff", boxShadow: "0 16px 32px rgba(8,16,31,.2)" }}>
+      <span aria-hidden="true" className="ppg-foil-live" />
       <div aria-hidden="true" className="ppg-hero-paws" />
       <div className="relative flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.18)" }}><Icon name={th.icon} size={28} /></div>
       <div className="relative min-w-0">
@@ -330,7 +331,11 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
       .eq("pet_id", pet.id)
       .eq("metric_type", "weight")
       .order("recorded_date", { ascending: false });
-    setMeasurements(data || []);
+    setMeasurements((data || []).slice().sort((a, b) => {
+      const byDate = String(b.recorded_date || "").localeCompare(String(a.recorded_date || ""));
+      if (byDate) return byDate;
+      return String(b.created_at || b.id || "").localeCompare(String(a.created_at || a.id || ""));
+    }));
     setLoadingLog(false);
   }
 
@@ -398,7 +403,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   );
 
   return (
-    <div id={`pet-top-${pet.id}`} className="mb-8 grid grid-cols-1 gap-4 min-w-0">
+    <div id={`pet-top-${pet.id}`} className="ppg-vault-shell mb-8 grid grid-cols-1 gap-4 min-w-0">
       <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
       <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />
 
@@ -409,10 +414,11 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           const on = section === key;
           const t = SECTION_THEME[key];
           return (
-            <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setSection(key)} className="ppg-tab flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 sm:py-3 min-w-0 px-0.5"
-              style={{ cursor: "pointer", background: on ? t.color : "#fff", border: `1.5px solid ${on ? t.color : tokens.line}`, boxShadow: on ? `0 8px 18px ${t.color}45` : "none" }}>
-              <span className="flex items-center justify-center rounded-xl" style={{ width: 32, height: 32, background: on ? "rgba(255,255,255,0.2)" : t.soft, color: on ? "#fff" : t.color }}><Icon name={icon} size={18} /></span>
-              <span className="ppg-tab-label" style={{ fontFamily: font.body, fontWeight: 800, color: on ? "#fff" : tokens.navy, lineHeight: 1.1, textAlign: "center" }}>{label}</span>
+            <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setSection(key)} className="ppg-tab relative overflow-hidden flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 sm:py-3 min-w-0 px-0.5"
+              style={{ cursor: "pointer", background: on ? `linear-gradient(135deg, ${t.deep} 0%, ${t.color} 100%)` : "rgba(251,247,238,.94)", border: `1.5px solid ${on ? tokens.gold : "rgba(242,184,75,.28)"}`, boxShadow: on ? `0 14px 28px ${t.color}66` : "0 8px 18px rgba(8,16,31,.16)" }}>
+              {on ? <span aria-hidden="true" className="ppg-foil-live" /> : null}
+              <span className="relative flex items-center justify-center rounded-xl" style={{ width: 32, height: 32, background: on ? "rgba(255,255,255,0.18)" : t.soft, color: on ? "#fff" : t.color }}><Icon name={icon} size={18} /></span>
+              <span className="ppg-tab-label relative" style={{ fontFamily: font.body, fontWeight: 800, color: on ? "#fff" : t.deep, lineHeight: 1.1, textAlign: "center" }}>{label}</span>
             </button>
           );
         })}
@@ -435,9 +441,16 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         </>)}
 
         {section === "records" && (<>
-          <div id="health-passport-wrap" className="rounded-3xl p-4 sm:p-5" style={panel}>
-            {sectionTitle("Vaccines & records", rab?.text || null)}
-            <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
+          <div id="health-passport-wrap" className="rounded-3xl overflow-hidden ppg-paper">
+            <div className="relative overflow-hidden px-4 sm:px-5 py-4" style={{ background: `linear-gradient(135deg, ${th("records").deep} 0%, ${th("records").color} 100%)`, color: "#fff" }}>
+              <span aria-hidden="true" className="ppg-foil-live" />
+              <div className="relative" style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>RECORDS</div>
+              <div className="relative" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800 }}>Vaccines & records</div>
+              {rab?.text ? <div className="relative mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.86)" }}>{rab.text}</div> : null}
+            </div>
+            <div className="p-4 sm:p-5">
+              <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
+            </div>
           </div>
           <ComingUpCard pet={pet} onSaved={onPhotoUpdated} />
           <VetRecordsRequest pet={pet} />
@@ -451,13 +464,20 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb` : "Not logged yet")}>
             {measurements.length > 0 && (
               <div className="flex flex-col gap-2 mb-3">
-                {measurements.slice(0, showLog ? undefined : 4).map((m) => (
-                  <div key={m.id} className="flex justify-between items-center rounded-2xl px-3.5 py-2.5" style={{ background: tokens.paper, fontFamily: font.body, fontSize: 15 }}>
-                    <span style={{ color: tokens.navy, fontWeight: 700 }}>{new Date(`${m.recorded_date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-                    <span className="flex items-center gap-3"><b style={{ color: tokens.navy, fontSize: 16 }}>{m.value} {m.unit || "lb"}</b>
-                      <button aria-label="Delete entry" onClick={async () => { await supabase.from("pet_measurements").delete().eq("id", m.id); loadMeasurements(); }} style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted, textDecoration: "underline" }}>Delete</button></span>
+                {measurements.slice(0, showLog ? undefined : 4).map((m, i) => {
+                  const peak = Math.max(...measurements.map((x) => Number(x.value) || 0), 1);
+                  const width = Math.max(16, Math.round(((Number(m.value) || 0) / peak) * 100));
+                  return (
+                  <div key={m.id} className="rounded-2xl px-3.5 py-2.5" style={{ background: i === 0 ? "#fff" : "rgba(255,255,255,.7)", border: `1px solid ${i === 0 ? tokens.gold : "#E6DCC6"}`, fontFamily: font.body, fontSize: 15 }}>
+                    <div className="flex justify-between items-center gap-3">
+                      <span style={{ color: tokens.navy, fontWeight: 700 }}>{new Date(`${m.recorded_date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                      <span className="flex items-center gap-3"><b style={{ color: tokens.navy, fontSize: 16 }}>{m.value} {m.unit || "lb"}</b>
+                        <button aria-label="Delete entry" onClick={async () => { await supabase.from("pet_measurements").delete().eq("id", m.id); loadMeasurements(); }} style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted, textDecoration: "underline" }}>Delete</button></span>
+                    </div>
+                    <div className="ppg-weight-track mt-2" aria-hidden="true"><div className="ppg-weight-fill" style={{ width: `${width}%` }} /></div>
                   </div>
-                ))}
+                  );
+                })}
                 {measurements.length > 4 && <button onClick={() => setShowLog((v) => !v)} className="self-start" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.navy, textDecoration: "underline" }}>{showLog ? "Show less" : "Show all"}</button>}
                 {delta !== null && delta !== 0 && <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{delta > 0 ? "+" : ""}{delta} lb since {new Date(`${previous.recorded_date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>}
               </div>
@@ -480,15 +500,17 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         </>)}
 
         {section === "share" && (<>
-          <section className="rounded-3xl p-4 sm:p-6 min-w-0" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Send records</h3>
-                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>A groomer, boarding stay, sitter, or anyone who needs them. We email the files.</p>
+          <section className="rounded-3xl overflow-hidden min-w-0 ppg-paper">
+            <div className="relative overflow-hidden px-4 sm:px-6 py-4 flex items-start justify-between gap-3" style={{ background: `linear-gradient(135deg, ${th("share").deep} 0%, ${th("share").color} 100%)`, color: "#fff" }}>
+              <span aria-hidden="true" className="ppg-foil-live" />
+              <div className="relative min-w-0">
+                <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>SHARE</div>
+                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Send records</h3>
+                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>A groomer, boarding stay, sitter, or anyone who needs them. We email the files.</p>
               </div>
-              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-primary ppg-btn-compact flex-shrink-0">Send</button>
+              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-compact flex-shrink-0 relative" style={{ background: tokens.gold, color: tokens.navy, border: "none" }}>Send</button>
             </div>
-            <RecentShares pet={pet} refreshKey={shareKey} />
+            <div className="px-4 sm:px-6 pb-4"><RecentShares pet={pet} refreshKey={shareKey} /></div>
           </section>
           <Fold icon="send" color={th("share").color} soft={th("share").soft} title="Care card for sitters" hint="A private link that expires">
             <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
@@ -496,7 +518,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         </>)}
 
         {section === "lost" && (
-          <div id={`lost-${pet.id}`} className="rounded-3xl p-4 sm:p-5" style={panel}>
+          <div id={`lost-${pet.id}`} className="rounded-3xl p-4 sm:p-5 ppg-paper">
             <FinderPrivacy pet={pet} userId={userId} onChanged={onPhotoUpdated} />
             <LostPanel pet={pet} userId={userId} onChanged={onPhotoUpdated} />
             <a href={`/lost-flyer?pet=${pet.id}`} className="inline-block mt-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: th("lost").color }}>Make a printable lost pet flyer →</a>
