@@ -24,6 +24,42 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 4:20am PT): Plan for a cleaner Pet Vault
+Nima reviewed the new vault and said it is not ready. This plan is the cleanup. No prices, Stripe, or database changes. Nothing gets built until Nima says yes.
+
+**Vet records, and consent**
+A clinic should not send records to us unless the owner asked. We do not skip that. The owner ticks a consent box, then we email the clinic: this owner asked for these records. The clinic can send them, or ignore the email. If they send files, the owner still confirms before anything is saved. The current “ask the vet to confirm dates I typed” stays as a smaller extra, not the main path.
+
+**What I want to change**
+Pages: Pet Vault on `/account`, and the printable flyer on `/lost-flyer`.
+
+1. Records, top to bottom, fewer words.
+   - Vaccines and uploaded papers read as one shelf.
+   - “Show this on the public Pet ID / share card” becomes “Show this if someone scans the collar tag.”
+   - Coming up: “Add Benny’s next visit and we’ll keep reminders for you.”
+   - Request records from my vet is the main vet action, with the consent box.
+   - Care fields say what they are. Carrier length, width, and height, in inches, labeled as the carrier, not the animal.
+   - After Save, a clear Saved message, and the closed row shows the new allergy or food.
+   - Weight log looks like a short history, not a bare date list.
+   - Microchip: shorter. Save is obvious. Chip lookup is a real button. Cut the long “I checked it today” lecture.
+   - Upload copy: “Upload their records,” with examples, and that we can send them to a groomer, boarding stay, sitter, or vet.
+   - Letters say what they are: ESA housing letter, service dog housing letter, or service dog travel letter.
+   - Housing paperwork stays, with the cut-off “Keep” line fixed. Call the rental pet resume what it is, in plain words.
+2. Share.
+   - Pick which records and files to send.
+   - “New vet” becomes “Vet.”
+3. Lost.
+   - Name, photo, and message stay on, as Nima said.
+   - Phone and other finder details are checkboxes.
+   - Everyday lost comes first: last seen at home, park, or street. Travel is optional and secondary.
+   - One flyer flow, prefilled from the pet, with a preview that looks like a real flyer, and a Back button.
+4. The vault page scrolls from the sides, not only the middle.
+
+**What I will not do in this pass**
+No new prices. No database migration. No merge.
+
+Ready for review.
+
 ### 2026-12-30 (about 3:30am PT): Housing paperwork restored in Records
 Clear bug from the Pet Vault regroup. The collapsed Housing paperwork area (pet resume, landlord forms, references, housing notes) was dropped when Docs became Records. It is back inside Records, still collapsed. The four sections are unchanged.
 
