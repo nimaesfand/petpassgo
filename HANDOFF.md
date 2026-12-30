@@ -24,6 +24,23 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:30pm PT): Nima's notes on seats, adding a pet, and the trip list
+Nima agreed with the simpler trip checklist and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Mexico's certificate must be signed within the 5 days before the dog arrives. If the dog enters on the 6th, the form cannot be completed before the 2nd. A certificate from 6 days before is too early.
+2. A boarding place is where the dog stays while the owner is away. It is not the airport. Staff check vaccine papers at drop-off, and can refuse the dog if a required shot is missing or expires during the stay.
+3. The U.S. rule says a dog under 6 months is refused entry. We should tell people that. I cannot say how often a given officer checks a family dog's age.
+
+**What I want to change**
+Pages: trip check, Travel Pass, FAQ, and the practice copy. Not the frozen homepage.
+1. Seat notes say, in plain words: do not pick a bulkhead seat (a seat with a wall in front, so there is no seat to put the carrier under) or an exit row (the row by the emergency door, which must stay clear).
+2. FAQ says adding a pet is not the same on every airline. After the person picks an airline, show that airline's tip: call, add it on the website, or add it in the app. Paying at the airport does not hold a spot if the pet was never added.
+3. After the person fills in the dog and picks the place, show what the trip needs. Check off what is already in Pet Vault. If something is missing, they upload it or we help them request it from the vet. When the list is done, the trip is ready. Same for Mexico, Canada, Hawaii, and later other places.
+4. Airline comparison leads with the cost. Service dog: no airline pet fee. Carrier size and seat notes stay behind a tap.
+
+Ready for review.
+
 ### 2026-12-30 (about 12:25pm PT): Plan for a simpler trip checklist
 Nima asked for plainer travel help. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
 
