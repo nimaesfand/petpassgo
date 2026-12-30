@@ -166,7 +166,7 @@ export default function TrainingCard({ pet, userId, onChanged }) {
       {isDog && !isService ? (
         <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>
           {/emotional/i.test(pet.role || "")
-            ? `${name} flies as a pet. A housing letter is separate, and it lives under Housing.`
+            ? `${name} flies as a pet. A housing letter is separate, and it lives under Housing and travel forms.`
             : `${name} flies under the airline's pet rules. A service dog statement is only for a dog trained to do tasks.`}
         </p>
       ) : null}

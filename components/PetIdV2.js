@@ -98,9 +98,21 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
 }
 
 const KIND = [["vaccine", "Vaccine"], ["medication", "Medication"], ["allergy", "Allergy"], ["note", "Care note"]];
+const NAME_PICKS = {
+  vaccine: ["Rabies", "DHPP", "Bordetella", "Leptospirosis", "Lyme", "Canine influenza", "FVRCP", "Feline leukemia"],
+  medication: ["Heartworm prevention", "Flea and tick", "Apoquel", "Insulin", "Antibiotic"],
+  allergy: ["Chicken", "Beef", "Dairy", "Pollen", "Flea bites"],
+  note: ["Diet", "Daily routine", "Behavior", "Grooming"],
+};
+function dateLabels(kind) {
+  if (kind === "medication") return ["Date started", "Refill or end date"];
+  if (kind === "allergy") return ["Date noted", ""];
+  if (kind === "note") return ["Date of the note", ""];
+  return ["Date of the shot", "Expires"];
+}
 
 const KIND_LOOK = {
-  vaccine: { emoji: "💉", color: "#BE185D", soft: "#FDEBF3" },
+  vaccine: { emoji: "💉", color: "#1D4E89", soft: "#E8F1FB" },
   medication: { emoji: "💊", color: "#4338CA", soft: "#EEF0FF" },
   allergy: { emoji: "⚠️", color: "#B45309", soft: "#FEF3C7" },
   note: { emoji: "📝", color: "#0F766E", soft: "#E3F5F2" },
@@ -176,10 +188,13 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
       {bare ? null : <div className="flex items-start justify-between gap-3 flex-wrap"><div><div style={h3}>Health records</div><div style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>Vaccines, meds and allergies you enter.</div></div><button onClick={() => setShow((v) => !v)} className="ppg-btn ppg-btn-secondary">{show ? "Cancel" : "Add record"}</button></div>}
       {show && <form onSubmit={add} className="grid sm:grid-cols-2 gap-2 mt-3 rounded-xl p-3" style={{ background: tokens.paper, order: bare ? 3 : 0 }}>
         <label style={label}>Type<select style={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KIND.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label style={label}>Name<input required style={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Rabies, medication, allergy…" /></label>
-        {f.kind === "vaccine" ? <div className="sm:col-span-2 flex flex-wrap gap-2">{["Rabies", "DHPP", "Bordetella", "Leptospirosis", "Lyme", "Canine influenza"].map((name) => <button key={name} type="button" onClick={() => setF({ ...f, name })} className="rounded-full px-3 py-1.5" style={{ border: `1.5px solid ${f.name === name ? tokens.navy : tokens.line}`, background: f.name === name ? tokens.navy : "#fff", color: f.name === name ? "#fff" : tokens.navy, fontFamily: font.body, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>{name}</button>)}</div> : null}
-        <label style={label}>Date of the shot<input type="date" style={input} value={f.date_given} onChange={(e) => setF({ ...f, date_given: e.target.value })} /></label>
-        <label style={label}>Expires<input type="date" style={input} value={f.expires_on} onChange={(e) => setF({ ...f, expires_on: e.target.value })} /></label>
+        <label style={label}>Name
+          <input required list={`record-names-${pet.id}`} style={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Start typing, or pick from the list" />
+          <datalist id={`record-names-${pet.id}`}>{(NAME_PICKS[f.kind] || []).filter((name) => !f.name || name.toLowerCase().includes(f.name.toLowerCase())).map((name) => <option key={name} value={name} />)}</datalist>
+        </label>
+        <div className="sm:col-span-2 flex flex-wrap gap-2">{(NAME_PICKS[f.kind] || []).map((name) => <button key={name} type="button" onClick={() => setF({ ...f, name })} className="rounded-full px-3 py-1.5" style={{ border: `1.5px solid ${f.name === name ? tokens.navy : tokens.line}`, background: f.name === name ? tokens.navy : "#fff", color: f.name === name ? "#fff" : tokens.navy, fontFamily: font.body, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>{name}</button>)}</div>
+        <label style={label}>{dateLabels(f.kind)[0]}<input type="date" style={input} value={f.date_given} onChange={(e) => setF({ ...f, date_given: e.target.value })} /></label>
+        {dateLabels(f.kind)[1] ? <label style={label}>{dateLabels(f.kind)[1]}<input type="date" style={input} value={f.expires_on} onChange={(e) => setF({ ...f, expires_on: e.target.value })} /></label> : null}
         <label style={label}>Clinic / vet<input style={input} value={f.clinic} onChange={(e) => setF({ ...f, clinic: e.target.value })} placeholder="Optional" /></label>
         <label style={label}>Notes<input style={input} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Dose, reaction, instructions…" /></label>
         <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this if someone scans the collar tag</label>

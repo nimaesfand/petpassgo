@@ -79,7 +79,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
           <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
         </div>
 
-        <div className={`ppg-pp-cover ppg-pp-cover-foil absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-3 ${stage >= 1 ? "is-open" : ""}`} style={{ background: "radial-gradient(120% 80% at 30% 0%, #243868 0%, #14213D 46%, #0C1528 100%)", boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.35), inset 10px 0 18px rgba(0,0,0,.28)" }} aria-hidden="true">
+        <div className={`ppg-pp-cover ppg-pp-cover-foil absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-3 ${stage >= 1 ? "is-open" : ""}`} style={{ zIndex: 6, background: "radial-gradient(120% 80% at 30% 0%, #243868 0%, #14213D 46%, #0C1528 100%)", boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.35), inset 10px 0 18px rgba(0,0,0,.28)" }} aria-hidden="true">
           <div className="absolute" style={{ left: 0, top: 0, bottom: 0, width: 18, background: "linear-gradient(90deg, #0A1224, #1A2C52)" }} />
           <div className="absolute rounded-lg" style={{ inset: "16px 16px 16px 32px", border: "1.5px solid rgba(242,184,75,.8)" }} />
           <div className="ppg-pp-cover-shine" />

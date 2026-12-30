@@ -154,9 +154,9 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, tools
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="printer" title="Print or download" sub="Passport, front and QR side" onClick={() => setPrintOpen((v) => !v)} />
-            <ActionTile icon="tag" title="Collar tags" sub="Print at home, or open the scan page" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
-            <ActionTile icon="link" title={copied ? "Copied!" : "Share link"} sub="Copy the collar tag page link" onClick={copy} />
+            <ActionTile icon="printer" title="Print or download" sub="Passport, front and back" onClick={() => setPrintOpen((v) => !v)} />
+            <ActionTile icon="tag" title="Collar tags" sub="Print tags to clip on the collar" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
+            <ActionTile icon="link" title={copied ? "Copied!" : "Share link"} sub="Copy the link a finder opens" onClick={copy} />
           </div>
           {printOpen ? (
             <div className="rounded-2xl p-3 grid gap-2" style={{ background: "#fff", border: `1.5px solid ${tokens.line}` }}>

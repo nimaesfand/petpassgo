@@ -395,8 +395,8 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const sections = [
     ["passport", "Passport", "passport"],
     ["records", "Records", "health"],
-    ["share", "Share", "send"],
     ["lost", "Lost", "alert"],
+    ["share", "Share", "send"],
   ];
   const panel = { background: "#fff", border: `1px solid ${tokens.line}` };
   const sectionTitle = (t, s) => (
@@ -498,27 +498,27 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
             <ChipVault pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
           <PetDocumentsCard pet={pet} userId={userId} />
-          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing" hint="Letters, landlord forms, references, pet bio">
+          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing and travel forms" hint="Housing letters, travel letters, landlord forms">
             {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
             <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
           </Fold>
         </>)}
 
         {section === "share" && (<>
-          <section className="rounded-3xl overflow-hidden min-w-0 ppg-paper">
-            <div className="relative overflow-hidden px-4 sm:px-6 py-4 flex items-start justify-between gap-3" style={{ background: `linear-gradient(135deg, ${th("share").deep} 0%, ${th("share").color} 100%)`, color: "#fff" }}>
+          <section className="rounded-3xl overflow-hidden min-w-0 ppg-paper flex flex-col" style={{ minHeight: "58vh" }}>
+            <div className="relative overflow-hidden px-4 sm:px-6 py-6 flex flex-col gap-4" style={{ background: `linear-gradient(135deg, ${th("share").deep} 0%, ${th("share").color} 100%)`, color: "#fff", flex: 1 }}>
               <span aria-hidden="true" className="ppg-foil-live" />
               <div className="relative min-w-0">
                 <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>SHARE</div>
-                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Share records</h3>
-                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>Pick who gets them, and what to send.</p>
+                <h3 style={{ fontFamily: font.display, fontSize: 28, fontWeight: 800, color: "#fff" }}>Share records</h3>
+                <p className="mt-2" style={{ fontFamily: font.body, fontSize: 16, color: "rgba(255,255,255,.9)", lineHeight: 1.45 }}>Pick who gets them, and what to send. A groomer, boarding place, sitter, or a new vet.</p>
               </div>
-              <div className="relative flex flex-col gap-2 flex-shrink-0">
-                <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 48, padding: "10px 18px" }}>Share records</button>
-                <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 44, padding: "8px 14px" }}>Send to a new vet</button>
+              <div className="relative flex flex-col sm:flex-row gap-2">
+                <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Share records</button>
+                <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Send to a new vet</button>
               </div>
+              <div className="relative mt-auto"><RecentShares pet={pet} refreshKey={shareKey} /></div>
             </div>
-            <div className="px-4 sm:px-6 pb-4"><RecentShares pet={pet} refreshKey={shareKey} /></div>
           </section>
         </>)}
 

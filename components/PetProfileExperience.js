@@ -25,7 +25,7 @@ import { stockPhoto } from "../lib/stockPhoto";
 import { supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import {
-  HOUSING_DOC_TYPES, chipMask, filled, fmtDob, isHousingDoc, isTravelDoc,
+  FORM_DOC_TYPES, chipMask, filled, fmtDob, isFormDoc, isHousingDoc, isTravelDoc,
   profileLabel, profileUrl, roleLabel, weightLabel, passportMissing, PASSPORT_FIELDS,
 } from "../lib/petProfile";
 
@@ -170,7 +170,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const [healthKey, setHealthKey] = useState(0);
   const [form, setForm] = useState(() => fromPet(pet));
   const [saving, setSaving] = useState(false);
-  const [housingType, setHousingType] = useState(HOUSING_DOC_TYPES[0]);
+  const [housingType, setHousingType] = useState(FORM_DOC_TYPES[0]);
   const [housingFile, setHousingFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -225,8 +225,8 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     }
   }, [pet.id, owner, healthKey]);
 
-  const housingDocs = docs.filter((d) => isHousingDoc(d.document_type));
-  const otherDocs = docs.filter((d) => !isHousingDoc(d.document_type));
+  const housingDocs = docs.filter((d) => isFormDoc(d.document_type));
+  const otherDocs = docs.filter((d) => !isFormDoc(d.document_type));
   const travelDocs = docs.filter((d) => isTravelDoc(d.document_type));
   const declared = roleLabel(pet.role);
   const chips = [pet.animal_type, pet.breed, fmtDob(pet.date_of_birth), weightLabel(pet.weight_lb), pet.color, pet.sex].filter(filled);
@@ -440,7 +440,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
 
             {tab === "housing" ? (
               <div className="grid gap-3">
-                <p style={{ ...text, paddingLeft: 2 }}>Housing notes, landlord forms, and references for a rental or HOA.</p>
+                <p style={{ ...text, paddingLeft: 2 }}>Housing letters, travel letters, landlord forms, and references.</p>
                 {filled(owner ? form.housing_notes : pet.housing_notes) || owner ? (
                   owner ? (
                     <label style={{ ...text, fontWeight: 700, color: tokens.navy }}>Notes, references, and a short pet bio for a landlord
@@ -457,7 +457,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                 ))}
                 {owner ? (
                   <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); uploadDoc(housingFile, housingType); }}>
-                    <select aria-label="Housing document type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{HOUSING_DOC_TYPES.map((t) => <option key={t} value={t}>{t === "Rental pet resume" ? "Pet bio for a landlord" : t}</option>)}</select>
+                    <select aria-label="Housing or travel form type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{FORM_DOC_TYPES.map((t) => <option key={t} value={t}>{t === "Rental pet resume" ? "Pet bio for a landlord" : t}</option>)}</select>
                     <label className="flex items-center min-h-[52px] rounded-2xl px-4 cursor-pointer min-w-0" style={{ border: `2px dashed ${tokens.navy}`, background: "#fff" }}>
                       <span className="truncate" style={{ fontFamily: font.body, fontSize: 16, fontWeight: 700, color: tokens.navy }}>{housingFile ? housingFile.name : "Choose a file"}</span>
                       <input aria-label="Housing document file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic" className="ppg-hp" onChange={(e) => setHousingFile(e.target.files?.[0] || null)} />

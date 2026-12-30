@@ -24,6 +24,29 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 1:05pm PT): Nima's practice-copy notes
+Nima reviewed the preview and asked for these changes. No prices, Stripe, database, or merge. Homepage passport unchanged. Collar tag name stays until he picks.
+
+**What changed**
+1. The hologram stays behind the closed passport cover until the book opens.
+2. The stand-in dog photo is a generic golden dog, not the wolf-like photo.
+3. The three tiles stay. Labels now say: Print or download / Passport, front and back. Collar tags / Print tags to clip on the collar. Share link / Copy the link a finder opens.
+4. Vaccines and records uses blue instead of pink.
+5. Tabs are Passport, Records, Lost, Share. The Share panel fills the space below.
+6. Add a record suggests names as you type, and shows a pick list. Date labels follow the type. Care note keeps the note field.
+7. Housing is now Housing and travel forms, and travel forms can be stored there.
+8. The lost flyer says Have you seen, with a rounder photo, instead of a big LOST headline.
+
+**What to check**
+1. Open the practice copy. While the passport is closed, the hologram should not show outside the book.
+2. Benny's stand-in photo should look like a regular dog.
+3. The three tiles should use the new lines. Tabs should read Passport, Records, Lost, Share.
+4. Records should be blue. Add a record, pick Care note: the date should say Date of the note, and the note field should stay.
+5. Records should show Housing and travel forms.
+6. Lost should show the new flyer preview.
+
+Ready for testing.
+
 ### 2026-12-30 (about 12:50pm PT): Vault polish and plainer travel help
 Nima said to build what we had discussed and not yet built. No prices, Stripe, database, or merge. Homepage stays frozen. The open passport card on the homepage is unchanged. Europe stays on the Later list.
 
