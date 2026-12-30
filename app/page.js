@@ -3,7 +3,8 @@ import { tokens, font } from "../lib/theme";
 import SiteHeader from "../components/SiteHeader";
 import { Wordmark } from "../components/Logo";
 import WelcomeBack from "../components/home/WelcomeBack";
-import SamplePassportCard, { PET_ICONS } from "../components/SamplePassportCard";
+import { PET_ICONS } from "../components/SamplePassportCard";
+import VaultPhone from "../components/home/VaultPhone";
 import { FAQ } from "../lib/faq";
 import { AIRLINE_GUIDES } from "../lib/airlineGuides";
 import { PRICES as P } from "../lib/pricing";
@@ -25,15 +26,15 @@ const STEPS = [
 
 
 const PRICE_CARDS = [
-  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Their passport and important records, always on your phone", "Show or send their records to the vet, groomer or boarding provider", "A QR profile that helps bring them home if they get lost", "Service dog? Your DOT form, prefilled and ready to review and sign", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
-  { title: "Travel Pass", sub: "For trips that need more paperwork", price: P.memberPass, unit: "per trip that needs it, added to Pet Vault", checks: ["What your airline and destination need, step by step", "Every deadline on your calendar, so nothing sneaks up on you", "Forms filled in for you. If something needs your signature, we tell you.", "Trips abroad, to Hawaii, in cargo or switching airlines"], cta: "Check your trip", href: "/assessment", dark: true, guarantee: true },
+  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Passport and records, always on your phone", "Share with the vet, groomer or boarding in one tap", "QR tag if they ever wander off", "Service dog? DOT form ready to review and sign", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
+  { title: "Travel Pass", sub: "For trips that need more paperwork", price: P.memberPass, unit: "per trip that needs it, added to Pet Vault", checks: ["Airline and destination steps, in order", "Every deadline on your calendar", "Forms filled in; we flag what you sign", "Trips abroad, to Hawaii, or in cargo"], cta: "Check your trip", href: "/assessment", dark: true, guarantee: true },
 ];
 
 const ICON = (d) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 const VAULT_TILES = [
-  { title: "Nervous about check-in?", text: "Their passport and paperwork open with one tap, so you're ready when the agent asks.", icon: ICON(<><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></>) },
+  { title: "Ready at the gate", text: "Open their passport and paperwork in one tap the moment the agent asks.", icon: ICON(<><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" /></>) },
   { title: "New vet, groomer or boarding?", text: "Show or send their vaccine records before you get there. One tap.", icon: ICON(<><path d="m22 2-7 20-4-9-9-4z" /><path d="M22 2 11 13" /></>) },
-  { title: "If they ever get lost", wide: true, text: "Print their QR tag and clip it to their collar. If they slip out, tap Report lost. Anyone who scans it sees their photo and can message you. While they're marked lost, we email you when someone scans their tag, with the area. Your number stays hidden unless you choose to show it.", icon: ICON(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>) },
+  { title: "Peace of mind if they ever wander off", wide: true, text: "Attach their QR ID tag to their collar. Anyone who scans it sees their photo and can message you right away, while your phone number stays private.", icon: ICON(<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>) },
 ];
 
 
@@ -154,15 +155,24 @@ export default async function PetPassGoLanding() {
       </section>
 
       <section style={{ background: tokens.navy }} className="py-16 lg:py-24 overflow-hidden">
-        <div className={`${WRAP} grid lg:grid-cols-[minmax(0,1fr)_420px] gap-10 lg:gap-16 items-center`}>
+        <div className={`${WRAP} grid lg:grid-cols-[minmax(0,1fr)_380px] gap-10 lg:gap-16 items-center`}>
           <div>
-            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05, letterSpacing: "-0.01em" }} className="text-[36px] md:text-[52px] font-extrabold max-w-[14ch]">Everything about them. All in one place.</h2>
-            <p className="mt-5 max-w-[30rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 19, lineHeight: 1.5 }}>Their information, organized and ready whenever you need it.</p>
+            <p style={{ fontFamily: B, color: tokens.gold, fontSize: 13, fontWeight: 800, letterSpacing: ".14em" }}>PET VAULT</p>
+            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05, letterSpacing: "-0.01em" }} className="mt-3 text-[36px] md:text-[52px] font-extrabold max-w-[16ch]">Their whole world, right on your phone.</h2>
+            <p className="mt-5 max-w-[32rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 19, lineHeight: 1.5 }}>The digital passport, vaccine records, one-tap sharing and trip readiness, kept together for {P.member} a month.</p>
+            <ul className="mt-6 grid gap-2.5 max-w-[32rem]" style={{ listStyle: "none", padding: 0 }}>
+              {["Their passport, looking sharp and ready to show", "Vaccine and health records, organized in one place", "Share with the vet, groomer or boarding in one tap", "See what the next trip still needs before you leave"].map((t) => (
+                <li key={t} className="flex items-start gap-2.5" style={{ fontFamily: B, fontSize: 16.5, color: "#E7EDF6", lineHeight: 1.4 }}>
+                  <span aria-hidden="true" className="flex-shrink-0 flex items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, background: tokens.gold, color: tokens.navy, fontSize: 12, fontWeight: 900 }}>✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
             <a href="/passport/create" className="mt-8 inline-flex items-center justify-center rounded-full px-9 min-h-[56px]" style={{ background: "#fff", color: tokens.navy, fontFamily: B, fontWeight: 800, fontSize: 17, textDecoration: "none" }}>Make your pet&apos;s passport</a>
             <p className="mt-3" style={{ fontFamily: B, color: "#C9D4E4", fontSize: 15 }}>Starts their Pet Vault. {P.member} a month, cancel anytime.</p>
           </div>
-          <div className="flex justify-center" style={{ transform: "rotate(-2deg)" }}>
-            <SamplePassportCard kind="service" />
+          <div className="flex justify-center">
+            <VaultPhone />
           </div>
         </div>
         <div className={`${WRAP} mt-14 lg:mt-20`}>

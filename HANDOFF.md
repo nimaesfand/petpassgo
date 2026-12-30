@@ -24,6 +24,25 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 2:25am PT): Homepage, trip check and passport polish
+Nima approved this polish pass. No prices, Stripe, or database changes.
+
+**What changed**
+1. **Check your trip, service dog, not booked yet.** Heading is now "Pick your airline". Every airline shows "No airline fee". Each card shows that airline's DOT form timing and how they take the form (48 hours ahead, check-in, Open Doors portal, Trip details, and so on). Regular pet and ESA fee comparison is unchanged.
+2. **Service dog trip preview.** Carrier line: "No carrier needed — flies at your feet on a harness or leash." Locked steps lead with the DOT form and deadline, airline submission, vaccines and age, then check-in and seating. Relief areas is no longer one of the first steps. The "+ more" line no longer says "official". The Pet Vault card says "Your DOT form, prefilled and ready" with "Unlock your DOT form · $6.99/mo".
+3. **Passport maker.** Regular pets and ESAs already had an optional owner-name field on the last step. It is now its own required step, so every passport shows the owner or handler. Checkout replaces the "See everything in Pet Vault" list with a phone preview of passport, records, sharing and trip readiness. Claims about vet verification, Apple Wallet and Connect My Vet are gone from that screen and the passport email.
+4. **Homepage.** Hero, the 3-step section, the three animal cards, and the animal landing pages are unchanged. The navy section now shows what Pet Vault looks like on a phone. The three cards below it are rewritten except "New vet, groomer or boarding?", which stays. Pricing bullets are shorter. The Travel Pass card no longer says "switching airlines". Prices stay $6.99 and $14.99.
+
+**What to test (Sisqo)**
+1. Homepage: hero, 3 steps and animal cards look the same. Navy section shows the phone preview and the three cards. Pricing has no "switching airlines". No "free", "official", "certified", "registered" or "approved" added.
+2. Check your trip, service dog, LAX to JFK, not booked: "Pick your airline", "No airline fee" on every card, and different DOT-form lines (Southwest at check-in; Alaska 48 hours and Open Doors).
+3. Same trip, pick Alaska: carrier line is the new harness/leash sentence. First locked steps are DOT form, airline submission, vaccines and age, check-in and seating. No "official". Button "Unlock your DOT form · $6.99/mo".
+4. Check your trip, regular dog, same route: still "Compare pet fees by airline" with dollar fees.
+5. Make a regular pet passport: "What's your name?" is required, and the passport shows OWNER. After the passport is made, the keep screen shows the phone preview, with no vet-verified or Wallet claims.
+6. ESA passport: same owner-name step.
+
+Ready for testing.
+
 ### 2026-12-04 (about 2:25am PT): Mexico signature wording, Nima's decision (small fix)
 **Nima's decision (Dec 4, 2:17am):** use "blue ink". The government form asks for ink in a different color from the printout; printouts are black, so blue is the simple, true instruction. Sisqo's two additions are in.
 

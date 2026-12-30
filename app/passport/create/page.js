@@ -79,7 +79,7 @@ export default function CreatePassport() {
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (s?.f) { const clean = Object.fromEntries(Object.entries(s.f).map(([k, v]) => [k, typeof v === "string" ? v : ""])); setF((x) => ({ ...x, ...clean })); if (s.photo) setPhoto(s.photo); if (s.done) setDone(s.done); setStep(s.done ? 99 : [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14].includes(s.step) ? s.step : 0); }
+      if (s?.f) { const clean = Object.fromEntries(Object.entries(s.f).map(([k, v]) => [k, typeof v === "string" ? v : ""])); setF((x) => ({ ...x, ...clean })); if (s.photo) setPhoto(s.photo); if (s.done) setDone(s.done); setStep(s.done ? 99 : [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14].includes(s.step) ? s.step : 0); }
     } catch {}
     // Coming from the service dog path: a dog, as a service animal.
     try {
@@ -110,7 +110,7 @@ export default function CreatePassport() {
   // Service dogs get a few more passport questions (Benny collects what the DOT form
   // needs) and sign their promise before the reveal. Everyone else goes 1-7.
   const svc = f.role === "Service animal" && f.animal_type !== "Cat";
-  const ORDER = svc ? [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 7] : [1, 2, 3, 4, 5, 6, 7];
+  const ORDER = svc ? [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 8, 7] : [1, 2, 3, 4, 5, 6, 8, 7];
   const nextOf = (n) => ORDER[ORDER.indexOf(n) + 1] ?? 7;
   const prevOf = (n) => (ORDER.indexOf(n) > 0 ? ORDER[ORDER.indexOf(n) - 1] : 0);
   const taskList = f.tasks ? f.tasks.split(",").filter(Boolean) : [];
@@ -181,6 +181,8 @@ export default function CreatePassport() {
   async function finish(e) {
     e.preventDefault();
     const email = user?.email || f.email.trim();
+    const owner = f.handler_name.trim().replace(/\s+/g, " ");
+    if (owner.length < 3 || !/\s/.test(owner)) { setErr("Add your first and last name so it shows on the passport."); go(8); return; }
     if (!user && !/^\S+@\S+\.\S+$/.test(email)) { setErr("Please check your email address."); return; }
     setBusy(true); setErr("");
     try {
@@ -394,8 +396,8 @@ export default function CreatePassport() {
     "I understand that false statements about a service animal can lead to fines and other penalties under federal law.",
   ];
   if (step === 14) q = (
-    <form onSubmit={(e) => { e.preventDefault(); if (f.attest !== "1") { setErr("Check each line to sign."); return; } const n = f.signed_name.trim().replace(/\s+/g, " "); if (n.length < 3 || !/\s/.test(n)) { setErr("Sign with your first and last name."); return; } go(nextOf(14)); }}>
-      <BennySays sub="This goes on your DOT form too, so it's ready every time you fly.">Last thing for {name}: your service dog promise.</BennySays>
+    <form onSubmit={(e) => { e.preventDefault(); if (f.attest !== "1") { setErr("Check each line to sign."); return; } const n = f.signed_name.trim().replace(/\s+/g, " "); if (n.length < 3 || !/\s/.test(n)) { setErr("Sign with your first and last name."); return; } setF((x) => ({ ...x, signed_name: n, handler_name: x.handler_name.trim() || n })); go(nextOf(14)); }}>
+      <BennySays sub="This goes on your DOT form too, so it's ready every time you fly.">Almost there for {name}: your service dog promise.</BennySays>
       <div className="mt-6 rounded-3xl p-5 sm:p-6" style={{ background: "#fff", border: "2px solid #1D4ED8", boxShadow: "0 14px 36px rgba(29,78,216,.12)" }}>
         <span className="ppg-badge ppg-badge-service inline-flex items-center rounded-full px-3 py-1" style={{ color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 12.5, letterSpacing: ".08em" }}>SERVICE DOG</span>
         <ul className="mt-4 grid gap-3">
@@ -418,14 +420,17 @@ export default function CreatePassport() {
       <div className="mt-5"><BigButton type="submit">Sign and continue</BigButton></div>
     </form>
   );
+  if (step === 8) q = (
+    <form onSubmit={(e) => { e.preventDefault(); const n = f.handler_name.trim().replace(/\s+/g, " "); if (n.length < 3 || !/\s/.test(n)) { setErr("Add your first and last name so it shows on the passport."); return; } set("handler_name")(n); go(nextOf(8)); }}>
+      <BennySays sub={`This shows on ${name}'s passport as ${svc ? "the handler" : "the owner"}.`}>What&apos;s your name?</BennySays>
+      <input autoFocus value={f.handler_name} onChange={(e) => set("handler_name")(e.target.value)} maxLength={60} placeholder="First and last name" aria-label="Your full name" autoComplete="name" className="mt-6" style={big} />
+      {errLine}
+      <div className="mt-5"><BigButton type="submit">Next</BigButton></div>
+    </form>
+  );
   if (step === 7) q = (
     <form onSubmit={finish}>
       <BennySays sub={user ? "" : `We'll email you a link to ${name}'s passport.`}>{user ? `Last step! Ready to make ${name}'s passport?` : <>Last step! Where should we send {name}&apos;s passport?</>}</BennySays>
-      <label className="block mt-6">
-        <span style={{ fontFamily: B, fontSize: 17, fontWeight: 700, color: tokens.navy }}>Your full name</span>
-        <input value={f.handler_name} onChange={(e) => set("handler_name")(e.target.value)} maxLength={60} autoComplete="name" className="mt-1.5" style={big} />
-        <span className="block mt-1.5" style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted }}>Shown on {name}&apos;s passport as {svc ? "the handler" : "the owner"}. Anything you share shows only your first name and last initial.</span>
-        </label>
       {user ? (
         <p className="mt-4" style={{ fontFamily: B, fontSize: 17, color: tokens.ink }}>{access.allowed ? `It goes straight into your account.` : `We'll send it to ${user.email}.`}</p>
       ) : (

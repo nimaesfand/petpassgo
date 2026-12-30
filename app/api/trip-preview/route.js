@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "../../../lib/serverEmail";
-import { rulesRole, segmentsToStore } from "../../../lib/segments";
-import { loadTripPlan, isEasyTrip } from "../../../lib/easyTrip";
+import { rulesRole, segmentsToStore, requirementQueryTypes, legsFromTrip } from "../../../lib/segments";
+import { loadTripPlan, isEasyTrip, planFromRows } from "../../../lib/easyTrip";
+import { previewStepNames } from "../../../lib/previewSteps";
+import { loadAirlineRequirementRows } from "../../../lib/requirementRows";
+import { requirementAirline } from "../../../lib/airlines";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +22,23 @@ export async function POST(req) {
   };
   if (!answers.airline || /not sure/i.test(answers.airline) || !answers.origin || !answers.destination) return NextResponse.json({ count: 0, steps: [] });
   const trip = { ...answers, role: rulesRole(answers.role, answers.esa), animal_type: answers.animal, travel_date: answers.date, segments: segmentsToStore(answers) };
-  const plan = await loadTripPlan(serviceClient(), trip);
+  let plan = process.env.SUPABASE_SERVICE_ROLE_KEY ? await loadTripPlan(serviceClient(), trip) : null;
+  if (!plan) {
+    const airlines = new Set(["Any"]);
+    for (const leg of legsFromTrip(trip)) { airlines.add(leg.airline); airlines.add(requirementAirline(leg.airline)); }
+    const rows = await loadAirlineRequirementRows({
+      airlines: [...airlines].filter(Boolean),
+      animal: trip.animal_type || "Dog",
+      role: trip.role || "Pet",
+      tripTypes: requirementQueryTypes(trip),
+      secondAirline: trip.second_airline || null,
+    });
+    plan = rows.length ? planFromRows(rows, trip) : null;
+  }
   if (!plan) return NextResponse.json({ count: 0, steps: [] });
   const open = plan.open;
-  const names = [...new Set(open.map((c) => c.shortTitle).filter(Boolean))];
+  const service = /service/i.test(trip.role || "");
+  const hasAirlineSubmit = (plan.rows || []).some((r) => /SUBMISSION/i.test(r.category || ""));
+  const names = previewStepNames(open.map((c) => c.shortTitle), { service, hasAirlineSubmit });
   return NextResponse.json({ count: open.length, steps: names.slice(0, 12), dot: open.some((c) => c.dot), easy: isEasyTrip(trip, plan) }, { headers: { "Cache-Control": "private, max-age=60" } });
 }

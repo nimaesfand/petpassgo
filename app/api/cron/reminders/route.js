@@ -179,7 +179,7 @@ async function letterReminders(sb, today, in30, optedOut) {
       to,
       kind: "letter_reminder",
       subject: `PetPassGo: ${pet?.name ? pet.name + "'s " : "your "}${what} expires ${fmt(l.expires_on)}`,
-      text: `${pet?.name ? pet.name + "'s " : "Your "}${what} expires on ${fmt(l.expires_on)}.\n\nIf you need a new one, reach out to your provider now so you're never caught without one when a lease comes up. When you have it, add it to your Vault: ${SITE_URL}/account`,
+      text: `${pet?.name ? pet.name + "'s " : "Your "}${what} expires on ${fmt(l.expires_on)}.\n\nIf you need a new one, reach out to your provider now so the next lease renewal stays easy. When you have it, add it to your Vault: ${SITE_URL}/account`,
     });
     if (r.ok) n++;
     else await sb.from("pet_letters").update({ reminder_sent_at: null }).eq("id", l.id);

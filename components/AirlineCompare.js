@@ -28,7 +28,7 @@ function city(label) { return findAirport(label)?.city || String(label || "").sp
 const SEARCH_NAMES = ["Alaska Airlines", "American Airlines", "Delta", "United", "Southwest", "JetBlue", "Hawaiian Airlines", "Frontier", "Spirit", "Allegiant", "Sun Country"];
 
 // While results load, show each airline being checked, so people see the work.
-function Searching({ names, from, to, total }) {
+function Searching({ names, from, to, total, service }) {
   const [n, setN] = useState(0);
   useEffect(() => { const t = setInterval(() => setN((x) => Math.min(x + 1, total)), 150); return () => clearInterval(t); }, [total]);
   return (
@@ -36,7 +36,7 @@ function Searching({ names, from, to, total }) {
       <div className="flex items-center gap-3">
         <span className="ppg-search-ring" aria-hidden="true" />
         <div>
-          <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16.5, color: tokens.navy }}>Checking pet rules for {from} → {to}</div>
+          <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16.5, color: tokens.navy }}>Checking {service ? "service dog" : "pet"} rules for {from} → {to}</div>
           <div style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{Math.min(n, names.length)} of {names.length} airlines checked</div>
         </div>
       </div>
@@ -77,15 +77,18 @@ export default function AirlineCompare({ answers, selected, onPick }) {
 
   if (!list || !shown) {
     const names = list && list.length ? list.map((a) => a.name) : SEARCH_NAMES;
-    return <Searching names={names} from={city(answers.origin)} to={city(answers.destination)} total={names.length + 1} />;
+    return <Searching names={names} from={city(answers.origin)} to={city(answers.destination)} total={names.length + 1} service={answers.role === "Service animal"} />;
   }
   if (!list.length) return <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>We couldn't compare airlines for this route. Pick one from the list below.</p>;
 
-  const pet = answers.role === "Service animal" ? "service dog" : answers.animal === "Cat" ? "cat" : answers.animal === "Dog" ? "dog" : "pet";
+  const service = answers.role === "Service animal";
+  const pet = service ? "service dog" : answers.animal === "Cat" ? "cat" : answers.animal === "Dog" ? "dog" : "pet";
   return (
     <div>
       <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.45 }}>
-        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow. Easiest and cheapest at the top. Not every airline flies this route, so check flights too. Pick one to get your checklist.
+        {service
+          ? `Airlines don't charge a pet fee for a service dog. What changes from ${city(answers.origin)} to ${city(answers.destination)} is when the DOT form is due and how each airline wants it. Pick one to get your checklist.`
+          : `What each airline charges to bring your ${pet} in the cabin from ${city(answers.origin)} to ${city(answers.destination)}, and the carrier size they allow. Easiest and cheapest at the top. Not every airline flies this route, so check flights too. Pick one to get your checklist.`}
       </p>
       {meta.checkedAt ? <p className="mb-3 -mt-1 flex items-center gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.green, fontWeight: 700 }}><span aria-hidden="true">●</span>Rules checked against each airline&apos;s own pages, most recently {new Date(`${String(meta.checkedAt).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p> : null}
       <div className="flex flex-col gap-2">
@@ -101,7 +104,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink }}>
                 {blocked ? <span>{a.title}</span> : <>
-                  {a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
+                  {service ? <span><b>No airline fee</b></span> : a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
                   {a.carrier ? <span style={{ color: tokens.muted }}>{a.carrier}</span> : null}
                   {a.cargo && pet !== "service dog" ? <span style={{ color: tokens.muted }}>{CARGO[a.cargo]}</span> : null}
                   {!a.fee && !a.carrier && a.key === "check" ? <span style={{ color: tokens.muted }}>{a.title}</span> : null}
@@ -113,7 +116,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
       </div>
       <p className="mt-3 flex items-start gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted, lineHeight: 1.45 }}>
         <span style={{ marginTop: 1 }}><Icon name="help" size={15} /></span>
-        These are pet rules for each airline. Not every airline flies every route, so check your flight is available when you book.
+        {service ? "These are service dog rules for each airline. Not every airline flies every route, so check your flight is available when you book." : "These are pet rules for each airline. Not every airline flies every route, so check your flight is available when you book."}
       </p>
     </div>
   );
