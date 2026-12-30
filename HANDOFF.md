@@ -24,8 +24,21 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 4:50am PT): Setup left for next week
+Nima asked to save the steps Claude cannot do. They are in `SETUP-LATER.md`. Claude cannot add Resend, DNS, or Vercel secrets. Sisqo can do that list next week. No secrets are written there.
+
+### 2026-12-30 (about 4:55am PT): Saved contacts on Send records
+Nima said yes. On Send records, after they pick Groomer, Daycare, Boarding, Vet, Sitter, or Trainer, they can tick “Save this groomer for next time.” Next time they tap that type, the name and email fill in. They can still change them. Saved through the server on the existing contacts table. No new table, prices, or Stripe.
+
+**What to check**
+1. Open Send records, tap Groomer, enter a name and email, leave “Save this groomer for next time” ticked, send.
+2. Open Send records again, tap Groomer. The name and email are already filled in.
+3. Change the email and send again. The new email is what gets saved.
+
+Ready for testing.
+
 ### 2026-12-30 (about 4:45am PT): Plan to save groomer and other contacts
-Nima asked for this while reviewing Send records. Nothing is built yet.
+Nima asked for this while reviewing Send records. Built after he said yes.
 
 **What I want to change**
 Page: the Send records sheet in Pet Vault.

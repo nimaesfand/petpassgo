@@ -15,6 +15,7 @@ const fmt = (d) => {
   return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 };
 const WHO = ["Groomer", "Daycare", "Boarding", "Vet", "Sitter", "Trainer"];
+const KIND = { Groomer: "groomer", Daycare: "daycare", Boarding: "boarding", Vet: "vet", Sitter: "sitter", Trainer: "trainer" };
 
 export function RecentShares({ pet, refreshKey }) {
   const [rows, setRows] = useState([]);
@@ -52,10 +53,21 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [sent, setSent] = useState("");
+  const [contacts, setContacts] = useState([]);
+  const [saveContact, setSaveContact] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setErr(""); setSent(""); setAgree(false);
+    setErr(""); setSent(""); setAgree(false); setSaveContact(false); setWho(""); setName(""); setEmail("");
+    supabase.auth.getSession().then(async ({ data }) => {
+      const r = await fetch(`/api/pet-contacts?pet_id=${pet.id}`, { headers: { "x-sb-token": data?.session?.access_token || "" } }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      if (Array.isArray(j.contacts)) setContacts(j.contacts);
+      else {
+        const local = await supabase.from("pet_providers").select("id,kind,name,email").eq("pet_id", pet.id);
+        setContacts(local.data || []);
+      }
+    });
     Promise.all([
       supabase.from("documents").select("id,document_type,expires_on,uploaded_at").eq("pet_id", pet.id).order("uploaded_at", { ascending: false }),
       supabase.from("pet_health_records").select("id,kind,name,expires_on").eq("pet_id", pet.id).order("expires_on", { ascending: true, nullsFirst: false }),
@@ -93,7 +105,17 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
         body: JSON.stringify({ pet_id: pet.id, to_email: email, to_name: name || who, note, doc_ids: picked, record_ids: pickedRecords, include_summary: summary || pickedRecords.length > 0, agree }),
       });
       const out = await r.json().catch(() => ({}));
+      if (saveContact && KIND[who] && typeof window !== "undefined" && window.__ppgSandbox) {
+        await supabase.from("pet_providers").insert({ pet_id: pet.id, kind: KIND[who], name: name || who, email });
+      }
       if (!r.ok) throw new Error(out.error || "Couldn't send. Please try again.");
+      if (saveContact && KIND[who] && !(typeof window !== "undefined" && window.__ppgSandbox)) {
+        await fetch("/api/pet-contacts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-sb-token": data?.session?.access_token || "" },
+          body: JSON.stringify({ pet_id: pet.id, kind: KIND[who], name: name || who, email }),
+        }).catch(() => null);
+      }
       setSent(out.to || email);
       onSent?.();
     } catch (x) {
@@ -125,7 +147,13 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
               <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>Who is it for?</div>
               <div className="flex flex-wrap gap-2 mt-2">
                 {WHO.map((w) => (
-                  <button key={w} type="button" onClick={() => setWho(who === w ? "" : w)} className="ppg-chip-btn" aria-pressed={who === w} style={who === w ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{w}</button>
+                  <button key={w} type="button" onClick={() => {
+                    const next = who === w ? "" : w;
+                    setWho(next);
+                    const saved = contacts.find((c) => c.kind === KIND[next]);
+                    if (saved) { setName(saved.name || ""); setEmail(saved.email || ""); setSaveContact(false); }
+                    else if (next) setSaveContact(true);
+                  }} className="ppg-chip-btn" aria-pressed={who === w} style={who === w ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{w}</button>
                 ))}
               </div>
             </div>
@@ -135,6 +163,12 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
             <label style={label}>Their email
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} autoComplete="off" placeholder="frontdesk@example.com" style={input} />
             </label>
+            {who ? (
+              <label className="flex items-start gap-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45, cursor: "pointer" }}>
+                <input type="checkbox" checked={saveContact} onChange={(e) => setSaveContact(e.target.checked)} style={{ width: 22, height: 22, marginTop: 1, flexShrink: 0 }} />
+                <span>Save this {who.toLowerCase()} for next time.</span>
+              </label>
+            ) : null}
 
             <div>
               <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>What to send</div>

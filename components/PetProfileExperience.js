@@ -343,7 +343,9 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   return (
     <div data-pet-profile={pet.id} className="grid grid-cols-1 gap-4 min-w-0 max-w-full">
       {reveal ? <PassportReveal pet={pet} photo={photo} issuedAt={reveal} onClose={finishReveal} /> : null}
-      {showPassport ? <PetPassport
+      {showPassport ? <div className="rounded-[28px] p-3 sm:p-5 relative overflow-hidden" style={{ background: "linear-gradient(160deg, #0B1529 0%, #1B2C52 55%, #0F3D3A 100%)", boxShadow: "0 22px 48px rgba(20,33,61,.22)" }}>
+        <span aria-hidden="true" className="ppg-foil" style={{ mixBlendMode: "screen", opacity: 0.38 }} />
+        <div className="relative"><PetPassport
         pet={pet}
         photo={photo}
         stamps={stampRows}
@@ -352,7 +354,8 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         pending={owner && !pet.passport_issued_at}
         justIssued={justIssued}
         onPhotoTap={owner ? () => setBooth(true) : null}
-      /> : null}
+        onDark
+      /></div></div> : null}
       {showPassport && owner && pet?.id ? (
         <div className="grid grid-cols-2 gap-2 ppg-no-print">
           <button type="button" onClick={() => document.querySelector("[data-pet-passport]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ppg-btn ppg-btn-secondary">Show passport</button>

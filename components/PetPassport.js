@@ -431,6 +431,7 @@ export default function PetPassport({
   justIssued = false,
   onPhotoTap = null,
   frontOnly = false,
+  onDark = false,
 }) {
   const [flipped, setFlipped] = useState(false);
   const [rabies, setRabies] = useState(null);
@@ -465,7 +466,7 @@ export default function PetPassport({
           <div className="ppg-flip-face ppg-flip-back">{back}</div>
         </div>
       </div>
-      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }}>Tap the passport to flip it. The front shows their details and rabies date.</div>}
+      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: onDark ? "rgba(255,255,255,.82)" : tokens.muted }}>Tap the passport to flip it. The front shows their details and rabies date.</div>}
     </div>
   );
 }
