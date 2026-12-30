@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 3:05am PT): Travel Pass public wording
+Small fix after the public-page check. The sample Travel Pass no longer shows "Vets and pet stores". The trust line no longer says "official".
+
+What to check: /travel-pass has no "Vets and pet stores" and no "official".
+
+Ready for testing.
+
 ### 2026-12-30 (about 3:00am PT): Public pages, after Nima's review
 Nima reviewed the first polish screenshots. Public pages only. Pet Vault itself is not being redesigned yet.
 
