@@ -56,7 +56,24 @@ export default function LostFlyer() {
 
 function FlyerMaker() {
   const [myPets, setMyPets] = useState([]);
-  useEffect(() => { supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number,photo_url").order("created_at").then(({ data }) => setMyPets(data || [])); }, []);
+  useEffect(() => {
+    supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number,photo_url").order("created_at").then(({ data }) => {
+      const list = data || [];
+      setMyPets(list);
+      const want = new URLSearchParams(window.location.search).get("pet");
+      const pet = list.find((p) => p.id === want) || (list.length === 1 ? list[0] : null);
+      if (!pet) return;
+      loadPetPhoto(pet);
+      setF((cur) => ({
+        ...cur,
+        kind: /cat/i.test(pet.animal_type || "") ? "CAT" : /dog/i.test(pet.animal_type || "Dog") ? "DOG" : "PET",
+        name: pet.name || "",
+        page: `${SITE_URL}/id/${pet.public_slug || pet.id}`,
+        chipped: !!pet.microchip_number,
+        desc: [pet.breed, pet.color, pet.sex, Number(pet.weight_lb) > 0 ? `${Math.round(Number(pet.weight_lb))} lb` : ""].filter(Boolean).join(" · "),
+      }));
+    });
+  }, []);
   const [f, setF] = useState({ kind: "DOG", name: "", desc: "", area: "", date: "", reward: "", chipped: false, contact: "", page: "" });
   const [photo, setPhoto] = useState(null);
   // "Use {pet}'s details" also brings their photo. Downloaded as a file (not a signed URL)
@@ -146,6 +163,7 @@ function FlyerMaker() {
       <SiteHeader />
       <main className="max-w-[1100px] mx-auto px-6 py-12 grid lg:grid-cols-[1fr_420px] gap-10 items-start">
         <div>
+          <a href="/account?tab=vault" className="inline-block mb-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: tokens.navy }}>← Back to Pet Vault</a>
           <h1 style={{ fontFamily: font.display, fontSize: 40, fontWeight: 700, color: tokens.navy, lineHeight: 1.1 }} className="mb-2">Make a lost pet flyer</h1>
           <p style={{ fontFamily: font.body, fontSize: 17, color: tokens.ink }} className="mb-6">Nothing you enter leaves your device.</p>
           <div className="grid gap-3">

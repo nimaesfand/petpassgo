@@ -28,6 +28,7 @@ export default function PetCareCard({ pet, userId, onChanged }) {
   const [meds, setMeds] = useState([]);
   const [med, setMed] = useState({ name: "", dose: "", timing: "" });
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function loadMeds() {
@@ -66,7 +67,7 @@ export default function PetCareCard({ pet, userId, onChanged }) {
       return;
     }
     setSaving(false);
-    if (!error) { pingSaved(); onChanged?.(); }
+    if (!error) { setSaved(true); pingSaved(); onChanged?.(); }
     else alert("Couldn't save Care. Please try again.");
   }
 
@@ -102,12 +103,19 @@ export default function PetCareCard({ pet, userId, onChanged }) {
           <label style={label}>Vet phone<input aria-label="Vet phone" value={form.vet_phone} onChange={set("vet_phone")} style={input} inputMode="tel" /></label>
         </div>
         <label style={label}>Temperament and behavior<textarea aria-label="Temperament" rows={3} value={form.temperament} onChange={set("temperament")} style={input} /></label>
-        <div className="grid grid-cols-3 gap-2 min-w-0">
-          <label className="min-w-0" style={label}>L (in)<input type="number" step="0.1" min="0.1" aria-label="Carrier length in inches" placeholder="L" value={form.carrier_length_in} onChange={set("carrier_length_in")} style={input} /></label>
-          <label className="min-w-0" style={label}>W (in)<input type="number" step="0.1" min="0.1" aria-label="Carrier width in inches" placeholder="W" value={form.carrier_width_in} onChange={set("carrier_width_in")} style={input} /></label>
-          <label className="min-w-0" style={label}>H (in)<input type="number" step="0.1" min="0.1" aria-label="Carrier height in inches" placeholder="H" value={form.carrier_height_in} onChange={set("carrier_height_in")} style={input} /></label>
+        <div>
+          <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>Carrier size, in inches</div>
+          <p className="mt-1 mb-2" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>The carrier they travel in, not the animal.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
+            <label className="min-w-0" style={label}>Length<input type="number" step="0.1" min="0.1" aria-label="Carrier length in inches" placeholder="Length" value={form.carrier_length_in} onChange={set("carrier_length_in")} style={input} /></label>
+            <label className="min-w-0" style={label}>Width<input type="number" step="0.1" min="0.1" aria-label="Carrier width in inches" placeholder="Width" value={form.carrier_width_in} onChange={set("carrier_width_in")} style={input} /></label>
+            <label className="min-w-0" style={label}>Height<input type="number" step="0.1" min="0.1" aria-label="Carrier height in inches" placeholder="Height" value={form.carrier_height_in} onChange={set("carrier_height_in")} style={input} /></label>
+          </div>
         </div>
-        <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save care"}</button>
+        <div className="flex items-center gap-3 flex-wrap">
+          <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Save care"}</button>
+          {saved ? <span className="rounded-full px-3 py-1" style={{ fontFamily: font.body, fontSize: 14, fontWeight: 800, color: tokens.green, background: "#EAF6EE" }}>Saved</span> : null}
+        </div>
       </form>
 
       <div className="mt-6 pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>

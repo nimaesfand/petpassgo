@@ -309,7 +309,11 @@ textarea {
 .ppg-hero-name { font-size: 28px; }
 @media (min-width: 640px) { .ppg-hero-photo { width: 104px; height: 104px; border-width: 4px; } .ppg-hero-name { font-size: 38px; } }
 .ppg-fold summary::-webkit-details-marker { display: none; }
+.ppg-fold { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.ppg-fold:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(20,33,61,.08); border-color: #c9d4e4; }
 .ppg-fold[open] { box-shadow: 0 8px 22px rgba(20,33,61,.07); }
+.ppg-tab { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.ppg-tab:hover { transform: translateY(-2px); }
 .ppg-fold-body > section { border: none !important; padding: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
 .ppg-fold-body > section > h3:first-child { display: none; }
 .ppg-tab-label { font-size: 11px; }

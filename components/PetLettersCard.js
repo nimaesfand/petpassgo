@@ -150,10 +150,10 @@ export default function PetLettersCard({ pet, userId }) {
 
   return (
     <section id={`letters-${pet.id}`} className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
-      <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Letters</h3>
+      <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Housing and travel letters</h3>
       <p className="mt-1 flex items-start gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={tokens.navy} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-        <span>Only you can see this. It&apos;s never on {name}&apos;s passport, tag, or anything you share at the airport.</span>
+        <span>ESA housing letter, service dog housing letter, or service dog travel letter. Only you can see this. It is never on {name}&apos;s passport or tag.</span>
       </p>
 
       <div className="grid gap-3 mt-4 min-w-0">
@@ -196,8 +196,8 @@ export default function PetLettersCard({ pet, userId }) {
         <label className="ppg-lift mt-4 flex items-center gap-4 rounded-2xl p-4 cursor-pointer min-w-0" style={{ border: `2px dashed ${tokens.navy}`, background: tokens.sky }}>
           <span className="flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 48, height: 48, background: tokens.navy, color: "#fff", fontSize: 28, fontWeight: 700, lineHeight: 1 }} aria-hidden="true">+</span>
           <span className="min-w-0">
-            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Add a letter</span>
-            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>Snap a photo and we&apos;ll read the details. PDFs work too.</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Add a housing or travel letter</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>Snap a photo of the letter. PDFs work too.</span>
           </span>
           <input aria-label="Letter file" type="file" accept={DOC_ACCEPT} className="ppg-hp" onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ""; if (x) pick(x); }} />
         </label>

@@ -35,7 +35,8 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
   return (
     <>
     {booth ? <PhotoBooth pet={pet} onClose={() => setBooth(false)} onSave={(f) => onPhoto({ target: { files: [f], value: "" } })} /> : null}
-    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff" }}>
+    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff", boxShadow: "0 18px 40px rgba(20,33,61,.22)" }}>
+      <span aria-hidden="true" className="ppg-foil" style={{ mixBlendMode: "screen", opacity: 0.42 }} />
       <div aria-hidden="true" className="ppg-hero-paws" />
       <div className="relative flex items-center gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
@@ -73,7 +74,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
             style={{ background: tokens.gold, color: tokens.navy, border: "none", cursor: "pointer", fontFamily: font.body, fontWeight: 800, fontSize: 15.5 }}>
             <Icon name="send" size={18} />Share records
           </button>
-          <span style={{ fontFamily: font.body, fontSize: 13.5, color: "#D5DEEB", lineHeight: 1.35 }}>Groomer, daycare, boarding or a new vet. We email them for you.</span>
+          <span style={{ fontFamily: font.body, fontSize: 13.5, color: "#D5DEEB", lineHeight: 1.35 }}>Groomer, daycare, boarding, or a vet. We email them for you.</span>
         </div>
       ) : null}
       {next ? (

@@ -127,7 +127,7 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
   return (
     <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
       {docs.length ? <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">{`${docs.length} on file`}</h3> : (
-        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title={`Keep ${pet.name}'s papers in one place`} text="Upload their rabies certificate and vaccine records. Then we can send them to the groomer, boarding or a new vet for you." /></div>
+        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title="Upload their records" text="Rabies certificate, vaccine records, health papers. We can send them to a groomer, boarding stay, sitter, or vet." /></div>
       )}
       <div className="grid gap-3 min-w-0">
         {docs.map((doc) => {

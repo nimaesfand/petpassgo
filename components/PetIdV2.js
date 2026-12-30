@@ -50,7 +50,7 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
   useEffect(() => { supabase.from("trips").select("travel_date,airline").eq("paid", true).gte("travel_date", todayISO()).order("travel_date").limit(1).then(({ data }) => setTrip(data?.[0] || null)); }, []);
   const due = useMemo(() => {
     if (!form.microchip_number) return null;
-    if (!form.chip_verified_at) return { tone: "warn", text: "Registration check due — not recorded yet" };
+    if (!form.chip_verified_at) return { tone: "warn", text: "Confirm the registry has your phone and email" };
     const next = plusYear(form.chip_verified_at); const days = Math.round((next - new Date(`${todayISO()}T12:00:00`)) / 86400000);
     if (days < 0) return { tone: "bad", text: `In the app: yearly chip check was due ${fmtDate(next.toISOString().slice(0, 10))}` };
     if (days <= 30) return { tone: "warn", text: `In the app: yearly chip check due ${fmtDate(next.toISOString().slice(0, 10))}` };
@@ -76,7 +76,7 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
           <span style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>Full number stays private</span>
         </div>
       ) : <p style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }} className="mt-2">No chip number saved yet. Your vet can read it with a quick, free scan.</p>}
-      {trip && form.microchip_number && due?.tone !== "good" && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5 }}>Before your {fmtDate(trip.travel_date)} trip{ trip.airline ? ` with ${trip.airline}` : ""}: take two minutes to confirm the registry has your current phone and email.</div>}
+      {trip && form.microchip_number && due?.tone !== "good" && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5 }}>Before your upcoming trip, please confirm the chip registry has your current phone number and email.</div>}
       <div className="grid sm:grid-cols-2 gap-2 mt-3">
         <label style={label}>Chip number<input style={input} value={form.microchip_number} onChange={(e) => set("microchip_number", e.target.value)} placeholder="9, 10 or 15 digits" inputMode="numeric" /></label>
         <label style={label}>Chip brand / maker<input style={input} value={form.chip_brand} onChange={(e) => set("chip_brand", e.target.value)} placeholder="e.g. HomeAgain, AVID" /></label>
@@ -88,19 +88,11 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
       {form.microchip_number && !chipLooksValid(form.microchip_number) && <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.stamp }} className="mt-2">That doesn't look like a standard 9-, 10- or 15-digit chip number. Please double-check it — we saved nothing yet.</div>}
       <div className="flex gap-2 flex-wrap mt-3">
         <button onClick={() => save()} disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Save microchip"}</button>
-        <button onClick={() => { const n = { ...form, chip_verified_at: todayISO() }; setForm(n); save(n); }} disabled={!form.microchip_number || saving} className="ppg-btn ppg-btn-secondary" style={{ opacity: form.microchip_number ? 1 : 0.5 }}>I checked it today</button>
-        <button onClick={() => setChecker((v) => !v)} className="ppg-btn ppg-btn-secondary">Is my chip registered?</button>
-        {saved && <span style={{ fontFamily: font.body, fontSize: 14, color: tokens.green, alignSelf: "center" }}>Saved</span>}
+        <button onClick={() => { const n = { ...form, chip_verified_at: todayISO() }; setForm(n); save(n); }} disabled={!form.microchip_number || saving} className="ppg-btn ppg-btn-secondary" style={{ opacity: form.microchip_number ? 1 : 0.5 }}>I confirmed my contact info</button>
+        <a href={AAHA} target="_blank" rel="noopener noreferrer" className="ppg-btn ppg-btn-secondary" style={{ textDecoration: "none" }}>Look up the chip registry</a>
+        {saved && <span className="rounded-full px-3 py-1" style={{ fontFamily: font.body, fontSize: 14, fontWeight: 800, color: tokens.green, background: "#EAF6EE", alignSelf: "center" }}>Saved</span>}
       </div>
-      {checker && (
-        <ol className="mt-3 rounded-xl p-4 space-y-3" style={{ background: tokens.paper, fontFamily: font.body, fontSize: 14.5, color: tokens.ink }}>
-          <li><b>1. Have the number handy.</b> It's {form.microchip_number ? `the one ending ${maskChip(form.microchip_number)} above` : "on your vet paperwork, or your vet can scan for it free"}.</li>
-          <li><b>2. Look up which registry holds it.</b> <a href={AAHA} target="_blank" rel="noopener noreferrer" style={{ color: tokens.primary, fontWeight: 700 }}>Open the AAHA microchip lookup</a> and enter the full number there. AAHA points to the registry; it doesn't show owner details.</li>
-          <li><b>3. Confirm at that registry.</b> Sign in or call them and check the phone, email and emergency contact they would use if {pet.name} were found. Update anything old there — that's the official record.</li>
-          <li><b>4. Come back and tap “I checked it today.”</b> This page shows an in-app note again in a year, and before a trip. We do not email a chip reminder. No chip yet? A vet or shelter can implant one in a quick visit, then register the new number right away.</li>
-        </ol>
-      )}
-      <p style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }} className="mt-2">We're not a chip registry. A vet or shelter that scans the chip contacts the registry.</p>
+      <p style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }} className="mt-2">The lookup opens the AAHA registry finder. Enter the full chip number there, then confirm your phone and email with that registry.</p>
     </section>
   );
 }
@@ -149,13 +141,13 @@ function VetVerifyAsk({ pet }) {
   const showForm = !last || again || last.status === "expired";
   return (
     <div className="rounded-2xl p-4 mt-3" style={{ order: 5, background: "#F3FBF6", border: "1px solid #B7E1C6" }}>
-      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Get these records vet-verified</div>
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Optional: ask the vet to confirm dates you typed</div>
       {state === "sent" ? (
         <p className="mt-1" style={p}>Sent. We&apos;ll email you when your vet confirms. If they don&apos;t reply in 3 days, we remind them.</p>
       ) : (
         <>
           {status}
-          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>We email your vet clinic a private link. They check the records against their files and confirm in about a minute. Verified records show your vet&apos;s name and clinic on the passport and in travel mode.</p> : null}
+          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>This is separate from requesting the records. We email the clinic a private link so they can confirm the dates you entered.</p> : null}
           {showForm ? (
             <form onSubmit={send} className="flex gap-2 mt-2 flex-wrap">
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your vet clinic's email" style={{ ...input, flex: "1 1 220px" }} />
@@ -189,7 +181,7 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
         <label style={label}>Expires<input type="date" style={input} value={f.expires_on} onChange={(e) => setF({ ...f, expires_on: e.target.value })} /></label>
         <label style={label}>Clinic / vet<input style={input} value={f.clinic} onChange={(e) => setF({ ...f, clinic: e.target.value })} placeholder="Optional" /></label>
         <label style={label}>Notes<input style={input} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Dose, reaction, instructions…" /></label>
-        <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this on the public Pet ID / share card</label>
+        <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this if someone scans the collar tag</label>
         <button className="ppg-btn ppg-btn-primary">Save record</button>
       </form>}
       {loading ? <div style={{ fontFamily: font.body, color: tokens.muted }} className="mt-2">Loading…</div> : rows.length === 0 ? <div className="mt-3"><EmptyState icon="stethoscope" color="#0F766E" soft="#E6F4F1" title={`Add ${pet.name}'s rabies shot first`} text="Groomers, daycare and boarding ask for it first. Add it once and we'll remind you before it's due." action={show ? null : "Add a record"} onClick={() => setShow(true)} /></div> : <div className="mt-3 grid gap-2">{rows.map((r) => { const ex = expiryState(r.expires_on); const look = KIND_LOOK[r.kind] || KIND_LOOK.note; return <div key={r.id} className="rounded-2xl p-3 flex gap-3 items-start min-w-0" style={{ background: tokens.paper }}>

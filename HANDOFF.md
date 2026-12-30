@@ -24,6 +24,25 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 4:40am PT): Pet Vault cleanup built
+Nima said yes to the vault cleanup, and asked that the passport be useful to show and send, not a paper that fails at the airline. No prices, Stripe, database, or merge.
+
+**What changed**
+1. Records is shorter and clearer. Carrier size is labeled as the carrier. Save shows a clear Saved mark. Weight dates read as Dec 30, 2026. Microchip copy is shorter, and the registry lookup is a button.
+2. Request records from my vet is the main vet action. The owner ticks an authorization box. The clinic email shows the owner’s name, email, pet, and the time they approved it. The owner is copied. The clinic can reply to the owner. Confirming typed dates stays as a smaller extra.
+3. Share lets the owner pick each vaccine record and file. “New vet” is now “Vet.”
+4. Lost starts with everyday last-seen details. Finder contact uses checkboxes. Name, photo, and message stay on. The printable flyer has Back to Pet Vault and fills in from the pet when opened from Lost.
+5. Under the passport: Show passport, and Email records.
+6. The vault page scrolls from the sides. Header, tabs, and the vet request card use the same color and shine as the homepage animal cards.
+
+**What to test**
+1. Open Pet Vault, Passport. Tap the passport to flip it. Email records opens the send sheet, and you can uncheck a vaccine.
+2. Records: Request records from my vet shows the authorization box. Save care shows Saved. Carrier fields say length, width, and height of the carrier.
+3. Lost: Create the flyer, last seen asks where. Printable flyer has Back to Pet Vault.
+4. Nothing here claims the passport is a government document or an airline approval.
+
+Ready for testing.
+
 ### 2026-12-30 (about 4:20am PT): Plan for a cleaner Pet Vault
 Nima reviewed the new vault and said it is not ready. This plan is the cleanup. No prices, Stripe, or database changes. Nothing gets built until Nima says yes.
 

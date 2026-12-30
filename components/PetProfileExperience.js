@@ -353,6 +353,12 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         justIssued={justIssued}
         onPhotoTap={owner ? () => setBooth(true) : null}
       /> : null}
+      {showPassport && owner && pet?.id ? (
+        <div className="grid grid-cols-2 gap-2 ppg-no-print">
+          <button type="button" onClick={() => document.querySelector("[data-pet-passport]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ppg-btn ppg-btn-secondary">Show passport</button>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("ppg-share-records", { detail: { petId: pet.id } }))} className="ppg-btn ppg-btn-primary">Email records</button>
+        </div>
+      ) : null}
       {showPassport && owner && v !== "id" && pet?.id ? (
         // The passport is the star. Trip and training extras stay tucked under it until tapped.
         <details className="ppg-fold rounded-3xl group" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
@@ -430,10 +436,10 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
 
             {tab === "housing" ? (
               <div className="grid gap-3">
-                <p style={text}>Keep your pet’s housing paperwork handy.</p>
+                <p style={{ ...text, paddingLeft: 2 }}>Housing notes, landlord forms, and references for a rental or HOA.</p>
                 {filled(owner ? form.housing_notes : pet.housing_notes) || owner ? (
                   owner ? (
-                    <label style={{ ...text, fontWeight: 700, color: tokens.navy }}>Notes, references, rental pet resume
+                    <label style={{ ...text, fontWeight: 700, color: tokens.navy }}>Notes, references, and a short pet bio for a landlord
                       <textarea value={form.housing_notes} onChange={(e) => setForm({ ...form, housing_notes: e.target.value })} rows={4} maxLength={2000} style={{ ...input, marginTop: 6, fontWeight: 500 }} placeholder="Landlord notes, pet references, anything you want on file" />
                     </label>
                   ) : <p style={{ ...text, whiteSpace: "pre-wrap" }}>{pet.housing_notes}</p>
@@ -447,7 +453,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                 ))}
                 {owner ? (
                   <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); uploadDoc(housingFile, housingType); }}>
-                    <select aria-label="Housing document type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{HOUSING_DOC_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+                    <select aria-label="Housing document type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{HOUSING_DOC_TYPES.map((t) => <option key={t} value={t}>{t === "Rental pet resume" ? "Pet bio for a landlord" : t}</option>)}</select>
                     <label className="flex items-center min-h-[52px] rounded-2xl px-4 cursor-pointer min-w-0" style={{ border: `2px dashed ${tokens.navy}`, background: "#fff" }}>
                       <span className="truncate" style={{ fontFamily: font.body, fontSize: 16, fontWeight: 700, color: tokens.navy }}>{housingFile ? housingFile.name : "Choose a file"}</span>
                       <input aria-label="Housing document file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic" className="ppg-hp" onChange={(e) => setHousingFile(e.target.files?.[0] || null)} />

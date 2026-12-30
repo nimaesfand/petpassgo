@@ -465,7 +465,7 @@ export default function PetPassport({
           <div className="ppg-flip-face ppg-flip-back">{back}</div>
         </div>
       </div>
-      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }}>Tap the passport to flip it</div>}
+      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }}>Tap the passport to flip it. The front shows their details and rabies date.</div>}
     </div>
   );
 }

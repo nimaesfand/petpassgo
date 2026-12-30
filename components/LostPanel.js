@@ -136,10 +136,10 @@ export default function LostPanel({ pet, userId, onChanged }) {
     return (
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_210px] items-center">
         <div className="min-w-0">
-          <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>If {pet.name} ever slips out</div>
-          <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.5 }}>One tap makes {pet.name}&apos;s flyer, puts up their lost page, and emails you each time someone scans their tag.</p>
+          <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.2 }}>Create a lost flyer if you ever need it</div>
+          <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.5 }}>Most lost pets go missing at home, at the park, or on a walk. This makes {pet.name}&apos;s flyer and lost page, and emails you if someone scans the tag.</p>
           <button data-report-lost onClick={openForm} className="ppg-btn w-full mt-4" style={{ background: "#B91C1C", color: "#fff", border: "none", minHeight: 56, fontSize: 17 }}>
-            Report {pet.name} lost
+            Create {pet.name}&apos;s lost flyer
           </button>
         </div>
         <div className="min-w-0">
@@ -171,8 +171,8 @@ export default function LostPanel({ pet, userId, onChanged }) {
             </label>
           </div>
         </div>
-        <label style={label}>Last seen (neighborhood, park or cross-streets)
-          <input required maxLength={120} style={input} value={form.area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Clark St & Ventura Blvd, Woodland Hills" />
+        <label style={label}>Where were they last seen?
+          <input required maxLength={120} style={input} value={form.area} onChange={(e) => setArea(e.target.value)} placeholder="Home, park, or cross-streets" />
         </label>
         <div className="grid gap-2" style={{ gridTemplateColumns: "1fr 110px" }}>
           <label style={label}>City
@@ -195,19 +195,20 @@ export default function LostPanel({ pet, userId, onChanged }) {
           <input maxLength={160} style={input} value={form.reward} onChange={(e) => setForm({ ...form, reward: e.target.value })} />
         </label>
         <fieldset className="grid gap-2" style={{ border: "none", padding: 0, margin: 0 }}>
-          <legend style={{ ...label, marginBottom: 4 }}>How finders reach you</legend>
-          {[[false, "Private messages only (recommended)"], [true, `Also show ${pet.emergency_contact_name || "my emergency contact"}${pet.emergency_contact_phone ? "'s phone" : ""}`]].map(([v, l]) => (
-            <label key={String(v)} className="flex items-center gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, opacity: v && !pet.emergency_contact_phone ? 0.5 : 1 }}>
-              <input type="radio" name={`contact-${pet.id}`} disabled={v && !pet.emergency_contact_phone} checked={form.showContact === v} onChange={() => setForm({ ...form, showContact: v })} style={{ accentColor: tokens.primary, width: 18, height: 18 }} />
-              {l}
-            </label>
-          ))}
-          {!pet.emergency_contact_phone ? <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>To show a phone number, add an emergency contact phone in {pet.name}&apos;s About tab.</div> : null}
+          <legend style={{ ...label, marginBottom: 4 }}>What finders can use</legend>
+          <label className="flex items-center gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink }}>
+            <input type="checkbox" checked readOnly style={{ accentColor: tokens.primary, width: 18, height: 18 }} />
+            Private message through PetPassGo
+          </label>
+          <label className="flex items-center gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, opacity: pet.emergency_contact_phone ? 1 : 0.5 }}>
+            <input type="checkbox" disabled={!pet.emergency_contact_phone} checked={!!form.showContact} onChange={(e) => setForm({ ...form, showContact: e.target.checked })} style={{ accentColor: tokens.primary, width: 18, height: 18 }} />
+            Show {pet.emergency_contact_phone ? "the emergency phone number" : "a phone number (add one in Passport details first)"}
+          </label>
         </fieldset>
         {trip && (
           <label className="flex items-center gap-2" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink }}>
             <input type="checkbox" checked={form.useTrip} onChange={(e) => setForm({ ...form, useTrip: e.target.checked })} style={{ accentColor: tokens.primary, width: 18, height: 18 }} />
-            Lost while traveling ({trip.airline} to {trip.destination})
+            Lost during a trip (optional)
           </label>
         )}
         {form.useTrip && (

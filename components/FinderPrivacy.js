@@ -32,8 +32,8 @@ export default function FinderPrivacy({ pet, userId, onChanged }) {
   }
   return (
     <div className="rounded-2xl p-4 mb-4" style={{ background: tokens.sky }}>
-      <div style={{ fontFamily: font.display, fontSize: 19, fontWeight: 800, color: tokens.navy }}>Lost? Anyone who scans their tag can reach you.</div>
-      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>You choose what they see. They can always message you, and your email stays private.</p>
+      <div style={{ fontFamily: font.display, fontSize: 19, fontWeight: 800, color: tokens.navy }}>If {pet.name} is lost</div>
+      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>Anyone who scans the tag can message you. Your email stays private. Name, photo, and the message button stay on.</p>
       <div className="grid gap-2 mt-3">
         <div className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-3" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
           <div className="min-w-0">
