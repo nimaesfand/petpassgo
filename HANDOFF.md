@@ -24,6 +24,30 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:10pm PT): Plan after Nima's travel and everyday questions
+Nima went through the travel research and the scenarios. Nothing new is built yet. No prices, Stripe, database, or merge. Europe is on the Later list, not in this plan.
+
+**What I checked**
+1. The DOT form is filled from the passport. The owner adds anything missing, then downloads, prints, or emails the PDF. They check the boxes and sign it themselves. The relief form appears when the longest flight is 8 hours or more.
+2. Travel Pass papers beyond the DOT form include a health certificate, Hawaii's import form and rabies steps, Mexico's screwworm certificates, Canada's rabies certificate, and the CDC form for the trip home.
+3. There is no public Hawaii guide page yet. Hawaii steps live on the Travel Pass checklist.
+4. Travel day "counter" means the airline desk, where many pets are checked in and the fee is often paid. Security means the owner carries the pet through the scanner and the empty carrier goes through the X-ray. For LAX, the pass can list relief rooms, such as Terminal 1 near Gate 13.
+5. Share records can already send chosen files and a summary to a new vet. It is not one button that sends everything.
+6. Mexico and Canada public guides already cover the trip there and home, including the puppy age rule and the CDC form.
+
+**What I want to change**
+Pages: trip check, Travel Pass, Pet Vault, and the practice copy. Not the frozen homepage.
+1. Before booking, one clear check: rabies through the travel day, dog age on the way home, microchip, carrier size, and whether this trip can be done by the date. Hawaii says plainly that a ticket tomorrow does not skip the wait.
+2. After booking, the first step is add the pet to the reservation, with the airline's own way to do it, the fee, when the fee is paid, and seats that do not allow a cabin pet.
+3. Explain the trip home in plain words: a puppy can enter Canada or Mexico and still be refused back into the U.S. The CDC form is filled in online. The airline does not give it when you buy the ticket.
+4. Travel day: arrive earlier, because pet check-in is at the counter. Keep the relief-area list for the airport.
+5. A gate packet with only what this trip needs.
+6. Everyday: a short guide for a pet, an emotional support animal, and a service dog. A pet ride note: Uber Pet or Lyft Pet, fee shown in the app. A service dog can use any room, with no pet fee.
+7. New vet: one button that sends the records and a summary.
+8. Boarding ready check against the pickup date.
+
+Ready for review.
+
 ### 2026-12-30 (about 11:55am PT): Everyday scenarios saved
 Nima asked to save real everyday situations, so later wording and features can meet people in the moment they are stuck. The scenarios are in SCENARIOS.md. Nothing on the site changed. No prices, Stripe, database, or merge.
 
@@ -6549,6 +6573,7 @@ Nima asked Sisqo to give its thoughts on these. Nima makes the final call.
 
 ## Later (ideas, not approved; Nima decides when)
 Newest at the top. Nothing here gets built until Nima says yes to that item.
+- 2026-12-30 (Nima): Expand trip help beyond the U.S., Mexico, and Canada, starting with Europe and the UK. A U.S. DOT form does not replace those countries' dog-entry rules. Not now.
 - 2026-11-30 (from Sisqo f9131a4):
   - "Check your trip" on every other page: header menu, /travel-pass, /service-dog, /esa-passport, sign-in page, FAQ, airline pages and account pages.
   - Member buy button "Unlock my Travel Pass · $14.99 USD" → "Get my Travel Pass".

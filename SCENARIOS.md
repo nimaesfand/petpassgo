@@ -101,5 +101,18 @@ Source: UK and EU assistance-dog travel guidance.
 
 What would help: check the pet against the trip before booking, reserve the pet spot first, put the trip home on the same plan, and show one gate packet on travel day.
 
+## Ad scenarios
+These are written so a person recognizes their own day. They are not testimonials. Benny, Milo, and Luna may appear only as our characters, never as real customers.
+
+1. Drop-off morning. The kennel looks at the papers and says Bordetella is missing. The flight is in three hours.
+2. The groomer asks for the rabies record. The collar tag is not enough, and the paper is in an old email.
+3. A new vet. The owner has photos of records, but not one packet to send.
+4. A weekend sitter. The food and the evening pill never made it into the text.
+5. The grocery store. A clerk asks a service dog handler for papers. The handler needs the two questions, not a card.
+6. The ride. A driver sees the dog and will not take a service dog. A pet owner learns a regular ride can refuse a pet.
+7. The ticket is booked. The dog was never added, and the cabin spots are gone.
+8. The trip out worked. Coming home, the dog is still under 6 months, or the CDC receipt was never filled in.
+9. Hawaii next week. The blood-test wait is not finished, so a ticket tomorrow does not get the dog released at the airport.
+
 ## What these scenarios are not
-They are not ads, and they are not proof that PetPassGo already solves each one. They are the moments to design for, so the product feels like it knows what the person is dealing with.
+They are not ads by themselves, and they are not proof that PetPassGo already solves each one. They are the moments to design for, so the product feels like it knows what the person is dealing with.
