@@ -24,6 +24,41 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 11:35am PT): Plan after Nima's third vault walkthrough
+Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. The sample portrait is Milo's dachshund photo. That photo is also the stand-in whenever a practice photo is missing. It should not be the stock photo for every animal. The passport already has a line portrait for a dog, a cat, or another pet when no photo is added. That is the right empty photo.
+2. The photo window is the same Bev booth used when a passport is first made. The X in the top right closes it.
+3. Save basics only shows a short Saved mark. The form stays open and looks the same.
+4. Remove Benny is how an owner deletes that pet's profile. It asks once before it deletes. It sits above Edit details, so it is easy to tap by mistake.
+5. Download passport is a separate drawing. It leaves out the handler, the issued stamp, rabies, and the passport layout. The photo is cropped differently, so it looks stretched.
+6. Print passport opens a new tab. The practice copy lives in the first tab only, so the new tab asks you to sign in.
+7. Share page and Copy link both point at the public collar tag page. Share records, on the Share tab, is a different thing: it sends chosen records to a person.
+8. Plan a trip still offers the service dog statement for every dog, including an emotional support animal. The task list shows only when the role is Service animal. Changing the role does nothing until Save.
+9. Who trained Benny, and the task groups, use the same small gray text as the helper lines, so they blend into the choices.
+
+**What the rules actually require**
+1. A service animal, for airlines and for public places, is a dog trained to do work or tasks for a person with a disability. Emotional support animals are not service animals. Airlines treat an ESA as a pet.
+2. No government registry makes a dog a service dog. Cards, certificates, and online registrations do not create that status. Airlines may ask for the DOT Service Animal form, and for a relief form on a flight of 8 hours or more. They may not require other service dog papers.
+3. For housing, a landlord may ask for reliable information that the person has a disability-related need for the animal. HUD has said internet registrations and certificates are not enough by themselves. A letter from a health care professional who knows the person is the usual document. PetPassGo stores that letter. It does not issue one.
+4. What we can offer, and registries usually do not: the pet's own records, vaccine dates, a collar tag page, trip steps, the DOT form filled from the passport, and a place to keep a housing letter. We do not call any of that official, certified, registered, or approved.
+
+**What I want to change**
+Pages: Pet Vault and the practice copy.
+1. Empty passport photo: use a clear dog, cat, or other-pet portrait for that species. Stop using Milo's photo as the stand-in. Sample Benny can keep a photo only if it is marked as the sample, or Benny can show the empty portrait until a photo is added.
+2. Photo booth: keep Bev, make the first line shorter, and make the close button easier to see. Same booth as the first passport photo.
+3. Save basics becomes Save. After a save, the fields that changed get a short gold highlight, then the form shows the saved details.
+4. Move Remove Benny to the bottom of the pet, under the other sections.
+5. Download passport draws the same front as the passport on screen, with the same photo crop. Print passport and Download passport become one choice: Print or download.
+6. Print, tags, and the lost flyer keep the practice copy even when they open in a new tab.
+7. Remove Share page. Put Collar tag page and Collar tags in one Collar tags choice. Copy link becomes Share link, with the line: copy the collar tag page link.
+8. Under Role, one line for the choice: a pet flies under the airline's pet rules; a service animal is a dog trained to do tasks; an emotional support animal flies as a pet, and a housing letter is separate.
+9. Plan a trip follows the saved role. Service dog: tasks and Sign statement. Emotional support animal: no service dog statement; point to the housing letter and the pet travel rules. Pet: no service dog statement.
+10. Training headings stand out: Who trained, What they are trained to do, and each task group, with larger type and a clear break from the choices.
+
+Ready for review.
+
 ### 2026-12-30 (about 11:10am PT): Second vault walkthrough built
 Nima approved the plan, and asked to keep the missing-detail prompts, such as weight. The sample photo is now the dachshund park photo already on the site. No prices, Stripe, database, or merge. Homepage unchanged.
 
