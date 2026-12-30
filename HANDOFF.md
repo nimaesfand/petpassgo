@@ -24,6 +24,32 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 10:55am PT): Plan after Nima's second vault walkthrough
+Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Add weight shows because sample Benny has no weight. Weight is not required to issue the passport. A real owner can add it later in Edit details.
+2. Save picture makes a wide image, 1200 by 760. The passport on screen is tall. That is why the download looks like a license.
+3. The share sheet stays open when you change tabs. That is a bug.
+4. Tag PDF and Travel mode call the real server, so the practice copy asks you to sign in.
+5. Save care shows a small Saved mark. The form itself does not change, so it does not feel saved.
+6. Vaccines and records, and Vet, allergies and care, are two different places. One stores shots and files. The other stores food, allergies, and the vet's name.
+
+**What I want to change**
+Pages: Pet Vault and the practice copy.
+1. Take Share records off the top. Sharing lives in the Share tab. Close the share sheet when the tab changes.
+2. After the passport is ready, stop the Add weight prompt. Keep weight in Edit details and the weight log.
+3. Passport tab: passport first, then Edit details. Move Plan a trip out of the passport stack. Rename Save picture to Download passport, and make the download the same tall shape as the passport.
+4. Rename Finder page to Collar tag page, with one line: this is what someone sees if they scan the tag.
+5. Passport back: keep the QR, the message, and collar tags. Make travel stamps look like ink stamps. Take the verification code off the card. The verify page stays.
+6. Records: one Add record flow, with a list of common shots such as Rabies, DHPP, and Bordetella. Date given becomes Date of the shot. Larger text. Housing letters and housing paperwork sit in one Housing section. One place to upload a file.
+7. Share: replace the small Send button with Share records. Remove Link for a sitter, because Share records already has Sitter.
+8. Training: show the service dog tasks on the same screen. After Save training, the next button is Plan the trip.
+9. Look: a real photo of Benny instead of the flat drawing, a cleaner service dog badge, a slower reveal with less empty space, and a saved state on the card that was just saved.
+10. The vet email stays a separate check. I will show the email wording in the plan before sending anything new.
+
+Ready for review.
+
 ### 2026-12-30 (about 12:15am PT): Pet Vault motion built
 Nima approved the premium-look plan. Pet Vault only. No prices, Stripe, database, or merge. Homepage unchanged. Fonts unchanged.
 
