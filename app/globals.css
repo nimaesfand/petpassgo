@@ -530,5 +530,10 @@ body:has(.ppg-account-app) { padding-bottom: 0 !important; overflow: hidden; hei
   .ppg-pass-status { min-width: 68px; }
   .ppg-pass-status .ppg-pass-date { font-size: 13px !important; }
 }
-@media (prefers-reduced-motion: reduce) { .ppg-foil-live { animation: none; } }
+.ppg-share-card { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.ppg-share-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(8,16,31,.18); }
+.ppg-share-arrow { color: #F2B84B; font-family: inherit; font-size: 28px; font-weight: 800; }
+.ppg-share-packet { display: inline-block; animation: ppg-share-send 2.4s ease-in-out infinite; }
+@keyframes ppg-share-send { 0%, 100% { transform: translateX(-6px); opacity: .55; } 50% { transform: translateX(8px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ppg-foil-live, .ppg-share-packet { animation: none; } .ppg-share-card:hover { transform: none; } }
 @media print { .ppg-foil-live { display: none; } .ppg-vault-shell { background: none; box-shadow: none; padding: 0; } }

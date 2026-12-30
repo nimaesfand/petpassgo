@@ -28,7 +28,7 @@ export default function VetImport({ pet, userId, onSaved }) {
     const { data: s } = await supabase.auth.getSession();
     const r = await fetch("/api/vet-import", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ pet_id: pet.id, file_path: filePath }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
-    if (!r?.ok) { setPhase("idle"); setErr(j.error || "Smart import isn't available yet. You can add everything by hand below — and remove the uploaded file if you like."); return; }
+    if (!r?.ok) { setPhase("idle"); setErr(j.error || "We kept the original paper. We could not fill in the details this time. You can add them by hand."); return; }
     const x = j.extraction || {};
     setF({
       pet_name: x.pet_name || "", microchip_number: x.microchip_number || "", chip_brand: x.chip_brand || "",
@@ -79,8 +79,8 @@ export default function VetImport({ pet, userId, onSaved }) {
 
   return (
     <section id="vet-import" style={{ borderTop: `1px solid ${tokens.line}`, paddingTop: 16, marginTop: 16 }} aria-label="Smart vet paperwork import">
-      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Read a vaccine card or vet paper</div>
-      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>Snap a photo and we fill in the vaccine names and dates. This does not keep the paper itself. To keep the original file, use Keep the original papers below.</p>
+      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Scan your records and fill in the details</div>
+      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>Snap or choose a photo. We keep the original paper and fill in the names and dates. The same happens with other paperwork you send in.</p>
       {phase !== "review" && phase !== "done" && (
         <label className="inline-block mt-3 rounded-full px-5 py-2.5 cursor-pointer" style={{ background: tokens.navy, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 14.5, opacity: phase === "reading" ? 0.6 : 1 }}>
           {phase === "reading" ? "Reading your paperwork…" : "Snap or choose a photo"}
@@ -88,8 +88,8 @@ export default function VetImport({ pet, userId, onSaved }) {
         </label>
       )}
       {phase === "reading" && <div style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }} className="mt-2">This can take a few seconds…</div>}
-      {err && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5, color: tokens.ink }}>{err}{path && phase === "idle" && <div className="mt-2 flex gap-2"><button onClick={discard} style={{ ...btn, background: "#fff", color: tokens.stamp, border: `2px solid ${tokens.stamp}`, padding: "6px 12px", fontSize: 13 }}>Remove uploaded file</button></div>}</div>}
-      {phase === "done" && <div className="rounded-xl p-3 mt-3" style={{ background: "#EAF6EE", fontFamily: font.body, fontSize: 14.5 }}>Saved. You'll see them under Microchip, Health records and Vet &amp; emergency contact.</div>}
+      {err && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5, color: tokens.ink }}>{err}{path && phase === "idle" && <div className="mt-2 flex gap-2 flex-wrap"><button onClick={async () => { await supabase.from("documents").insert({ user_id: userId, pet_id: pet.id, document_type: "Vet paperwork", file_url: path }); setPhase("done"); onSaved?.(); }} style={{ ...btn, background: tokens.navy, color: "#fff", border: "none", padding: "6px 12px", fontSize: 13 }}>Keep this paper on file</button><button onClick={discard} style={{ ...btn, background: "#fff", color: tokens.stamp, border: `2px solid ${tokens.stamp}`, padding: "6px 12px", fontSize: 13 }}>Remove uploaded file</button></div>}</div>}
+      {phase === "done" && <div className="rounded-xl p-3 mt-3" style={{ background: "#EAF6EE", fontFamily: font.body, fontSize: 14.5 }}>Saved. The original paper is on file, and the names and dates are filled in.</div>}
       {phase === "review" && f && (
         <div className="rounded-xl p-4 mt-3" style={{ background: tokens.paper, border: `1.5px solid ${tokens.gold}` }}>
           <div style={{ fontFamily: font.display, fontSize: 17, fontWeight: 700, color: tokens.navy }}>Check what we read — edit anything</div>

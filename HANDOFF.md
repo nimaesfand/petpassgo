@@ -24,6 +24,32 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 3:20pm PT): Nima's fourth practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet. The vet date-check stays until he says to remove it.
+
+**What changed**
+1. Empty dog, cat, and other pictures are clean profile pictures, not cartoons and not real animal photos.
+2. Collar tags use common store sizes, and each shape shows its size. The bone outline is drawn in full.
+3. Download passport uses the same photo and role badge as the passport on the page.
+4. Add a record, the suggestions, and Cancel are unchanged.
+5. The vet date-check is still there. Request records is still there.
+6. Coming up now says Next visit? and Appointments coming up.
+7. Scan your records and fill in the details is the one action. It keeps the original paper and fills in the names and dates. Housing and travel letters do the same.
+8. The lost flyer preview is a stronger LOST flyer, with no empty band at the bottom.
+9. Share columns line up. Hover lifts a card, and the arrow moves from send to receive.
+10. Collar tags page says regular paper and tape are not enough. It suggests waterproof sticker paper, or a clear tag holder.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a profile picture. Switch to Cat and check that one too.
+2. Print or download, then Download passport. The photo and the emotional support badge should match the page.
+3. Collar tags: circle 1.25 in, square 1.25 in, bone 1.97 × 1.10 in, rectangle 2.00 × 1.10 in. The bone should not be cut off. Stickers and the wallet card stay.
+4. Records: Next visit? / Appointments coming up. Scan your records should keep the paper and fill in the details. The date-check should still be there.
+5. Lost: the flyer preview should look like a real lost-pet flyer, with no empty space under the QR.
+6. Share: the two columns should line up. Hover a card, and watch the arrow.
+7. Collar tags: the page should say regular paper and tape are not enough, and suggest waterproof sticker paper or a clear tag holder.
+
+Ready for testing.
+
 ### 2026-12-30 (about 2:20pm PT): Nima's third practice-copy notes
 Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet.
 
