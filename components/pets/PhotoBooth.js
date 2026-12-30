@@ -13,7 +13,7 @@ const OUT_H = 1000;
 const FRAME = 4 / 5; // width / height
 
 const LINES = {
-  pick: (n) => `Next! …Oh. Passport photo for ${n}? Bright light, face forward, both ears in. No sunglasses. Yes, I say that every time.`,
+  pick: (n) => `Hi! Passport photo for ${n}. Bright light, face forward, both ears in.`,
   loaded: () => "Hmm. Drag the photo so the face fills the frame. Pinch or use the slider to zoom, and ↻ to turn it. Take your time. I have all day. Literally.",
   dark: () => "It's very dark in here. Is this a pet or a cave? Try one near a window, or use this one and I'll pretend I didn't see.",
   small: () => "This photo is tiny. It'll look blurry. A closer, sharper shot would be better.",
@@ -328,15 +328,15 @@ export default function PhotoBooth({ pet, onSave, onClose }) {
           <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 19 }}>Passport photos</div>
           <span className="ppg-bev-ding rounded-md px-2 py-0.5" style={{ background: "#fff", color: tokens.navy, fontFamily: "ui-monospace, Menlo, monospace", fontWeight: 800, fontSize: 12 }}>NOW SERVING 042</span>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close photo booth" className="flex items-center justify-center rounded-full" style={{ width: 40, height: 40, background: "rgba(255,255,255,.12)", color: "#fff", border: "none", cursor: "pointer" }}><Icon name="x" size={20} /></button>
+        <button type="button" onClick={onClose} aria-label="Close photo booth" className="flex items-center gap-1 rounded-full px-3" style={{ height: 40, background: "#fff", color: tokens.navy, border: "none", cursor: "pointer", fontFamily: font.body, fontWeight: 800, fontSize: 14 }}><Icon name="x" size={18} /> Close</button>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mx-auto grid gap-4" style={{ maxWidth: 440 }}>
-          <Clerk text={LINES[line](pet.name)} mood={line === "inspect" ? "inspect" : (line === "good" || line === "saving") ? "happy" : "neutral"} />
+          <Clerk text={LINES[line](pet.name)} mood={line === "inspect" || line === "dark" || line === "small" ? "inspect" : (line === "good" || line === "saving") ? "happy" : "neutral"} />
 
           {img ? (
-            <div ref={stageRef} className="relative w-full overflow-hidden rounded-2xl select-none" style={{ height: stageH, background: "#0B1428", touchAction: "none", cursor: moving ? "grabbing" : "grab" }}
+            <div ref={stageRef} className={`relative w-full overflow-hidden rounded-2xl select-none ${approved ? "ppg-booth-print" : ""}`} style={{ height: stageH, background: "#0B1428", touchAction: "none", cursor: moving ? "grabbing" : "grab", border: "8px solid #F4E7C8", boxShadow: "0 18px 40px rgba(0,0,0,.35)" }}
               onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
               onWheel={onWheel} onDoubleClick={reset}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

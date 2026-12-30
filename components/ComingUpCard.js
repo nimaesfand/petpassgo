@@ -11,7 +11,24 @@ const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens
 const label = { fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy, display: "grid", gap: 6 };
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 
-export default function ComingUpCard({ pet, onSaved }) {
+function BoardingReady({ health, through, name }) {
+  const need = ["Rabies", "DHPP", "Bordetella"];
+  return (
+    <ul className="grid gap-1.5" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {need.map((shot) => {
+        const row = health.filter((h) => new RegExp(shot, "i").test(h.name || "") && h.expires_on).sort((a, b) => String(b.expires_on).localeCompare(String(a.expires_on)))[0];
+        const ok = row && String(row.expires_on).slice(0, 10) >= through;
+        return (
+          <li key={shot} style={{ fontFamily: font.body, fontSize: 14.5, color: ok ? tokens.green : tokens.navy, fontWeight: 700 }}>
+            {ok ? `${shot} lasts through pickup.` : row ? `${shot} runs out ${String(row.expires_on).slice(0, 10)}, before pickup.` : `No ${shot} date on file for ${name}.`}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export default function ComingUpCard({ pet, health = [], onSaved }) {
   const esa = pet.role === "Emotional support animal";
   const [kind, setKind] = useState(pet.next_visit_kind || "");
   const [date, setDate] = useState(pet.next_visit_date || "");
@@ -55,8 +72,14 @@ export default function ComingUpCard({ pet, onSaved }) {
             <button key={k} type="button" onClick={() => setKind(kind === k ? "" : k)} className="ppg-chip-btn" aria-pressed={kind === k} style={kind === k ? { background: tokens.navy, color: "#fff", borderColor: tokens.navy } : undefined}>{t}</button>
           ))}
         </div>
+        {kind === "boarding" ? (
+          <p style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>
+            A boarding place is where {pet.name} stays while you are away. Staff check vaccine papers at drop-off, and many places need the shots to last through pickup day.
+          </p>
+        ) : null}
+        {kind === "boarding" && date ? <BoardingReady health={health} through={date} name={pet.name} /> : null}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
-          <label style={label}>Date<input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} style={input} /></label>
+          <label style={label}>{kind === "boarding" ? "Pickup date" : "Date"}<input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} style={input} /></label>
           <label style={label}>Where <span style={{ fontWeight: 400, color: tokens.muted, fontSize: 13.5 }}>(optional)</span><input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} placeholder="Happy Paws Grooming" style={input} /></label>
         </div>
         {esa ? (

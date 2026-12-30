@@ -24,6 +24,36 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 12:50pm PT): Vault polish and plainer travel help
+Nima said to build what we had discussed and not yet built. No prices, Stripe, database, or merge. Homepage stays frozen. The open passport card on the homepage is unchanged. Europe stays on the Later list.
+
+**What changed**
+1. A missing photo uses a dog, cat, or other stock photo. Practice Benny no longer falls back to Milo.
+2. The photo booth has a Close button, a shorter first line, and Bev reacts when the photo is dark or small.
+3. The closed passport cover, in the reveal only, has a navy booklet look, gold PET PASSPORT, a paw, and a slow shine.
+4. Save basics is now Save. The field that just saved gets a short gold outline.
+5. Remove sits at the bottom of the pet and still asks once.
+6. Print or download is one choice. Share page is gone. Collar tags is one choice. Copy link is Share link.
+7. Print in a new tab keeps the practice copy.
+8. Role has a line for pet, service animal, and emotional support animal. An emotional support animal or a pet does not get the service dog statement.
+9. Training headings are larger.
+10. Airline comparison leads with the fee. Service dog says no airline pet fee. Carrier size and seat notes sit behind a tap, with bulkhead and exit row explained.
+11. FAQ covers adding a pet, bulkhead and exit row, and boarding.
+12. Coming up, for boarding, checks rabies, DHPP, and Bordetella through the pickup date.
+13. Share has Send to a new vet, which starts with Vet and the records plus the summary.
+14. New page /out-and-about for stores, rides, hotels, groomers, and boarding places.
+
+**What to check**
+1. Open the practice copy. Benny's photo should not be Milo. Print or download, Collar tags, and Share link should be the tiles. Remove Benny should be at the bottom.
+2. Edit details, change weight, tap Save. The weight field should glow gold for a moment.
+3. Change role to Emotional support animal and Save. Plan a trip should not ask to sign a service dog statement.
+4. Open Print passport in a new tab. It should show Benny, not the login page.
+5. Records, Coming up, Boarding, set a pickup date. Rabies, DHPP, and Bordetella should say whether they last through pickup.
+6. Share, Send to a new vet. Vet should already be picked.
+7. Open /faq and /out-and-about.
+
+Ready for testing.
+
 ### 2026-12-30 (about 12:35pm PT): Mexico timing, in plain words
 Nima said the Mexico 5-day rule was confusing and asked for a customer explanation that makes sense. This is a wording fix, plus one date bug. No prices, Stripe, database, or merge. Homepage stays frozen.
 

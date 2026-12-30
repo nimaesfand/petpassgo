@@ -79,13 +79,16 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
           <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
         </div>
 
-        <div className={`ppg-pp-cover ppg-guilloche-dark absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-4 ${stage >= 1 ? "is-open" : ""}`} style={{ background: tokens.navy, boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.3)" }} aria-hidden="true">
-          <div className="absolute" style={{ left: 0, top: 0, bottom: 0, width: 16, background: tokens.navyDeep }} />
-          <div className="absolute rounded-lg" style={{ inset: "16px 16px 16px 30px", border: `1.5px solid ${tokens.gold}`, opacity: 0.75 }} />
-          <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: "0.32em", color: tokens.gold, paddingLeft: 14 }}>PET PASSPORT</div>
-          <div style={{ paddingLeft: 14 }}><Wordmark size={34} onDark /></div>
-          <div style={{ width: 54, height: 1.5, background: tokens.gold, marginLeft: 14, opacity: 0.8 }} />
-          <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 700, letterSpacing: "0.24em", color: "rgba(255,255,255,.7)", paddingLeft: 14 }}>{String(pet.name || "").toUpperCase()}</div>
+        <div className={`ppg-pp-cover ppg-pp-cover-foil absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-3 ${stage >= 1 ? "is-open" : ""}`} style={{ background: "radial-gradient(120% 80% at 30% 0%, #243868 0%, #14213D 46%, #0C1528 100%)", boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.35), inset 10px 0 18px rgba(0,0,0,.28)" }} aria-hidden="true">
+          <div className="absolute" style={{ left: 0, top: 0, bottom: 0, width: 18, background: "linear-gradient(90deg, #0A1224, #1A2C52)" }} />
+          <div className="absolute rounded-lg" style={{ inset: "16px 16px 16px 32px", border: "1.5px solid rgba(242,184,75,.8)" }} />
+          <div className="ppg-pp-cover-shine" />
+          <div style={{ fontFamily: font.display, fontSize: 15, fontWeight: 800, letterSpacing: "0.28em", color: "#F6D98A", paddingLeft: 14, textShadow: "0 1px 0 rgba(255,255,255,.25)" }}>PET PASSPORT</div>
+          <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" style={{ marginLeft: 14 }}>
+            <g fill="#F2B84B"><ellipse cx="12" cy="15.5" rx="4.2" ry="3.6" /><circle cx="6.5" cy="10" r="1.9" /><circle cx="17.5" cy="10" r="1.9" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /></g>
+          </svg>
+          <div style={{ paddingLeft: 14 }}><Wordmark size={28} onDark /></div>
+          <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", color: "rgba(255,255,255,.78)", paddingLeft: 14 }}>{String(pet.name || "").toUpperCase()}</div>
         </div>
       </div>
 

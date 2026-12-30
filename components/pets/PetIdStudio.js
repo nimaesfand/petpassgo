@@ -13,6 +13,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { tokens, font } from "../../lib/theme";
 import { fmtDob, weightLabel, profileUrl, profileLabel, filled } from "../../lib/petProfile";
 import { SECTION_THEME } from "../../lib/petSections";
+import { practiceHref } from "../../lib/sandbox";
 
 const T = SECTION_THEME.id;
 
@@ -47,7 +48,7 @@ function ActionTile({ icon, title, sub, onClick, href, busy }) {
     </>
   );
   const cls = "ppg-lift flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 min-w-0";
-  const style = { background: "#fff", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
+  const style = { background: "linear-gradient(180deg, #fff 0%, #F7F1E4 100%)", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
   return href
     ? <a href={href} target="_blank" rel="noopener" className={cls} style={style}>{inner}</a>
     : <button type="button" onClick={onClick} className={cls} style={style}>{inner}</button>;
@@ -89,12 +90,12 @@ function CardFront({ pet, photo }) {
 
 // The Pet ID tab: the card itself first (tap to flip to the QR), quick actions,
 // then a live "what a stranger sees" preview with simple switches.
-export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRemove, toolsOnly = false }) {
+export default function PetIdStudio({ pet, userId, photo, card, onChanged, toolsOnly = false }) {
   const [flipped, setFlipped] = useState(false);
   const [local, setLocal] = useState({});
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
-  const [askRemove, setAskRemove] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   useEffect(() => { setLocal({}); }, [pet.id, pet.updated_at]);
 
@@ -153,21 +154,24 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="download" title="Download passport" sub="Tall passport image" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
-            <ActionTile icon="send" title={copied ? "Link copied" : "Share page"} sub="Send the page link" onClick={share} />
-            <ActionTile icon="printer" title="Print passport" sub="Front and QR side" href={`/account/passport/print?pet=${pet.id}`} />
-            <ActionTile icon="external" title="Collar tag page" sub="What a scan shows" href={profileUrl(pet)} />
-            <ActionTile icon="tag" title="Collar tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
-            <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="The finder page link" onClick={copy} />
+            <ActionTile icon="printer" title="Print or download" sub="Passport, front and QR side" onClick={() => setPrintOpen((v) => !v)} />
+            <ActionTile icon="tag" title="Collar tags" sub="Print at home, or open the scan page" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
+            <ActionTile icon="link" title={copied ? "Copied!" : "Share link"} sub="Copy the collar tag page link" onClick={copy} />
           </div>
+          {printOpen ? (
+            <div className="rounded-2xl p-3 grid gap-2" style={{ background: "#fff", border: `1.5px solid ${tokens.line}` }}>
+              <a href={practiceHref(`/account/passport/print?pet=${pet.id}`)} target="_blank" rel="noopener" className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none", justifyContent: "center" }}>Print passport</a>
+              <button type="button" onClick={saveImage} className="ppg-btn ppg-btn-secondary">{busy === "png" ? "Saving…" : "Download passport"}</button>
+            </div>
+          ) : null}
         </>
       ) : (<>
       <WalletButtons pet={pet} onSaveImage={saveImage} />
       <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
         <ActionTile icon="smartphone" title="Save image" sub="Card image with QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
         <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="Share the profile" onClick={copy} />
-        <ActionTile icon="external" title="Public page" sub="What a finder sees" href={profileUrl(pet)} />
-        <ActionTile icon="tag" title="Print QR tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
+        <ActionTile icon="external" title="Public page" sub="What a finder sees" href={practiceHref(profileUrl(pet))} />
+        <ActionTile icon="tag" title="Print QR tags" sub="Print at home" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
       </div>
       </>)}
 
@@ -215,19 +219,6 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
         </div>
       </Fold>
 
-      <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-        {askRemove ? (
-          <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `2px solid ${tokens.navy}`, background: "#fff" }}>
-            <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-3">Remove {pet.name}'s profile? This can't be undone.</div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={onRemove} className="ppg-btn ppg-btn-primary">Remove pet</button>
-              <button type="button" onClick={() => setAskRemove(false)} className="ppg-btn ppg-btn-secondary">Cancel</button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: "#FBF7EE", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
-        )}
-      </div>
     </div>
   );
 }

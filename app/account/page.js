@@ -369,6 +369,8 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const delta = current && previous ? current.value - previous.value : null;
   const [showId, setShowId] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareWho, setShareWho] = useState("");
+  const [askRemove, setAskRemove] = useState(false);
   useEffect(() => {
     const open = (e) => { if (!e.detail?.petId || e.detail.petId === pet.id) setShareOpen(true); };
     window.addEventListener("ppg-share-records", open);
@@ -406,7 +408,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
 
   return (
     <div id={`pet-top-${pet.id}`} className="ppg-vault-shell mb-8 grid grid-cols-1 gap-4 min-w-0">
-      <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
+      <ShareRecordsSheet pet={pet} open={shareOpen} startWho={shareWho} onClose={() => { setShareOpen(false); setShareWho(""); }} onSent={() => setShareKey((k) => k + 1)} />
       <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field === "weight_lb") { const jump = () => { window.dispatchEvent(new CustomEvent("ppg-open-fold", { detail: { id: `edit-${pet.id}` } })); const fold = document.getElementById(`edit-${pet.id}`); fold?.scrollIntoView({ behavior: "smooth", block: "center" }); fold?.querySelector('[aria-label="Weight in pounds"]')?.focus(); }; setTimeout(jump, 80); setTimeout(jump, 280); } else if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }} />
 
       <PetNotices pet={pet} onAdded={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
@@ -456,7 +458,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <div className="mt-4"><VetRecordsRequest pet={pet} /></div>
             </div>
           </div>
-          <ComingUpCard pet={pet} onSaved={onPhotoUpdated} />
+          <ComingUpCard pet={pet} health={healthRows} onSaved={onPhotoUpdated} />
           <VetConnectCard pet={pet} />
           <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan a vet record" hint="Snap a photo, we fill it in">
             <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
@@ -511,7 +513,10 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
                 <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Share records</h3>
                 <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>Pick who gets them, and what to send.</p>
               </div>
-              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn flex-shrink-0 relative" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 48, padding: "10px 18px" }}>Share records</button>
+              <div className="relative flex flex-col gap-2 flex-shrink-0">
+                <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 48, padding: "10px 18px" }}>Share records</button>
+                <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 44, padding: "8px 14px" }}>Send to a new vet</button>
+              </div>
             </div>
             <div className="px-4 sm:px-6 pb-4"><RecentShares pet={pet} refreshKey={shareKey} /></div>
           </section>
@@ -524,6 +529,27 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           </div>
         )}
 
+      </div>
+      <div className="pt-2">
+        {askRemove ? (
+          <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `1.5px solid ${tokens.line}`, background: "#fff" }}>
+            <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-2">Remove {pet.name}&apos;s profile? This can&apos;t be undone.</div>
+            <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted, lineHeight: 1.45 }}>Pet Vault stays on your account. Use this for a duplicate, a pet added by mistake, or a pet who has died.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={async () => {
+                const { data: docs } = await supabase.from("documents").select("file_url").eq("pet_id", pet.id).eq("user_id", userId);
+                const paths = (docs || []).map((d) => toStoragePath(d.file_url)).filter(Boolean);
+                if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
+                await supabase.from("documents").delete().eq("pet_id", pet.id).eq("user_id", userId);
+                await supabase.from("pets").delete().eq("id", pet.id).eq("user_id", userId);
+                onPhotoUpdated();
+              }} className="ppg-btn ppg-btn-primary">Remove pet</button>
+              <button type="button" onClick={() => setAskRemove(false)} className="ppg-btn ppg-btn-secondary">Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: "#FBF7EE", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
+        )}
       </div>
     </div>
   );

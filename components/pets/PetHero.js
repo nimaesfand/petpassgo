@@ -4,7 +4,7 @@ import { useState } from "react";
 import PhotoBooth from "./PhotoBooth";
 
 import Icon from "../Icon";
-import { PetIllustration } from "../PetIdCard";
+import { stockPhoto } from "../../lib/stockPhoto";
 import { tokens, font } from "../../lib/theme";
 import { passportMissing, PASSPORT_FIELDS, filled } from "../../lib/petProfile";
 import { profileProgress, petAge, SECTION_THEME } from "../../lib/petSections";
@@ -42,7 +42,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="relative flex-shrink-0">
             <div className="ppg-hero-photo rounded-full overflow-hidden" style={{ border: `4px solid ${tokens.gold}`, background: "#E8EEF7" }}>
-              {photo || <div className="flex items-center justify-center h-full"><PetIllustration type={pet.animal_type} size={68} /></div>}
+              {photo || <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover w-full h-full" />}
             </div>
             {onPhoto ? (
               <button type="button" onClick={() => setBooth(true)} aria-label="Change photo" className="absolute flex items-center justify-center" style={{ right: -4, bottom: -4, width: 30, height: 30, borderRadius: "50%", background: tokens.gold, color: tokens.navy, border: "3px solid #fff", cursor: "pointer" }}>

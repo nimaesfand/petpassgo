@@ -21,6 +21,7 @@ import { pingSaved } from "./SavedToast";
 import { documentFileError } from "../lib/petDocuments";
 import { todayPT } from "../lib/travelDates";
 import { SignedImg, BUCKET, getSignedUrl, toStoragePath } from "../lib/storage";
+import { stockPhoto } from "../lib/stockPhoto";
 import { supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import {
@@ -338,7 +339,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   }
 
   const photo = owner
-    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null)
+    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />)
     : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : pet.photo_url ? <img src={pet.photo_url} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
 
   const showDocsButton = owner || otherDocs.length + housingDocs.length > 0;
@@ -534,7 +535,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
       </section>}
 
       {owner && (!v || v === "id" || v === "passport") ? (
-        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} onRemove={removePet} />
+        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} />
       ) : null}
     </div>
   );

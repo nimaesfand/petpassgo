@@ -38,7 +38,7 @@ export function RecentShares({ pet, refreshKey }) {
   );
 }
 
-export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
+export default function ShareRecordsSheet({ pet, open, onClose, onSent, startWho = "" }) {
   const [docs, setDocs] = useState([]);
   const [records, setRecords] = useState([]);
   const [vax, setVax] = useState(0);
@@ -58,7 +58,7 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
 
   useEffect(() => {
     if (!open) return;
-    setErr(""); setSent(""); setAgree(false); setSaveContact(false); setWho(""); setName(""); setEmail("");
+    setErr(""); setSent(""); setAgree(false); setSaveContact(false); setWho(startWho || ""); setName(""); setEmail(""); setSummary(true);
     supabase.auth.getSession().then(async ({ data }) => {
       const r = await fetch(`/api/pet-contacts?pet_id=${pet.id}`, { headers: { "x-sb-token": data?.session?.access_token || "" } }).catch(() => null);
       const j = r ? await r.json().catch(() => ({})) : {};
@@ -76,11 +76,11 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
       const recs = h.data || [];
       setDocs(list);
       setRecords(recs);
-      setPicked(list.filter((x) => /rabies|vaccine|health/i.test(x.document_type || "")).map((x) => x.id));
+      setPicked(startWho === "Vet" ? list.map((x) => x.id) : list.filter((x) => /rabies|vaccine|health/i.test(x.document_type || "")).map((x) => x.id));
       setPickedRecords(recs.map((x) => x.id));
       setVax(recs.filter((x) => x.kind === "vaccine").length);
     });
-  }, [open, pet.id]);
+  }, [open, pet.id, startWho]);
 
   useEffect(() => {
     if (!open) return;
@@ -132,7 +132,7 @@ export default function ShareRecordsSheet({ pet, open, onClose, onSent }) {
           <button type="button" aria-label="Close" onClick={onClose} disabled={busy} className="absolute z-10" style={{ top: 14, right: 14, background: "rgba(255,255,255,.14)", border: "none", borderRadius: 999, width: 36, height: 36, color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="x" size={18} /></button>
           <div className="relative" style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".14em", color: tokens.gold }}>SHARE RECORDS</div>
           <h2 className="relative mt-1 pr-10" style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.1 }}>Send {pet.name}&apos;s records</h2>
-          <p className="relative mt-1.5" style={{ fontFamily: font.body, fontSize: 15, color: "#D5DEEB", lineHeight: 1.45 }}>Groomer, daycare, boarding, or a vet. Pick what to send. We email the files, and you get a copy.</p>
+          <p className="relative mt-1.5" style={{ fontFamily: font.body, fontSize: 15, color: "#D5DEEB", lineHeight: 1.45 }}>{startWho === "Vet" ? `Send ${pet.name}'s records and a one-page summary to the new vet. You can uncheck anything you want to leave out.` : "Groomer, daycare, boarding, or a vet. Pick what to send. We email the files, and you get a copy."}</p>
         </div>
 
         {sent ? (

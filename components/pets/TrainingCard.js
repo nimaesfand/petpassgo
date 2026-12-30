@@ -7,8 +7,9 @@ import { pingSaved } from "../SavedToast";
 import { levelsFor, TRAINED_BY, TASK_GROUPS, PLACES, placeLabel, cleanTrainerText, statementText, tasksLine } from "../../lib/training";
 
 const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens.line}`, borderRadius: 12, padding: "11px 13px", width: "100%", background: "#fff", color: tokens.ink };
-const lab = { fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy };
+const lab = { fontFamily: font.display, fontSize: 20, fontWeight: 800, color: tokens.navy };
 const hint = { fontFamily: font.body, fontSize: 13.5, color: tokens.muted, lineHeight: 1.45 };
+const groupLab = { fontFamily: font.display, fontSize: 17, fontWeight: 800, color: tokens.navy };
 
 function Chip({ on, onClick, children }) {
   return (
@@ -153,16 +154,24 @@ export default function TrainingCard({ pet, userId, onChanged }) {
           <span style={hint}>Pick every task. Only the type can show on the passport.</span>
           {TASK_GROUPS.map((g) => (
             <div key={g.key} className="grid gap-1.5">
-              <span style={{ ...hint, fontWeight: 800, color: tokens.navy }}>{g.label.replace(/ tasks$/, "")}</span>
+              <span style={groupLab}>{g.label.replace(/ tasks$/, "")}</span>
               <div className="flex flex-wrap gap-2">{g.tasks.map(([k, l]) => <Chip key={k} on={tasks.includes(k)} onClick={() => toggle(tasks, setTasks, k)}>{l}</Chip>)}</div>
             </div>
           ))}
         </div>
       ) : null}
       <button type="button" disabled={saving} onClick={saveTraining} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : justSaved ? "Training saved" : "Save training"}</button>
-      {justSaved ? <a href={`/assessment?pet=${isService ? "service" : "dog"}`} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start", textDecoration: "none" }}>Plan the trip</a> : null}
+      {justSaved ? <a href={`/assessment?pet=${isService ? "service" : /emotional/i.test(pet.role || "") ? "esa" : "dog"}`} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start", textDecoration: "none" }}>Plan the trip</a> : null}
 
-      {isDog ? (
+      {isDog && !isService ? (
+        <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>
+          {/emotional/i.test(pet.role || "")
+            ? `${name} flies as a pet. A housing letter is separate, and it lives under Housing.`
+            : `${name} flies under the airline's pet rules. A service dog statement is only for a dog trained to do tasks.`}
+        </p>
+      ) : null}
+
+      {isDog && isService ? (
         <div className="rounded-2xl p-4 grid gap-3" style={{ background: "#ECF6F4", border: "1.5px solid #9FD3CA" }}>
           {pet.service_attested_at ? (
             <>
@@ -195,9 +204,9 @@ export default function TrainingCard({ pet, userId, onChanged }) {
             </>
           ) : !signing ? (
             <>
-              <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: "#0F5E58" }}>{isService ? `Sign ${name}'s service dog statement` : `Is ${name} a service dog?`}</div>
+              <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: "#0F5E58" }}>Sign {name}&apos;s service dog statement</div>
               <p style={hint}>Tell us what {name} is trained to do and sign a short statement. The passport then shows &quot;Service dog, handler statement signed.&quot;</p>
-              <button type="button" onClick={() => setSigning(true)} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>Start the statement</button>
+              <button type="button" onClick={() => setSigning(true)} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>Sign statement</button>
             </>
           ) : null}
 
