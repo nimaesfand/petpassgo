@@ -24,6 +24,16 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 3:30am PT): Housing paperwork restored in Records
+Clear bug from the Pet Vault regroup. The collapsed Housing paperwork area (pet resume, landlord forms, references, housing notes) was dropped when Docs became Records. It is back inside Records, still collapsed. The four sections are unchanged.
+
+**What to check**
+1. Sign in, open a pet, go to Records. Housing paperwork is there, collapsed.
+2. Open it. Housing notes, references, and the pet resume can still be viewed and saved.
+3. Passport, Records, Share, and Lost are still the four sections.
+
+Ready for testing.
+
 ### 2026-12-30 (about 3:15am PT): Pet Vault first pass
 Nima asked for the vault to be easier, with fewer places to hunt, and a premium feel. No database or price changes.
 

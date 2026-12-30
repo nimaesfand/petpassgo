@@ -467,6 +467,9 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           </Fold>
           <PetDocumentsCard pet={pet} userId={userId} />
           {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
+          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing paperwork" hint="Pet resume, landlord forms, references">
+            <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
+          </Fold>
         </>)}
 
         {section === "share" && (<>
