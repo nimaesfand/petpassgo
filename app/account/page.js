@@ -405,7 +405,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   return (
     <div id={`pet-top-${pet.id}`} className="ppg-vault-shell mb-8 grid grid-cols-1 gap-4 min-w-0">
       <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
-      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />
+      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field === "weight_lb") { const jump = () => { window.dispatchEvent(new CustomEvent("ppg-open-fold", { detail: { id: `edit-${pet.id}` } })); const fold = document.getElementById(`edit-${pet.id}`); fold?.scrollIntoView({ behavior: "smooth", block: "center" }); fold?.querySelector('[aria-label="Weight in pounds"]')?.focus(); }; setTimeout(jump, 80); setTimeout(jump, 280); } else if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }} />
 
       <PetNotices pet={pet} onAdded={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
 
@@ -429,7 +429,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
 
         {(section === "passport" || section === "id") && (<>
           <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="passport" />
-          <Fold icon="file" color={th("passport").color} soft={th("passport").soft} title={`Edit ${pet.name}'s details`} hint="Name, breed, birthday, weight, training, microchip">
+          <Fold id={`edit-${pet.id}`} icon="file" color={th("passport").color} soft={th("passport").soft} title={`Edit ${pet.name}'s details`} hint="Name, breed, birthday, weight, training, microchip">
             <PetBasicsCard pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
           <Fold icon="paw" color={th("about").color} soft={th("about").soft} title={`About ${pet.name}`} hint="The notes a sitter should know">
@@ -445,15 +445,15 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
             <div className="relative overflow-hidden px-4 sm:px-5 py-4" style={{ background: `linear-gradient(135deg, ${th("records").deep} 0%, ${th("records").color} 100%)`, color: "#fff" }}>
               <span aria-hidden="true" className="ppg-foil-live" />
               <div className="relative" style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>RECORDS</div>
-              <div className="relative" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800 }}>Vaccines & records</div>
+              <div className="relative" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800 }}>Vaccines & Records</div>
               {rab?.text ? <div className="relative mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.86)" }}>{rab.text}</div> : null}
             </div>
             <div className="p-4 sm:p-5">
               <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
+              <div className="mt-4"><VetRecordsRequest pet={pet} /></div>
             </div>
           </div>
           <ComingUpCard pet={pet} onSaved={onPhotoUpdated} />
-          <VetRecordsRequest pet={pet} />
           <VetConnectCard pet={pet} />
           <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan a vet record" hint="Snap a photo, we fill it in">
             <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
@@ -505,14 +505,14 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <span aria-hidden="true" className="ppg-foil-live" />
               <div className="relative min-w-0">
                 <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>SHARE</div>
-                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Send records</h3>
-                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>A groomer, boarding stay, sitter, or anyone who needs them. We email the files.</p>
+                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: "#fff" }}>Share records</h3>
+                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.88)", lineHeight: 1.45 }}>Pick who gets them, and what to send.</p>
               </div>
               <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-compact flex-shrink-0 relative" style={{ background: tokens.gold, color: tokens.navy, border: "none" }}>Send</button>
             </div>
             <div className="px-4 sm:px-6 pb-4"><RecentShares pet={pet} refreshKey={shareKey} /></div>
           </section>
-          <Fold icon="send" color={th("share").color} soft={th("share").soft} title="Care card for sitters" hint="A private link that expires">
+          <Fold icon="send" color={th("share").color} soft={th("share").soft} title="Link for a sitter" hint="A private page that expires. Care notes, not the files.">
             <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
           </Fold>
         </>)}
@@ -521,7 +521,6 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           <div id={`lost-${pet.id}`} className="rounded-3xl p-4 sm:p-5 ppg-paper">
             <FinderPrivacy pet={pet} userId={userId} onChanged={onPhotoUpdated} />
             <LostPanel pet={pet} userId={userId} onChanged={onPhotoUpdated} />
-            <a href={`/lost-flyer?pet=${pet.id}`} className="inline-block mt-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: th("lost").color }}>Make a printable lost pet flyer →</a>
           </div>
         )}
 

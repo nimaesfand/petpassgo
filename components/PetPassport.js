@@ -281,7 +281,7 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
       <div style={{ padding: "18px 18px 14px" }}>
         <div className="flex items-start" style={{ gap: 16 }}>
           <div className="flex flex-col items-center flex-shrink-0" style={{ gap: 10 }}>
-            <div className="relative overflow-hidden" style={{ width: 128, height: 156, borderRadius: 14, border: "3px solid #fff", outline: `2px solid ${tokens.gold}`, boxShadow: "0 8px 20px rgba(20,33,61,.2)", background: "#F4ECDA" }}>
+            <div className="ppg-pp-photo relative overflow-hidden" style={{ width: 128, height: 156, borderRadius: 14, border: "3px solid #fff", outline: `2px solid ${tokens.gold}`, boxShadow: "0 8px 20px rgba(20,33,61,.2)", background: "#F4ECDA" }}>
               {photo || <PhotoSlot type={pet.animal_type} />}
               {pet.passport_no === "PPG-SAMPLE" ? <div style={{ position: "absolute", left: 7, top: 7, background: tokens.gold, color: tokens.navy, fontFamily: font.body, fontWeight: 900, fontSize: 9, letterSpacing: ".22em", padding: "3px 7px", borderRadius: 6 }}>SAMPLE</div> : null}
               {onPhotoTap ? (

@@ -24,6 +24,30 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-29 (about 10:25pm PT): Practice-copy review fixes
+Nima reviewed the practice copy and pointed at broken links, repeated buttons, and unclear labels. No prices, Stripe, database, or merge.
+
+**What changed**
+1. After View passport, the page opens at the top of the pet, with the name and Passport ready.
+2. Show passport and Email records are gone. Share records in the header is the one share action.
+3. Next: add weight opens Edit details and puts the cursor in Weight.
+4. Trips and training is now Plan a trip. The trip card says papers and dates for that flight.
+5. Save picture includes the photo. Share, print, collar tags, and the finder page say what they do.
+6. The practice-copy share link opens Benny’s sample page. Print and Back to Pet Vault stay in the practice copy.
+7. What people see when they scan explains the collar tag. Color is Coat color. Paid trips is Trips taken.
+8. The faint government line is gone from the vault. In your words is no longer cut off.
+9. Vaccines & Records spells out DHPP. Request records sits in that card. The second lost-flyer link is gone. The flyer page has Print.
+10. Trips flown show a round stamp with the arrival airport and date.
+
+**What to check**
+1. Open the practice copy. Tap View passport. You should see Benny at the top.
+2. Tap Next: add weight. Edit details opens on Weight.
+3. Save picture. The photo is on the picture. Share page, then open the link. Benny’s sample page opens.
+4. Print passport stays in the practice copy. Lost flyer has Print, and Back to Pet Vault returns to the practice copy.
+5. Records says Vaccines & Records, and DHPP says distemper shot.
+
+Ready for testing.
+
 ### 2026-12-29 (about 9:00pm PT): Pet Vault look
 Nima asked for a less boring vault, closer to the homepage animal cards. No prices, Stripe, database, or merge. Homepage was not changed.
 

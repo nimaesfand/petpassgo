@@ -141,13 +141,13 @@ function VetVerifyAsk({ pet }) {
   const showForm = !last || again || last.status === "expired";
   return (
     <div className="rounded-2xl p-4 mt-3" style={{ order: 5, background: "#F3FBF6", border: "1px solid #B7E1C6" }}>
-      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Optional: ask the vet to confirm dates you typed</div>
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Optional: ask the clinic to check these dates</div>
       {state === "sent" ? (
         <p className="mt-1" style={p}>Sent. We&apos;ll email you when your vet confirms. If they don&apos;t reply in 3 days, we remind them.</p>
       ) : (
         <>
           {status}
-          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>This is separate from requesting the records. We email the clinic a private link so they can confirm the dates you entered.</p> : null}
+          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>We email the clinic a private link. They can confirm the dates match their files.</p> : null}
           {showForm ? (
             <form onSubmit={send} className="flex gap-2 mt-2 flex-wrap">
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your vet clinic's email" style={{ ...input, flex: "1 1 220px" }} />
@@ -188,7 +188,7 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
         <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 42, height: 42, background: look.soft, color: look.color, fontSize: 19 }} aria-hidden="true">{look.emoji}</span>
         <div className="min-w-0">
           <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: tokens.muted }}>{(KIND.find(([k]) => k === r.kind)?.[1] || "Record").toUpperCase()}</div>
-          <div className="min-w-0" style={{ fontFamily: font.display, fontWeight: 800, fontSize: 20, color: tokens.navy, overflowWrap: "anywhere", lineHeight: 1.15 }}>{r.name}</div>
+          <div className="min-w-0" style={{ fontFamily: font.display, fontWeight: 800, fontSize: 20, color: tokens.navy, overflowWrap: "anywhere", lineHeight: 1.15 }}>{/^dhpp$/i.test(r.name) ? "DHPP (distemper shot)" : r.name}</div>
           {(r.kind === "vaccine" || r.kind === "medication") ? (r.verified_at ? <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 800, color: tokens.green }}>Confirmed by your vet · {r.verified_by_name}, {r.verified_by_clinic}</div> : <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>Not confirmed by a vet yet</div>) : null}
           <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{[r.date_given ? `Given ${fmtDate(r.date_given)}` : "", r.clinic || ""].filter(Boolean).join(" · ")}</div>
           {r.notes ? <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.ink }}>{r.notes}</div> : null}

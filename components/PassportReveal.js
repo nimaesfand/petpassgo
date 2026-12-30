@@ -73,7 +73,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
     <div role="dialog" aria-modal="true" aria-label={`${pet.name}'s passport is issued`} className="fixed inset-0 z-[1000] flex flex-col items-center justify-center px-5 py-8 overflow-y-auto overflow-x-hidden" style={{ background: "radial-gradient(120% 80% at 50% 30%, #1B2C52 0%, #0B1529 70%)" }}>
       <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", color: tokens.gold, minHeight: 16 }}><span key={stage < 2 ? "a" : stage < 3 ? "b" : "c"} className="ppg-pp-fade inline-block">{stage < 2 ? `PRINTING ${String(pet.name || "").toUpperCase()}'S PASSPORT…` : stage < 3 ? "CHECKING THE DETAILS…" : "PASSPORT ISSUED"}</span></div>
 
-      <div className="ppg-pp-book ppg-pp-float relative mt-5" style={{ width: 360, maxWidth: "92vw" }}>
+      <div className={`ppg-pp-book relative mt-5 ${stage >= 4 ? "" : "ppg-pp-float"}`} style={{ width: 360, maxWidth: "92vw" }}>
         {/* The same passport card customers keep (components/PetPassport.js). */}
         <div className={`ppg-pp-page relative ${stage === 3 ? "is-thud" : ""}`}>
           <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />

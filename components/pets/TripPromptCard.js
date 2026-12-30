@@ -13,7 +13,7 @@ export default function TripPromptCard({ pet }) {
       </span>
       <div className="flex-1 min-w-0">
         <div style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, lineHeight: 1.2 }}>Going on a trip with {name}?</div>
-        <p className="mt-1" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.5, color: "#D5DEEB" }}>We check your airline and destination, show each airline&apos;s pet fee, and give you every document and date for your flight.</p>
+        <p className="mt-1" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.5, color: "#D5DEEB" }}>We check the airline and destination, show the pet fee, and list the papers and dates for that flight.</p>
       </div>
       <a href={`/assessment?pet=${kind}`} className="flex-shrink-0 inline-flex items-center justify-center rounded-full px-6" style={{ minHeight: 52, background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 800, fontSize: 16.5, textDecoration: "none" }}>Plan the trip</a>
     </section>

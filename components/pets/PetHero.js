@@ -28,8 +28,8 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
         : `${missingPassport.length} details left to issue ${pet.name}'s passport`,
     };
   } else if (prog.missing.length) {
-    const [, label, section] = prog.missing[0];
-    next = { section, text: `Next: add ${label.toLowerCase()}` };
+    const [field, label, section] = prog.missing[0];
+    next = { section, field, text: `Next: add ${label.toLowerCase()}` };
   }
 
   return (

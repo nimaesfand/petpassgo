@@ -7,6 +7,7 @@ import { LOGIN_CTA } from "../../lib/cta";
 import { rewardText } from "../../components/LostFlyerSheet";
 import { SITE_URL } from "../../lib/site";
 import { supabase } from "../../lib/supabaseClient";
+import { ensureSandbox, sandboxBackHref } from "../../lib/sandbox";
 import { BUCKET, toStoragePath } from "../../lib/storage";
 import { usePetAccess } from "../../lib/access";
 import { PRICES } from "../../lib/pricing";
@@ -47,7 +48,7 @@ function VaultOnly() {
 
 export default function LostFlyer() {
   const [userId, setUserId] = useState(undefined);
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => setUserId(data?.user?.id || null)); }, []);
+  useEffect(() => { ensureSandbox(); supabase.auth.getUser().then(({ data }) => setUserId(data?.user?.id || null)); }, []);
   const access = usePetAccess(userId || undefined);
   if (userId === undefined || (userId && access.loading)) return <div style={{ background: tokens.sky, minHeight: "100vh" }}><SiteHeader /></div>;
   if (!access.allowed) return <VaultOnly />;
@@ -163,7 +164,7 @@ function FlyerMaker() {
       <SiteHeader />
       <main className="max-w-[1100px] mx-auto px-6 py-12 grid lg:grid-cols-[1fr_420px] gap-10 items-start">
         <div>
-          <a href="/account?tab=vault" className="inline-block mb-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: tokens.navy }}>← Back to Pet Vault</a>
+          <a href={sandboxBackHref()} className="inline-block mb-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: tokens.navy }}>← Back to Pet Vault</a>
           <h1 style={{ fontFamily: font.display, fontSize: 40, fontWeight: 700, color: tokens.navy, lineHeight: 1.1 }} className="mb-2">Make a lost pet flyer</h1>
           <p style={{ fontFamily: font.body, fontSize: 17, color: tokens.ink }} className="mb-6">Nothing you enter leaves your device.</p>
           <div className="grid gap-3">
@@ -195,7 +196,8 @@ function FlyerMaker() {
             </label>
           </div>
           <div className="flex gap-3 flex-wrap mt-5">
-            <button onClick={share} className="ppg-btn ppg-btn-primary">Share flyer</button>
+            <button onClick={() => window.print()} className="ppg-btn ppg-btn-primary">Print</button>
+            <button onClick={share} className="ppg-btn ppg-btn-secondary">Share flyer</button>
             <button onClick={download} className="ppg-btn ppg-btn-secondary">Download</button>
           </div>
           {msg && <p role="status" className="mt-3" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{msg}</p>}

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import TagSheet from "../../../components/pets/TagSheet";
 import { supabase } from "../../../lib/supabaseClient";
+import { ensureSandbox } from "../../../lib/sandbox";
 import { getSignedUrl } from "../../../lib/storage";
 import { tokens, font } from "../../../lib/theme";
 
@@ -14,6 +15,7 @@ function Tags() {
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
+    ensureSandbox();
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) { window.location.href = "/login"; return; }
       let q = supabase.from("pets").select("*").eq("user_id", data.user.id);

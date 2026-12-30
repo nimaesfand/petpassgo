@@ -22,11 +22,11 @@ const TOGGLES = [
   ["show_dob_on_public", "Birthday", "calendar", (p) => fmtDob(p.date_of_birth)],
   ["show_weight_on_public", "Weight", "scale", (p) => weightLabel(p.weight_lb)],
   ["show_sex_on_public", "Sex", "paw", (p) => p.sex],
-  ["show_color_on_public", "Color", "sparkle", (p) => p.color],
-  ["show_about_on_public", "About text", "chat", (p) => p.about_bio],
-  ["show_documents_on_public", "Documents", "file", () => ""],
-  ["show_housing_on_public", "Housing info", "home", (p) => p.housing_notes],
-  ["show_travel_on_public", "Paid trips", "plane", () => ""],
+  ["show_color_on_public", "Coat color", "sparkle", (p) => p.color],
+  ["show_about_on_public", "About", "chat", (p) => p.about_bio],
+  ["show_documents_on_public", "Vaccine files", "file", () => ""],
+  ["show_housing_on_public", "Housing notes", "home", (p) => p.housing_notes],
+  ["show_travel_on_public", "Trips taken", "plane", () => ""],
 ];
 
 function Switch({ on, onClick, label }) {
@@ -111,7 +111,7 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
   async function saveImage() {
     setBusy("png");
     try {
-      if (toolsOnly) await savePassportImage(pet, `${PUBLIC_ID_BASE}${pet.public_slug || pet.id}`);
+      if (toolsOnly) await savePassportImage(pet, profileUrl(pet));
       else await savePetIdImage(pet);
       window.dispatchEvent(new CustomEvent("ppg-qr-done"));
     } finally { setBusy(""); }
@@ -153,12 +153,12 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
           <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="download" title="Save image" sub="Passport + QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
-            <ActionTile icon="send" title={copied ? "Link copied" : "Share"} sub="Send the link" onClick={share} />
-            <ActionTile icon="printer" title="Print" sub="Both sides" href={`/account/passport/print?pet=${pet.id}`} />
-            <ActionTile icon="external" title="Public page" sub="What a finder sees" href={profileUrl(pet)} />
-            <ActionTile icon="tag" title="QR tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
-            <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="For texts and bios" onClick={copy} />
+            <ActionTile icon="download" title="Save picture" sub="Passport with the QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
+            <ActionTile icon="send" title={copied ? "Link copied" : "Share page"} sub="Send the page link" onClick={share} />
+            <ActionTile icon="printer" title="Print passport" sub="Front and QR side" href={`/account/passport/print?pet=${pet.id}`} />
+            <ActionTile icon="external" title="Finder page" sub="What a scan shows" href={profileUrl(pet)} />
+            <ActionTile icon="tag" title="Collar tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
+            <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="The finder page link" onClick={copy} />
           </div>
         </>
       ) : (<>
@@ -173,7 +173,7 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
 
       {/* Privacy: switches + live preview */}
       <Fold icon="lock" color={T.color} soft={T.soft} title="What people see when they scan" hint={`Name, photo, breed + ${visible.length} you chose`}>
-        <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }}>Name, photo, breed and a "message the owner" button always show. You choose the rest.</p>
+        <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }}>If someone finds {pet.name} and scans the collar tag, they see this page. Name, photo, breed, and Message always show. Turn on only what a finder or sitter should see.</p>
         <div className="grid lg:grid-cols-[1fr_300px] gap-5">
           <ul className="grid gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {TOGGLES.map(([k, label, icon]) => (
@@ -216,7 +216,6 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
       </Fold>
 
       <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-        <p style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>A PetPassGo pet passport, not a government document.</p>
         {askRemove ? (
           <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `2px solid ${tokens.navy}`, background: "#fff" }}>
             <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-3">Remove {pet.name}'s profile? This can't be undone.</div>
@@ -226,7 +225,7 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: tokens.muted, background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
+          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: "#FBF7EE", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
         )}
       </div>
     </div>

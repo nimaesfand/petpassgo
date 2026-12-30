@@ -191,7 +191,12 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     await supabase.from("pets").update({ passport_issued_at: at }).eq("id", pet.id).eq("user_id", userId);
     setJustIssued(true);
     onChanged?.();
-    setTimeout(() => document.querySelector(`[data-pet-profile="${pet.id}"] [data-pet-passport]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    setTimeout(() => {
+      const top = document.getElementById(`pet-top-${pet.id}`);
+      const scroller = document.querySelector(".ppg-account-scroll");
+      if (top && scroller) scroller.scrollTo({ top: Math.max(0, top.offsetTop - 12), behavior: "smooth" });
+      else top?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   }
 
   useEffect(() => { setForm(fromPet(pet)); }, [pet.id, pet.updated_at, pet.name, pet.breed, pet.about_bio, pet.housing_notes, pet.allergies, pet.color, pet.weight_lb]);
@@ -332,7 +337,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
 
   const photo = owner
     ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null)
-    : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
+    : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : pet.photo_url ? <img src={pet.photo_url} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
 
   const showDocsButton = owner || otherDocs.length + housingDocs.length > 0;
   const stampRows = (trips || []).filter((t) => (owner ? t.paid : true) && (t.origin || t.destination));
@@ -356,19 +361,12 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         onPhotoTap={owner ? () => setBooth(true) : null}
         onDark
       /></div></div> : null}
-      {showPassport && owner && pet?.id ? (
-        <div className="grid grid-cols-2 gap-2 ppg-no-print">
-          <button type="button" onClick={() => document.querySelector("[data-pet-passport]")?.scrollIntoView({ behavior: "smooth", block: "center" })} className="ppg-lift rounded-full min-h-[48px]" style={{ background: "rgba(255,255,255,.92)", color: tokens.navy, border: `1.5px solid ${tokens.gold}`, fontFamily: font.body, fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 22px rgba(8,16,31,.16)" }}>Show passport</button>
-          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("ppg-share-records", { detail: { petId: pet.id } }))} className="ppg-lift rounded-full min-h-[48px]" style={{ background: `linear-gradient(135deg, ${tokens.gold}, #F7D98A)`, color: tokens.navy, border: "none", fontFamily: font.body, fontWeight: 800, cursor: "pointer", boxShadow: "0 10px 22px rgba(242,184,75,.28)" }}>Email records</button>
-        </div>
-      ) : null}
       {showPassport && owner && v !== "id" && pet?.id ? (
-        // The passport is the star. Trip and training extras stay tucked under it until tapped.
         <details className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer" style={{ listStyle: "none" }}>
             <span className="min-w-0">
-              <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Trips and training</span>
-              <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{isServiceRole(pet) ? "Next trip, training and your handler statement" : "Next trip and training"}</span>
+              <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Plan a trip</span>
+              <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{isServiceRole(pet) ? "Airline rules, training notes, and the handler statement" : "Airline rules and what to bring"}</span>
             </span>
             <span aria-hidden="true" className="group-open:rotate-90 transition-transform" style={{ color: tokens.muted, fontWeight: 800, fontSize: 20 }}>›</span>
           </summary>
@@ -390,7 +388,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
           <div className="flex-1 min-w-0 rounded-full px-3 py-1 text-center truncate" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", fontFamily: font.body, fontSize: 15 }}>{profileLabel(pet)}</div>
         </div> : null}
         <div className="p-4 sm:p-6">
-          {v === "about" ? <div style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">In your words</div> : null}
+          {v === "about" ? <div style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy, paddingLeft: 2 }} className="mb-3">In your words</div> : null}
           {!v && declared ? <div className="mb-3" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.ink }}>{declared}, as declared by the owner</div> : null}
           {!v && chips.length > 0 ? <div className="flex flex-wrap gap-2 mb-4">{chips.map((c) => <Chip key={c}>{c}</Chip>)}</div> : null}
 

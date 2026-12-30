@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import PetPassport from "../../../../components/PetPassport";
 import { SignedImg } from "../../../../lib/storage";
 import { supabase } from "../../../../lib/supabaseClient";
+import { ensureSandbox } from "../../../../lib/sandbox";
 import { tokens, font } from "../../../../lib/theme";
 import { PetIllustration } from "../../../../components/PetIdCard";
 
@@ -53,6 +54,7 @@ function PrintPassport() {
 
   useEffect(() => {
     if (sample) return;
+    ensureSandbox();
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) { window.location.href = "/login"; return; }
       if (!petId) { setMissing(true); return; }
