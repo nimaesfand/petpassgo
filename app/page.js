@@ -3,8 +3,7 @@ import { tokens, font } from "../lib/theme";
 import SiteHeader from "../components/SiteHeader";
 import { Wordmark } from "../components/Logo";
 import WelcomeBack from "../components/home/WelcomeBack";
-import { PET_ICONS } from "../components/SamplePassportCard";
-import VaultPhone from "../components/home/VaultPhone";
+import SamplePassportCard, { PET_ICONS } from "../components/SamplePassportCard";
 import { FAQ } from "../lib/faq";
 import { AIRLINE_GUIDES } from "../lib/airlineGuides";
 import { PRICES as P } from "../lib/pricing";
@@ -26,7 +25,7 @@ const STEPS = [
 
 
 const PRICE_CARDS = [
-  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Passport and records, always on your phone", "Share with the vet, groomer or boarding in one tap", "QR tag if they ever wander off", "Service dog? DOT form ready to review and sign", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
+  { title: "Pet Vault", sub: "Their passport and records, wherever you go", price: P.member, unit: "a month", checks: ["Passport and records, always on your phone", "Send records to a groomer, boarding stay, sitter, or anyone who needs them", "QR tag if they ever wander off", "Service dog? DOT form ready to review and sign", "Cancel anytime"], cta: "Make your pet's passport", href: "/passport/create", accent: true },
   { title: "Travel Pass", sub: "For trips that need more paperwork", price: P.memberPass, unit: "per trip that needs it, added to Pet Vault", checks: ["Airline and destination steps, in order", "Every deadline on your calendar", "Forms filled in; we flag what you sign", "Trips abroad, to Hawaii, or in cargo"], cta: "Check your trip", href: "/assessment", dark: true, guarantee: true },
 ];
 
@@ -158,10 +157,10 @@ export default async function PetPassGoLanding() {
         <div className={`${WRAP} grid lg:grid-cols-[minmax(0,1fr)_380px] gap-10 lg:gap-16 items-center`}>
           <div>
             <p style={{ fontFamily: B, color: tokens.gold, fontSize: 13, fontWeight: 800, letterSpacing: ".14em" }}>PET VAULT</p>
-            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05, letterSpacing: "-0.01em" }} className="mt-3 text-[36px] md:text-[52px] font-extrabold max-w-[16ch]">Their whole world, right on your phone.</h2>
-            <p className="mt-5 max-w-[32rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 19, lineHeight: 1.5 }}>The digital passport, vaccine records, one-tap sharing and trip readiness, kept together for {P.member} a month.</p>
+            <h2 style={{ fontFamily: D, color: "#fff", lineHeight: 1.05, letterSpacing: "-0.01em" }} className="mt-3 text-[36px] md:text-[52px] font-extrabold max-w-[14ch]">Everything about them, kept in one place.</h2>
+            <p className="mt-5 max-w-[32rem]" style={{ fontFamily: B, color: "#D5DEEB", fontSize: 19, lineHeight: 1.5 }}>Their passport, records, and photos stay together. Send what someone needs, or open it on your phone when they ask. {P.member} a month.</p>
             <ul className="mt-6 grid gap-2.5 max-w-[32rem]" style={{ listStyle: "none", padding: 0 }}>
-              {["Their passport, looking sharp and ready to show", "Vaccine and health records, organized in one place", "Share with the vet, groomer or boarding in one tap", "See what the next trip still needs before you leave"].map((t) => (
+              {["Their passport, ready to show", "Vaccine records, papers, and photos, each with a name", "Send records to a groomer, boarding stay, sitter, or anyone who needs them", "Service dog? The DOT form, filled in and ready to download"].map((t) => (
                 <li key={t} className="flex items-start gap-2.5" style={{ fontFamily: B, fontSize: 16.5, color: "#E7EDF6", lineHeight: 1.4 }}>
                   <span aria-hidden="true" className="flex-shrink-0 flex items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, background: tokens.gold, color: tokens.navy, fontSize: 12, fontWeight: 900 }}>✓</span>
                   {t}
@@ -171,8 +170,8 @@ export default async function PetPassGoLanding() {
             <a href="/passport/create" className="mt-8 inline-flex items-center justify-center rounded-full px-9 min-h-[56px]" style={{ background: "#fff", color: tokens.navy, fontFamily: B, fontWeight: 800, fontSize: 17, textDecoration: "none" }}>Make your pet&apos;s passport</a>
             <p className="mt-3" style={{ fontFamily: B, color: "#C9D4E4", fontSize: 15 }}>Starts their Pet Vault. {P.member} a month, cancel anytime.</p>
           </div>
-          <div className="flex justify-center">
-            <VaultPhone />
+          <div className="flex justify-center" style={{ transform: "rotate(-2deg)" }}>
+            <SamplePassportCard kind="pet" />
           </div>
         </div>
         <div className={`${WRAP} mt-14 lg:mt-20`}>

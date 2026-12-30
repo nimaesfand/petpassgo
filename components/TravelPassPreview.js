@@ -91,17 +91,6 @@ export default function TravelPassPreview() {
             </div>
             <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mt-3">High 84° · Low 72° · Wind 8 mph</p>
           </SoftCard>
-          <SoftCard title="Vets and pet stores" action={null}>
-            <div className="flex gap-4">
-              {[["stethoscope", "Vets"], ["bag", "Pet stores"]].map(([icon, label]) => (
-                <div key={label} className="flex flex-col items-center gap-2">
-                  <span className="flex items-center justify-center rounded-full" style={{ width: 64, height: 64, background: tokens.sky, color: tokens.navy }}><Icon name={icon} size={28} /></span>
-                  <span style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>{label}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3"><TextButton onClick={() => setSection("destination")}>View map & locations</TextButton></div>
-          </SoftCard>
           <SoftCard title="Travel checklist">
             <p style={{ fontFamily: font.body, fontSize: 16, fontWeight: 700, color: tokens.green }} className="mb-2">{complete} of {DEMO_STEPS.length} complete</p>
             <ul className="space-y-2">
@@ -179,6 +168,12 @@ export default function TravelPassPreview() {
         </SoftCard>
       )}
 
+      {section === "destination" && (
+        <SoftCard title="Arrival">
+          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.5, color: tokens.ink }}>Your Travel Pass keeps the arrival steps and documents for this trip in one place, so you are not hunting for them at the airport.</p>
+        </SoftCard>
+      )}
+
       {section === "documents" && (
         <SoftCard title="Documents">
           <ul className="space-y-2">
@@ -189,19 +184,6 @@ export default function TravelPassPreview() {
         </SoftCard>
       )}
 
-      {section === "destination" && (
-        <SoftCard title="Destination">
-          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.5, color: tokens.ink }}>Vets and pet stores near where you land, and near where you leave.</p>
-          <div className="flex gap-4 mt-4">
-            {[["stethoscope", "Vets"], ["bag", "Pet stores"]].map(([icon, label]) => (
-              <div key={label} className="flex flex-col items-center gap-2">
-                <span className="flex items-center justify-center rounded-full" style={{ width: 64, height: 64, background: tokens.sky, color: tokens.navy }}><Icon name={icon} size={28} /></span>
-                <span style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>{label}</span>
-              </div>
-            ))}
-          </div>
-        </SoftCard>
-      )}
     </div>
   );
 }

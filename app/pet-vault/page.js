@@ -14,7 +14,7 @@ export default function PetVaultPage() {
       <main className="max-w-[720px] mx-auto px-4 sm:px-6 py-8 lg:py-12">
         <h1 style={{ fontFamily: font.display, fontWeight: 700, color: tokens.navy, lineHeight: 1.1 }} className="text-[32px] lg:text-[44px]">{VAULT_NAME}</h1>
         <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.5, color: tokens.ink }} className="mt-3 mb-6">
-          Everything about your pet in one place: their passport, vaccine and health records, reminders before vaccines and documents expire, and lost pet alerts from their QR tag. {usd(P.member)} a month.
+          Their passport, records, and photos in one place. Send what a groomer, boarding stay, sitter, or anyone else needs. {usd(P.member)} a month.
         </p>
         <div id="pet-id" style={{ scrollMarginTop: 16 }}><VaultPreview /></div>
         <div className="rounded-3xl p-6 sm:p-8 mt-8 text-center" style={{ background: tokens.navy }}>

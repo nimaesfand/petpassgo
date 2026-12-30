@@ -7,7 +7,7 @@ import { planFromRows, isEasyTrip } from "../../../lib/easyTrip";
 import { tripVerdict, tripFacts } from "../../../lib/verdict";
 import { tripFitWarnings, holdInfo } from "../../../lib/tripFit";
 import { loadAirlineRequirementRows } from "../../../lib/requirementRows";
-import { isServiceRole, serviceDogCompareFacts } from "../../../lib/serviceDogCompare";
+import { isServiceRole } from "../../../lib/serviceDogCompare";
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +63,11 @@ export async function POST(req) {
     const shown = rows.filter((r) => matchesDestination(r, trip));
     const v = tripVerdict({ rows: shown, trip: { ...trip, petName: "your pet" }, fitWarnings: tripFitWarnings(trip), stepCount: plan.open.length, easy });
     const facts = tripFacts(shown, { ...trip, airline: name });
-    const service = isServiceRole(role) ? serviceDogCompareFacts(shown, name) : null;
+    const service = isServiceRole(role);
     return {
       name, key: v.key, title: v.title, easy, steps: plan.open.length,
-      fee: service ? service.fee : facts.fee,
-      carrier: service ? service.detail : facts.carrier,
+      fee: service ? "No airline fee" : facts.fee,
+      carrier: service ? null : facts.carrier,
       cargo: holdInfo(name)?.state || null,
     };
   });

@@ -1,13 +1,10 @@
-"use client";
-
 import { tokens, font } from "../lib/theme";
-import VaultPhone from "./home/VaultPhone";
 
 const HIGHLIGHTS = [
-  ["Their passport, always with you", "Photo, ID and the details anyone asks for, ready on your phone."],
-  ["Records in one place", "Vaccines and health papers stay organized, with a reminder before they expire."],
-  ["Share in one tap", "Show or send what the vet, groomer or boarding desk needs."],
-  ["Trip readiness", "See what this flight still needs before you reach the gate."],
+  ["Their passport, ready to show", "Photo, name, and the details anyone asks for."],
+  ["Records and photos, kept together", "Vaccines, papers, and pictures, each with a name and a date."],
+  ["Send them anywhere", "A groomer, boarding stay, sitter, or friend. One tap, or download and send it yourself."],
+  ["Service dog forms", "The DOT form fills in from the passport, ready to review and download."],
 ];
 
 export default function VaultCheckoutPreview({ name }) {
@@ -15,9 +12,9 @@ export default function VaultCheckoutPreview({ name }) {
   return (
     <div className="mt-4 rounded-3xl p-4 sm:p-5" style={{ background: tokens.navy, color: "#fff" }}>
       <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }}>PET VAULT</div>
-      <div className="mt-1" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, lineHeight: 1.2 }}>See {pet}&apos;s world on your phone</div>
+      <div className="mt-1" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, lineHeight: 1.2 }}>Keep {pet}&apos;s passport and records together</div>
       <p className="mt-1.5" style={{ fontFamily: font.body, fontSize: 15, color: "#D5DEEB", lineHeight: 1.45 }}>
-        Passport, records, reminders and trip readiness, kept together after you keep the passport.
+        The passport stays with you. The records can go to whoever needs them.
       </p>
       <ul className="mt-5 grid gap-2.5 sm:grid-cols-2" style={{ listStyle: "none", padding: 0, margin: 0 }}>
         {HIGHLIGHTS.map(([title, note]) => (
@@ -27,9 +24,6 @@ export default function VaultCheckoutPreview({ name }) {
           </li>
         ))}
       </ul>
-      <div className="mt-5 flex justify-center">
-        <VaultPhone compact />
-      </div>
     </div>
   );
 }

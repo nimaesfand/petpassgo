@@ -87,7 +87,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
     <div>
       <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.45 }}>
         {service
-          ? `Airlines don't charge a pet fee for a service dog. What changes from ${city(answers.origin)} to ${city(answers.destination)} is when the DOT form is due and how each airline wants it. Pick one to get your checklist.`
+          ? `A trained service dog flies with you at no airline pet fee. U.S. airlines cannot charge the usual cabin pet fee for a service dog. Emotional support animals are different and fly as pets. Pick the airline for ${city(answers.origin)} to ${city(answers.destination)}.`
           : `What each airline charges to bring your ${pet} in the cabin from ${city(answers.origin)} to ${city(answers.destination)}, and the carrier size they allow. Easiest and cheapest at the top. Not every airline flies this route, so check flights too. Pick one to get your checklist.`}
       </p>
       {meta.checkedAt ? <p className="mb-3 -mt-1 flex items-center gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.green, fontWeight: 700 }}><span aria-hidden="true">●</span>Rules checked against each airline&apos;s own pages, most recently {new Date(`${String(meta.checkedAt).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p> : null}
@@ -105,7 +105,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink }}>
                 {blocked ? <span>{a.title}</span> : <>
                   {service ? <span><b>No airline fee</b></span> : a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
-                  {a.carrier ? <span style={{ color: tokens.muted }}>{a.carrier}</span> : null}
+                  {!service && a.carrier ? <span style={{ color: tokens.muted }}>{a.carrier}</span> : null}
                   {a.cargo && pet !== "service dog" ? <span style={{ color: tokens.muted }}>{CARGO[a.cargo]}</span> : null}
                   {!a.fee && !a.carrier && a.key === "check" ? <span style={{ color: tokens.muted }}>{a.title}</span> : null}
                 </>}

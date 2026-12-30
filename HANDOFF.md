@@ -24,6 +24,23 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 3:00am PT): Public pages, after Nima's review
+Nima reviewed the first polish screenshots. Public pages only. Pet Vault itself is not being redesigned yet.
+
+**What changed**
+1. Homepage navy section no longer uses the small phone mock. It shows the full sample passport, with plainer copy. Sharing says records can go to a groomer, boarding stay, sitter, or anyone who needs them.
+2. Service dog airline list keeps the compare layout. It explains that a service dog has no airline pet fee, and why. The cards no longer show Open Doors, deadlines, or other form steps. Those stay in the trip tasks.
+3. Checkout preview no longer uses the phone mock.
+4. Public Travel Pass page no longer says switching airlines, and the sample no longer shows vets and pet stores.
+
+**What to test**
+1. Homepage navy section: full passport, no phone mock, no "sharp".
+2. Service dog, LAX to JFK, not booked: no-fee explanation, cards say "No airline fee" only.
+3. Regular dog, same route: dollar fees still show.
+4. /travel-pass: no switching airlines, no vets and pet stores.
+
+Ready for testing.
+
 ### 2026-12-30 (about 2:25am PT): Homepage, trip check and passport polish
 Nima approved this polish pass. No prices, Stripe, or database changes.
 
