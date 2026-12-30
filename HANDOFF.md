@@ -24,6 +24,19 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 4:45am PT): Plan to save groomer and other contacts
+Nima asked for this while reviewing Send records. Nothing is built yet.
+
+**What I want to change**
+Page: the Send records sheet in Pet Vault.
+
+1. After they pick Groomer, Daycare, Boarding, Vet, Sitter, or Trainer and type the name and email, show a box: “Save this groomer for next time.”
+2. If they tick it, save that name and email on the pet, under that type.
+3. Next time they tap Groomer, fill in the saved name and email. They can still change them.
+4. Use the existing `pet_providers` table. Owners can read those rows, but the browser cannot write them, so the save goes through the server. No new table, no prices, no Stripe.
+
+Ready for review.
+
 ### 2026-12-30 (about 4:40am PT): Pet Vault cleanup built
 Nima said yes to the vault cleanup, and asked that the passport be useful to show and send, not a paper that fails at the airline. No prices, Stripe, database, or merge.
 
