@@ -24,6 +24,16 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (consolidated review): F-7 founding offer, publication candidate 3 (source only, independent of the Vault branch)
+Builds on RC1 `c351008` and RC2 `e0773b5` (both left as they were). Changes the business pages and one small read-only route; **no billing, no business records, no database, no Pet Vault or Travel Pass.**
+- **One offer, decided on the server.** `offerSnapshot()` in `lib/discover.js` is the single definition. The public business page takes one snapshot per render. The dashboard asks `/api/business-offer` (never cached, Pacific Time) instead of the visitor's device clock, asks again when the tab becomes visible and just after the close time, and treats an unreachable answer as "not open", so it never advertises a rate it can't confirm.
+- **$99 vs $149 is clear.** While open, Featured shows **$99/mo** with "Standard price $149/mo" under it and "Founding rate. Join by March 31, 2027 (Pacific Time) and keep $99/mo while you stay subscribed." After the close only $149 remains. Premium stays $249, Free stays free.
+- **Removed:** "Limited spots per category per city" and "Premium spots are limited…" (no limit exists in code); the two Premium placement cards (RC2); "Get to the top of your category" is now "Stand out in Discover."; the hero's "travelers planning a trip to your city", the heading "In front of owners at the moment they need you", and the page description's "planning trips" (they implied placements that are not built).
+- **Every remaining plan bullet checked against code:** Featured "shown ahead of free listings, labeled Featured and Sponsored" (`rankBusinesses`, `SponsorTag`); Premium "Everything in Featured" and "Premium partner badge" (`SponsorTag`). Premium is also sorted ahead of Featured in code but that is deliberately not advertised.
+- **Not claimed:** a stored founding-rate record. Commitments to existing founding businesses depend on the team's own list until the separate proposal is approved.
+- Tests: `lib/discover.test.mjs`, 16 cases, pure functions plus text scans of source files. The dashboard hook's timers, the rendered page and the route inside Next are UNRUN.
+Ready for review.
+
 ### 2026-12-31 (morning PT): Founding partner offer extended to March 31, 2027 (release candidate, source only)
 **Nima's decision:** extend the $99/mo Featured founding offer through March 31, 2027 (Pacific Time). Branch `claude/f7-founding-offer-20261231`, from main 6cf7509. Nothing pushed, built, deployed or published. No price, billing or business record changed.
 

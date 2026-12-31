@@ -3,14 +3,14 @@ import Icon from "../../components/Icon";
 import BusinessCard from "../../components/discover/BusinessCard";
 import { Wordmark } from "../../components/Logo";
 import { tokens, font } from "../../lib/theme";
-import { CHECKED_LINE, plansFor, foundingOfferOpen } from "../../lib/discover";
+import { CHECKED_LINE, offerSnapshot } from "../../lib/discover";
 
 // The founding offer closes at a Pacific Time date, so this page is produced on every request. A cached copy could otherwise show an ended offer.
 export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "For businesses: get discovered by pet owners",
-  description: "List your pet business on PetPassGo for free. Featured and Premium placements put you in front of pet owners planning trips and caring for their pets.",
+  description: "List your pet business on PetPassGo for free. Featured and Premium listings are shown ahead of free listings in Discover and are always labeled as sponsored.",
   alternates: { canonical: "/business" },
   openGraph: { title: "Grow your pet business with PetPassGo", url: "/business" },
 };
@@ -52,6 +52,8 @@ function MiniRow({ icon, title, sub, tag, tagDark }) {
 }
 
 export default function BusinessLanding() {
+  // One decision about the offer for this whole page, so the badge, the price and the note can never disagree.
+  const offer = offerSnapshot(new Date());
   return (
     <div style={{ background: tokens.sky, minHeight: "100vh" }}>
       <SiteHeader />
@@ -61,7 +63,7 @@ export default function BusinessLanding() {
           <div>
             <Eyebrow light>FOR BUSINESSES</Eyebrow>
             <h1 style={{ fontFamily: D, color: "#fff", lineHeight: 1.04 }} className="text-[38px] md:text-[58px] font-bold mt-3">Grow your pet business with PetPassGo.</h1>
-            <p style={{ fontFamily: B, fontSize: 19, color: "rgba(255,255,255,.82)", lineHeight: 1.55 }} className="mt-4 max-w-[36rem]">Get discovered by pet owners looking for vets, groomers, sitters, trainers, products and pet-friendly places, including travelers planning a trip to your city.</p>
+            <p style={{ fontFamily: B, fontSize: 19, color: "rgba(255,255,255,.82)", lineHeight: 1.55 }} className="mt-4 max-w-[36rem]">Get discovered by pet owners searching for vets, groomers, sitters, trainers, products and pet-friendly places in your city.</p>
             <div className="flex flex-wrap gap-3 mt-7">
               <a href="/business/listing" className="rounded-full px-7 py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 700, fontSize: 16.5, textDecoration: "none" }}>Create your free listing</a>
               <a href="#plans" className="rounded-full px-7 py-3.5" style={{ background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.35)", color: "#fff", fontFamily: B, fontWeight: 700, fontSize: 16.5, textDecoration: "none" }}>See plans</a>
@@ -77,7 +79,7 @@ export default function BusinessLanding() {
 
       <section className="max-w-[1180px] mx-auto px-4 sm:px-6 md:px-10 py-14 md:py-20">
         <Eyebrow>WHERE YOU SHOW UP</Eyebrow>
-        <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2 max-w-[44rem]">In front of owners at the moment they need you.</h2>
+        <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2 max-w-[44rem]">Found by owners searching your city.</h2>
         <p style={{ fontFamily: B, fontSize: 15, color: tokens.muted }} className="mt-2">The businesses below are made-up examples to show the layout.</p>
         <div className="grid gap-5 md:grid-cols-2 mt-8">
           <Where icon="search" title="Discover search" body="Owners search by city and category. Every listing, free or paid, appears here.">
@@ -97,13 +99,14 @@ export default function BusinessLanding() {
           <Eyebrow>PLANS</Eyebrow>
           <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2">Start free. Upgrade when you&apos;re ready.</h2>
           <div className="grid gap-5 lg:grid-cols-3 mt-8">
-            {plansFor().map((p) => {
+            {offer.plans.map((p) => {
               const hi = p.id === "featured";
               return (
                 <div key={p.id} className="rounded-3xl p-6 md:p-7 flex flex-col relative" style={{ background: hi ? tokens.navy : tokens.sky, color: hi ? "#fff" : tokens.ink, border: hi ? "none" : `1px solid ${tokens.line}` }}>
-                  {hi && foundingOfferOpen() && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate $99/mo</span>}
+                  {hi && offer.open && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate</span>}
                   <div style={{ fontFamily: D, fontSize: 24, fontWeight: 800, color: hi ? "#fff" : tokens.navy }}>{p.name}</div>
                   <div className="flex items-baseline gap-1 mt-2"><span style={{ fontFamily: D, fontSize: 44, fontWeight: 800, color: hi ? tokens.gold : tokens.navy }}>{p.price}</span>{p.per && <span style={{ fontFamily: B, fontSize: 16, opacity: 0.75 }}>{p.per}</span>}</div>
+                  {p.standard && <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8 }} className="mt-0.5" data-testid="standard-price">Standard price {p.standard}/mo</div>}
                   <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8, lineHeight: 1.45 }} className="mt-1 min-h-[2.9em]">{p.note}</div>
                   <ul className="mt-5 flex flex-col gap-2.5 flex-1">
                     {p.points.map((x) => <li key={x} className="flex gap-2.5" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.45 }}><span className="mt-0.5 shrink-0" style={{ color: hi ? tokens.gold : tokens.green }}><Icon name="check" size={17} /></span>{x}</li>)}
@@ -118,7 +121,7 @@ export default function BusinessLanding() {
             })}
           </div>
           <p style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted, lineHeight: 1.55 }} className="mt-6">
-            Business plans are separate from PetPassGo&apos;s plans for pet owners. Featured and Premium are monthly and you can cancel any time. Premium spots are limited in each category and city.
+            Business plans are separate from PetPassGo&apos;s plans for pet owners. Featured and Premium are monthly and you can cancel any time.
           </p>
         </div>
       </section>

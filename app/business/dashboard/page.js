@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteHeader from "../../../components/SiteHeader";
 import BusinessAuth, { useBusinessUser } from "../../../components/discover/BusinessAuth";
 import { Cover } from "../../../components/discover/BusinessCard";
 import Icon from "../../../components/Icon";
 import { supabase } from "../../../lib/supabaseClient";
 import { tokens, font } from "../../../lib/theme";
-import { CATEGORIES, PLANS, plansFor } from "../../../lib/discover";
+import { CATEGORIES, PLANS, plansWithOffer, nextOfferCheckDelay, OFFER_POLL_MS } from "../../../lib/discover";
 
 const STATUS = {
   draft: { label: "Draft", bg: tokens.sky, color: tokens.muted, text: "Not sent for review yet." },
@@ -16,7 +16,37 @@ const STATUS = {
   rejected: { label: "Not approved", bg: "#FFF1EE", color: "#B4321C", text: "This listing wasn't approved." },
 };
 
+// Whether the founding offer is open, as decided by the SERVER in Pacific Time (/api/business-offer), never by this device's clock.
+// null = not known yet (the upgrade section waits). If the server can't be reached the offer counts as NOT open, so the page
+// never advertises a rate it can't confirm. It asks again when the tab becomes visible and shortly after the close time, so a
+// dashboard left open across the cutoff stops showing the offer within a few seconds of it.
+function useFoundingOffer() {
+  const [open, setOpen] = useState(null);
+  const seq = useRef(0);
+  useEffect(() => {
+    let live = true, timer = null;
+    async function check() {
+      const mine = ++seq.current;
+      let next = false, delay = OFFER_POLL_MS;
+      try {
+        const r = await fetch("/api/business-offer", { cache: "no-store" });
+        if (r.ok) { const j = await r.json(); next = j?.open === true; delay = nextOfferCheckDelay(j?.msUntilClose); }
+      } catch { /* fail closed: no founding wording */ }
+      if (!live || mine !== seq.current) return;
+      setOpen(next);
+      clearTimeout(timer);
+      timer = setTimeout(check, delay);
+    }
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    check();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
+  return open;
+}
+
 export default function BusinessDashboard() {
+  const offerOpen = useFoundingOffer();
   const user = useBusinessUser();
   const [list, setList] = useState(null);
 
@@ -77,20 +107,21 @@ export default function BusinessDashboard() {
           })}
         </div>
 
-        <section className="rounded-3xl p-6 md:p-8 mt-8" style={{ background: tokens.navy, color: "#fff" }}>
+        {offerOpen !== null && <section className="rounded-3xl p-6 md:p-8 mt-8" style={{ background: tokens.navy, color: "#fff" }}>
           <div style={{ fontFamily: font.body, fontSize: 13, fontWeight: 800, letterSpacing: "0.16em", color: tokens.gold }}>GROW WITH FEATURED</div>
-          <div style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.15 }} className="mt-2">Get to the top of your category.</div>
+          <div style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.15 }} className="mt-2">Stand out in Discover.</div>
           <div className="grid md:grid-cols-2 gap-4 mt-5">
-            {plansFor().filter((p) => p.id !== "free").map((p) => (
+            {plansWithOffer(offerOpen).filter((p) => p.id !== "free").map((p) => (
               <div key={p.id} className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.16)" }}>
                 <div className="flex items-baseline justify-between gap-2"><span style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>{p.name}</span><span style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, color: tokens.gold }}>{p.price}<span style={{ fontSize: 14, opacity: 0.75 }}>{p.per}</span></span></div>
-                <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-1">{p.note}</div>
+                {p.standard && <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-0.5">Standard price {p.standard}/mo</div>}
+                {p.note && <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-1">{p.note}</div>}
                 <ul className="mt-3 flex flex-col gap-1.5">{p.points.slice(1, 4).map((x) => <li key={x} className="flex gap-2" style={{ fontFamily: font.body, fontSize: 14.5 }}><span style={{ color: tokens.gold }}><Icon name="check" size={15} /></span>{x}</li>)}</ul>
               </div>
             ))}
           </div>
           <p style={{ fontFamily: font.body, fontSize: 14.5, opacity: 0.8 }} className="mt-5">Want Featured or Premium? <a href="/contact" style={{ color: "inherit", textDecoration: "underline" }}>Ask us about upgrading</a>. Your listing stays exactly as it is.</p>
-        </section>
+        </section>}
       </main>
     </div>
   );
