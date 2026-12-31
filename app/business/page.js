@@ -3,7 +3,10 @@ import Icon from "../../components/Icon";
 import BusinessCard from "../../components/discover/BusinessCard";
 import { Wordmark } from "../../components/Logo";
 import { tokens, font } from "../../lib/theme";
-import { PLANS, CHECKED_LINE } from "../../lib/discover";
+import { CHECKED_LINE, plansFor, foundingOfferOpen } from "../../lib/discover";
+
+// The founding offer closes at a Pacific Time date, so this page is produced on every request. A cached copy could otherwise show an ended offer.
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "For businesses: get discovered by pet owners",
@@ -80,8 +83,8 @@ export default function BusinessLanding() {
           <Where icon="search" title="Discover search" body="Owners search by city and category. Every listing, free or paid, appears here.">
             <div className="w-full flex flex-col gap-2"><MiniRow icon="scissors" title="Suds & Tails Grooming" sub="Austin, TX" tag="Featured" /><MiniRow icon="scissors" title="Example Grooming Co." sub="Austin, TX" /></div>
           </Where>
-          <Where icon="award" title="Featured placement" body="Top of your category in your city, labeled Featured, with Book and Call buttons.">
-            <div className="w-full flex flex-col gap-2"><MiniRow icon="stethoscope" title="Harbor Animal Clinic" sub="Book · Call · Directions" tag="Featured" /></div>
+          <Where icon="award" title="Featured placement" body="Shown ahead of free listings in Discover results, labeled Featured and Sponsored.">
+            <div className="w-full flex flex-col gap-2"><MiniRow icon="stethoscope" title="Harbor Animal Clinic" sub="Austin, TX" tag="Featured" /></div>
           </Where>
           <Where icon="plane" title="Inside Travel Passes" body="Premium partners are suggested to travelers flying into their city, inside their trip checklist.">
             <div className="w-full rounded-2xl p-3" style={{ background: tokens.navy }}>
@@ -103,11 +106,11 @@ export default function BusinessLanding() {
           <Eyebrow>PLANS</Eyebrow>
           <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2">Start free. Upgrade when you&apos;re ready.</h2>
           <div className="grid gap-5 lg:grid-cols-3 mt-8">
-            {PLANS.map((p) => {
+            {plansFor().map((p) => {
               const hi = p.id === "featured";
               return (
                 <div key={p.id} className="rounded-3xl p-6 md:p-7 flex flex-col relative" style={{ background: hi ? tokens.navy : tokens.sky, color: hi ? "#fff" : tokens.ink, border: hi ? "none" : `1px solid ${tokens.line}` }}>
-                  {hi && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate $99/mo</span>}
+                  {hi && foundingOfferOpen() && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate $99/mo</span>}
                   <div style={{ fontFamily: D, fontSize: 24, fontWeight: 800, color: hi ? "#fff" : tokens.navy }}>{p.name}</div>
                   <div className="flex items-baseline gap-1 mt-2"><span style={{ fontFamily: D, fontSize: 44, fontWeight: 800, color: hi ? tokens.gold : tokens.navy }}>{p.price}</span>{p.per && <span style={{ fontFamily: B, fontSize: 16, opacity: 0.75 }}>{p.per}</span>}</div>
                   <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8, lineHeight: 1.45 }} className="mt-1 min-h-[2.9em]">{p.note}</div>

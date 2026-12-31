@@ -24,6 +24,17 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (morning PT): Founding partner offer extended to March 31, 2027 (release candidate, source only)
+**Nima's decision:** extend the $99/mo Featured founding offer through March 31, 2027 (Pacific Time). Branch `claude/f7-founding-offer-20261231`, from main 6cf7509. Nothing pushed, built, deployed or published. No price, billing or business record changed.
+
+**What changes (3 files + 1 test file, unrun):**
+- `lib/discover.js`: one offer definition (`FOUNDING_OFFER_LAST_DAY = "2027-03-31"`, compared with today's date in Pacific Time; open through the end of that day, closed from 00:00 on April 1 Pacific) and `plansFor()`, which drops the founding wording after the cutoff.
+- `app/business/page.js` and `app/business/dashboard/page.js` both read `plansFor()`. The public page is rendered on every request (`force-dynamic`) so a cached copy can't show an ended offer. The dashboard decides in the browser, so it follows the visitor's device clock.
+- Featured card, checked against the code: removed "A member offer for PetPassGo owners" (not built), "No competitor ads on your page" (no ad system exists) and "Book, Call and Directions buttons" (every listing gets them, free included). "Top of your category in your city" became "Shown ahead of free listings in Discover, labeled Featured and Sponsored" (what `rankBusinesses` does; Premium sorts above Featured). Same fix in the "Featured placement" card.
+- Not changed, flagged for Nima: the page's "Inside Travel Passes" and "Pet Vault care tips" cards describe Premium suggestions that I found no code for. Premium's "Limited spots per category per city" has no limit in code (admin sets plans by hand). The code has no stored founding-rate field; existing founding commitments depend on the list Nima holds.
+
+**To check:** /business and /business/dashboard show "join by March 31, 2027 (Pacific Time)" and the gold badge; Featured shows two lines only; $149 and $249 unchanged. After 00:00 Pacific on April 1, 2027 the badge and note are gone. Cutoff checked with two independent tools (Intl and Python zoneinfo): 23:59:59 PDT March 31 is open, 00:00:00 PDT April 1 is closed. Tests in `lib/discover.test.mjs` are written and **have not been run**. Ready for review.
+
 ### 2026-12-04 (about 2:25am PT): Mexico signature wording, Nima's decision (small fix)
 **Nima's decision (Dec 4, 2:17am):** use "blue ink". The government form asks for ink in a different color from the printout; printouts are black, so blue is the simple, true instruction. Sisqo's two additions are in.
 

@@ -6,7 +6,7 @@ import { Cover } from "../../../components/discover/BusinessCard";
 import Icon from "../../../components/Icon";
 import { supabase } from "../../../lib/supabaseClient";
 import { tokens, font } from "../../../lib/theme";
-import { CATEGORIES, PLANS } from "../../../lib/discover";
+import { CATEGORIES, PLANS, plansFor } from "../../../lib/discover";
 
 const STATUS = {
   draft: { label: "Draft", bg: tokens.sky, color: tokens.muted, text: "Not sent for review yet." },
@@ -81,7 +81,7 @@ export default function BusinessDashboard() {
           <div style={{ fontFamily: font.body, fontSize: 13, fontWeight: 800, letterSpacing: "0.16em", color: tokens.gold }}>GROW WITH FEATURED</div>
           <div style={{ fontFamily: font.display, fontSize: 26, fontWeight: 800, lineHeight: 1.15 }} className="mt-2">Get to the top of your category.</div>
           <div className="grid md:grid-cols-2 gap-4 mt-5">
-            {PLANS.filter((p) => p.id !== "free").map((p) => (
+            {plansFor().filter((p) => p.id !== "free").map((p) => (
               <div key={p.id} className="rounded-2xl p-5" style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.16)" }}>
                 <div className="flex items-baseline justify-between gap-2"><span style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>{p.name}</span><span style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, color: tokens.gold }}>{p.price}<span style={{ fontSize: 14, opacity: 0.75 }}>{p.per}</span></span></div>
                 <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-1">{p.note}</div>
