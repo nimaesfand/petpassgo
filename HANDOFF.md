@@ -24,6 +24,15 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (after Assignment 004): F-7 founding offer, publication candidate 6 = candidate 5 + the supported framework (local, independent of the Vault branch)
+Candidate 5 `a3f01f4` is left as it was. Prices, the March 31, 2027 Pacific deadline and founding commitments are unchanged. No billing, business records or database.
+- **Framework:** Next.js 14.2.5 (no longer supported) to 16.5.3, React 18.3.1 to 19.3.1, both pinned exactly. It is one separate commit, the same change as branch `claude/next16-20261231`. Code changes: pages and routes now wait for their address values, and three browser-only widgets moved into `components/BrowserOnly.js`.
+- **Compared with the live version:** both were built and started in production mode. 39 pages and 21 routes gave the same text, titles, links and status. Differences: two caching headers, and resized pictures are kept 4 hours instead of 1 minute.
+- **Production check of this candidate** from an untouched copy: page, route and dashboard, plus the close itself. With the server's clock moved, the server's page, an open page, the route and the dashboard all changed at the deadline.
+- **Before publishing:** the Vercel project must use Node 20.9 or newer. The framework says `middleware.js` will be renamed `proxy.js` one day; it still works and was left alone, because the new name also changes where it runs.
+- **Known, older than this work:** the check-in page's live clock shows the server's hour for a moment. Fixed on the Vault branch only.
+Ready for review. Publication needs Nima's separate decision.
+
 ### 2026-12-31 (Assignment 004, next steps): F-7 founding offer, publication candidate 5 (local, independent of the Vault branch)
 Builds on candidate 4 `0f7147c`, which is left as it was. Prices, the March 31, 2027 Pacific deadline and founding commitments are unchanged. No billing, business records or database.
 - **Corrected:** the offer printed in the page used to get a fresh minute when the page's code started, however old the page was. It now keeps its real age: a page that loads slowly gets only what is left of its minute, and a copy the browser kept shows $149 until the server confirms the offer.
