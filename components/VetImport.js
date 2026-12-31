@@ -28,7 +28,7 @@ export default function VetImport({ pet, userId, onSaved }) {
     const { data: s } = await supabase.auth.getSession();
     const r = await fetch("/api/vet-import", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ pet_id: pet.id, file_path: filePath }) }).catch(() => null);
     const j = r ? await r.json().catch(() => ({})) : {};
-    if (!r?.ok) { setPhase("idle"); setErr(j.error || "We kept the original paper. We could not fill in the details this time. You can add them by hand."); return; }
+    if (!r?.ok) { setPhase("idle"); setErr(j.error || "We kept the photo you sent. We could not read the paper this time. You can add the fields by hand."); return; }
     const x = j.extraction || {};
     setF({
       pet_name: x.pet_name || "", microchip_number: x.microchip_number || "", chip_brand: x.chip_brand || "",
@@ -43,10 +43,10 @@ export default function VetImport({ pet, userId, onSaved }) {
   async function confirm() {
     if (!f) return; setPhase("saving"); setErr("");
     const petPatch = {};
-    if (f.microchip_number.trim()) petPatch.microchip_number = f.microchip_number.trim();
-    if (f.chip_brand.trim()) petPatch.chip_brand = f.chip_brand.trim();
-    if (f.vet_name.trim()) petPatch.vet_name = f.vet_name.trim();
-    if (f.vet_phone.trim()) petPatch.vet_phone = f.vet_phone.trim();
+    if (f.microchip_number.trim() && !pet.microchip_number) petPatch.microchip_number = f.microchip_number.trim();
+    if (f.chip_brand.trim() && !pet.chip_brand) petPatch.chip_brand = f.chip_brand.trim();
+    if (f.vet_name.trim() && !pet.vet_name) petPatch.vet_name = f.vet_name.trim();
+    if (f.vet_phone.trim() && !pet.vet_phone) petPatch.vet_phone = f.vet_phone.trim();
     const jobs = [];
     if (Object.keys(petPatch).length) jobs.push(supabase.from("pets").update(petPatch).eq("id", pet.id).eq("user_id", userId));
     const recs = [
@@ -79,8 +79,8 @@ export default function VetImport({ pet, userId, onSaved }) {
 
   return (
     <section id="vet-import" style={{ borderTop: `1px solid ${tokens.line}`, paddingTop: 16, marginTop: 16 }} aria-label="Smart vet paperwork import">
-      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Scan your records and fill in the details</div>
-      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>Snap or choose a photo. We keep the original paper and fill in the names and dates. The same happens with other paperwork you send in.</p>
+      <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }}>Scan your records</div>
+      <p className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink, lineHeight: 1.45 }}>Snap or choose a photo. We keep the photo you sent. We use what is on that paper to fill in matching fields, such as vaccine names and dates. We do not overwrite details you already typed yourself.</p>
       {phase !== "review" && phase !== "done" && (
         <label className="inline-block mt-3 rounded-full px-5 py-2.5 cursor-pointer" style={{ background: tokens.navy, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 14.5, opacity: phase === "reading" ? 0.6 : 1 }}>
           {phase === "reading" ? "Reading your paperwork…" : "Snap or choose a photo"}
@@ -89,7 +89,7 @@ export default function VetImport({ pet, userId, onSaved }) {
       )}
       {phase === "reading" && <div style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }} className="mt-2">This can take a few seconds…</div>}
       {err && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5, color: tokens.ink }}>{err}{path && phase === "idle" && <div className="mt-2 flex gap-2 flex-wrap"><button onClick={async () => { await supabase.from("documents").insert({ user_id: userId, pet_id: pet.id, document_type: "Vet paperwork", file_url: path }); setPhase("done"); onSaved?.(); }} style={{ ...btn, background: tokens.navy, color: "#fff", border: "none", padding: "6px 12px", fontSize: 13 }}>Keep this paper on file</button><button onClick={discard} style={{ ...btn, background: "#fff", color: tokens.stamp, border: `2px solid ${tokens.stamp}`, padding: "6px 12px", fontSize: 13 }}>Remove uploaded file</button></div>}</div>}
-      {phase === "done" && <div className="rounded-xl p-3 mt-3" style={{ background: "#EAF6EE", fontFamily: font.body, fontSize: 14.5 }}>Saved. The original paper is on file, and the names and dates are filled in.</div>}
+      {phase === "done" && <div className="rounded-xl p-3 mt-3" style={{ background: "#EAF6EE", fontFamily: font.body, fontSize: 14.5 }}>Saved. The photo is in Documents on file. Empty fields were filled from the paper. Details you already typed were left as they were.</div>}
       {phase === "review" && f && (
         <div className="rounded-xl p-4 mt-3" style={{ background: tokens.paper, border: `1.5px solid ${tokens.gold}` }}>
           <div style={{ fontFamily: font.display, fontSize: 17, fontWeight: 700, color: tokens.navy }}>Check what we read — edit anything</div>

@@ -24,6 +24,30 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (about 4:10pm PT): Nima's fifth practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, Wallet, or a new vet-network product.
+
+**What changed**
+1. Empty dog, cat, and other pictures are clean pet profile pictures, not person silhouettes.
+2. Next visit keeps the yellow-gold look.
+3. Scan your records says we keep the photo, fill empty fields from the paper, and do not overwrite details already typed.
+4. Logging a weight updates the passport weight and says so.
+5. Papers on file is now Documents on file. Scanned photos land there.
+6. The lost flyer has a bigger Please help and a clearer Lost dog heading.
+7. Share shows a compact send-and-receive visual, with the two sides aligned.
+8. Look up the chip registry opens the AAHA chip search, where a chip number can be entered.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a pet, not a person. Switch to Cat and check that one too.
+2. Records, Weight log: log a new weight. The history should stay, the passport weight should change, and the page should say the passport weight was updated.
+3. Scan your records: the wording should say we keep the photo and fill empty fields only.
+4. Documents on file should hold the scanned photo.
+5. Lost: Please help should be bigger, and Lost dog should look cleaner.
+6. Share: the two sides should line up, with a clean send-and-receive picture.
+7. Microchip: Look up the chip registry should open a page where a chip number can be entered.
+
+Ready for testing.
+
 ### 2026-12-30 (about 3:20pm PT): Nima's fourth practice-copy notes
 Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet. The vet date-check stays until he says to remove it.
 

@@ -25,11 +25,13 @@ export default function LostFlyerSheet({ name, kind = "PET", breed, color, sex, 
   const petName = name || "this pet";
   const lostKind = String(kind || "PET").toUpperCase();
   return (
-    <article className="ppg-print-sheet mx-auto min-w-0" style={{ width: "8.5in", minHeight: compact ? "11in" : "11in", maxWidth: "100%", overflow: "hidden", color: tokens.ink, fontFamily: font.body, background: CREAM, borderRadius: compact ? 0 : 18, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", display: "flex", flexDirection: "column" }}>
-      <div style={{ background: NAVY, color: "#fff", padding: compact ? "28px 28px 22px" : "26px 28px 20px", textAlign: "center" }}>
-        <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13, letterSpacing: "0.22em", color: "#F2B84B" }}>PLEASE HELP</div>
-        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: compact ? 64 : 58, lineHeight: 0.95, marginTop: 8, letterSpacing: "-0.03em" }}>LOST {lostKind}</div>
-        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 28, marginTop: 8 }}>{petName}</div>
+    <article className="ppg-print-sheet mx-auto min-w-0" style={{ width: "8.5in", minHeight: "11in", maxWidth: "100%", overflow: "hidden", color: tokens.ink, fontFamily: font.body, background: CREAM, borderRadius: compact ? 0 : 18, WebkitPrintColorAdjust: "exact", printColorAdjust: "exact", display: "flex", flexDirection: "column" }}>
+      <div style={{ background: NAVY, color: "#fff", padding: compact ? "26px 28px 22px" : "28px 32px 24px", textAlign: "center" }}>
+        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: compact ? 28 : 26, letterSpacing: "0.18em", color: "#F2B84B" }}>PLEASE HELP</div>
+        <div style={{ height: 3, width: 88, margin: "12px auto 0", background: "#F2B84B", borderRadius: 99 }} />
+        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: compact ? 72 : 64, lineHeight: 0.92, marginTop: 12, letterSpacing: "-0.04em" }}>LOST</div>
+        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: compact ? 34 : 30, lineHeight: 1, marginTop: 4, letterSpacing: "0.16em", color: "#F2B84B" }}>{lostKind}</div>
+        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 30, marginTop: 10 }}>{petName}</div>
       </div>
       <div style={{ padding: "22px 28px 18px", flex: 1, display: "flex", flexDirection: "column" }}>
         <div className="mx-auto overflow-hidden" style={{ width: compact ? "4.1in" : "3.8in", maxWidth: "78%", aspectRatio: "1 / 1", background: "#fff", border: "10px solid #fff", borderRadius: 28, boxShadow: "0 0 0 4px #F2B84B, 0 16px 28px rgba(20,33,61,.16)" }}>

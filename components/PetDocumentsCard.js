@@ -127,7 +127,7 @@ export default function PetDocumentsCard({ pet, userId, onChange, title, listOnl
   return (
     <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip ppg-paper">
       {docs.length ? <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">{`${docs.length} on file`}</h3> : (
-        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title={listOnly ? "Papers on file" : "Keep a paper"} text={listOnly ? "When you scan your records, the original paper stays here so you can show it or send it." : "Store the PDF or photo itself, so you can show it or send it."} /></div>
+        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title={listOnly ? "Documents on file" : "Keep a paper"} text={listOnly ? "When you scan your records, the photo you sent stays here so you can show it or send it." : "Store the PDF or photo itself, so you can show it or send it."} /></div>
       )}
       <div className="grid gap-3 min-w-0">
         {docs.map((doc) => {

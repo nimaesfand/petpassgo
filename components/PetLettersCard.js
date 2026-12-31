@@ -197,7 +197,7 @@ export default function PetLettersCard({ pet, userId }) {
           <span className="flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 48, height: 48, background: tokens.navy, color: "#fff", fontSize: 28, fontWeight: 700, lineHeight: 1 }} aria-hidden="true">+</span>
           <span className="min-w-0">
             <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Add a housing or travel letter</span>
-            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>Snap or choose a photo. We keep the original and fill in the details.</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>Snap or choose a photo. We keep the photo and fill in empty fields from the letter.</span>
           </span>
           <input aria-label="Letter file" type="file" accept={DOC_ACCEPT} className="ppg-hp" onChange={(e) => { const x = e.target.files?.[0]; e.target.value = ""; if (x) pick(x); }} />
         </label>

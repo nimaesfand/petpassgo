@@ -150,6 +150,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const [newValue, setNewValue] = useState("");
   const [newDate, setNewDate] = useState(new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
+  const [weightMsg, setWeightMsg] = useState("");
 
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
@@ -359,7 +360,9 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     if (!error) {
       setNewValue("");
       setShowAddForm(false);
+      setWeightMsg("Saved. The passport weight was updated.");
       loadMeasurements();
+      onPhotoUpdated();
       pingSaved();
     }
   }
@@ -460,7 +463,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
           </div>
           <ComingUpCard pet={pet} userId={userId} health={healthRows} onSaved={onPhotoUpdated} />
           <VetConnectCard pet={pet} />
-          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan your records" hint="Snap or choose a photo. We keep the original and fill in the details.">
+          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan your records" hint="We keep the photo and fill in empty fields from the paper.">
             <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
           </Fold>
           <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.vet_name || pet.allergies || pet.food || "Clinic, allergies, food, and meals"}>
@@ -492,6 +495,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <input type="date" aria-label="Date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={field} className="rounded-lg px-3 py-2 outline-none w-full min-w-0" />
               <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Log"}</button>
             </form>
+            {weightMsg ? <p role="status" className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, fontWeight: 700, color: tokens.green }}>{weightMsg}</p> : null}
           
           </Fold>
           <Fold id={`chip-${pet.id}`} icon="tag" color={th("health").color} soft={th("health").soft} title="Microchip" hint={pet.microchip_number ? `•••• ${String(pet.microchip_number).replace(/[^0-9A-Za-z]/g, "").slice(-4)}` : "Not added yet"}>
@@ -518,23 +522,29 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
                 <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Share records</button>
                 <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Send to a new vet</button>
               </div>
-              <div className="ppg-share-flow relative grid gap-3 sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-stretch mt-2" style={{ flex: 1 }}>
-                <div className="ppg-share-card rounded-2xl p-4 flex flex-col justify-center" style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", minHeight: 196 }}>
+              <div className="ppg-share-flow relative grid gap-3 sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-stretch mt-2">
+                <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", minHeight: 220 }}>
                   <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }}>YOU SEND</div>
-                  <div className="mt-2" style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>To a new vet</div>
-                  <ul className="mt-2 grid gap-1" style={{ fontFamily: font.body, fontSize: 15, lineHeight: 1.4, paddingLeft: 18 }}>
-                    <li>{pet.name}&apos;s vaccine dates</li>
-                    <li>Rabies and other papers you picked</li>
-                    <li>A one-page summary</li>
-                  </ul>
+                  <div className="mt-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.2)" }}>
+                    <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: tokens.gold }}>RECORDS PACKET</div>
+                    <div className="mt-2" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800 }}>{pet.name}&apos;s papers</div>
+                    <div className="mt-2 grid gap-1.5">
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>Vaccine dates</div>
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>Rabies and other papers</div>
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>One-page summary</div>
+                    </div>
+                  </div>
                 </div>
                 <div className="ppg-share-arrow hidden sm:flex items-center justify-center" aria-hidden="true">
                   <span className="ppg-share-packet">→</span>
                 </div>
-                <div className="ppg-share-card rounded-2xl p-4 flex flex-col justify-center" style={{ background: "#fff", color: tokens.navy, minHeight: 196 }}>
+                <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "#fff", color: tokens.navy, minHeight: 220 }}>
                   <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>THE VET RECEIVES</div>
-                  <div className="mt-2" style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>An email with the files</div>
-                  <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15, lineHeight: 1.45, color: tokens.ink }}>They open the summary and the papers. You get a copy too. Nothing is posted in public.</p>
+                  <div className="mt-3 rounded-xl p-3" style={{ background: "#F7F1E4", border: "1px solid #E6DCC6" }}>
+                    <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: tokens.primary }}>EMAIL WITH THE FILES</div>
+                    <div className="mt-2" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800 }}>Ready to open</div>
+                    <p className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.ink }}>The vet opens the summary and the papers. You get a copy too. Nothing is posted in public.</p>
+                  </div>
                 </div>
               </div>
               <div className="relative mt-auto"><RecentShares pet={pet} refreshKey={shareKey} /></div>
