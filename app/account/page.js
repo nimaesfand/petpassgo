@@ -587,7 +587,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         {askRemove ? (
           <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `1.5px solid ${tokens.line}`, background: "#fff" }}>
             <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-2">Remove {pet.name}&apos;s profile? This can&apos;t be undone.</div>
-            <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted, lineHeight: 1.45 }}>Pet Vault stays on your account. Use this for a duplicate, a pet added by mistake, or a pet who has died.</p>
+            <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted, lineHeight: 1.45 }}>This deletes {pet.name}&apos;s passport, records and documents, and any printed QR tag for {pet.name} will no longer open their page. Your Pet Vault membership stays on your account. Use this for a duplicate, a pet added by mistake, or a pet who has died.</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" onClick={async () => {
                 const { data: docs } = await supabase.from("documents").select("file_url").eq("pet_id", pet.id).eq("user_id", userId);

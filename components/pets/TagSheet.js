@@ -167,7 +167,7 @@ export default function TagSheet({ pet, photoUrl }) {
       </div>
       <div className="ppg-no-print" style={{ maxWidth: 820, margin: "0 auto", padding: "20px 16px 8px" }}>
         <h1 style={{ fontFamily: font.display, fontSize: 30, fontWeight: 800, color: tokens.navy }}>{pet.name}'s QR tags</h1>
-        <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, marginTop: 4 }}>One sheet: 8 collar tags in common store sizes, 2 carrier stickers and a fold-over wallet card.</p>
+        <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, marginTop: 4 }}>One sheet: 8 collar tags in common store sizes, 2 carrier stickers and a fold-over wallet card. Download gives you the 8 collar tags as a PDF. Print this page for the whole sheet.</p>
         <div className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5" style={{ background: "#FFF1E8", color: tokens.primary, fontFamily: font.body, fontSize: 14, fontWeight: 800 }}>Print these at home, then put one on their collar tag.</div>
         <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, margin: "12px 0 0", lineHeight: 1.5 }}>Regular paper and tape will not last on a dog tag. Print on waterproof sticker paper and stick it on, or slip a cut-out into a clear tag holder.</p>
         <ol style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, margin: "12px 0 0", paddingLeft: 20, lineHeight: 1.6, listStyle: "decimal" }}>

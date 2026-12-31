@@ -24,6 +24,22 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 8:15pm PT): Vault close-out: small fixes
+Practice copy only. Small-fix lane (wording and clear bugs). Nothing pushed or deployed.
+
+**What changed**
+1. Keyboard focus ring is now a solid orange outline with a white inner ring, so it shows on dark teal and navy panels (it was 33% orange and nearly invisible there). Covers links, buttons, inputs, selects, textareas, summaries and tabs.
+2. Remove pet panel now says what happens: it deletes the passport, records and documents, any printed QR tag stops opening the page, and the Pet Vault membership stays on the account. Checked against the database files: health records and share cards are deleted with the pet.
+3. The caption under the passport follows the flip: front says details and rabies date; back says scan code and contact details.
+4. Tag sheet intro no longer over-promises. The Download PDF has the 8 collar tags only; Print this page gives the whole sheet (stickers and wallet card). A fuller PDF is not built.
+
+**What to check**
+- Tab to Remove Benny on the dark panel: the ring is clearly visible. Open it: the new wording shows.
+- Flip the passport: the caption changes.
+- /account/tags?pet=pet-benny&practice=1: new intro line.
+
+Ready for testing.
+
 ### 2026-12-30 (about 7:45pm PT): Built from the plan: trip date check, Send proof line, motion
 Practice copy only. Nothing pushed or deployed. Nima said go ahead after the plan above, including adding Framer Motion.
 

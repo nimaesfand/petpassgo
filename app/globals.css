@@ -20,7 +20,7 @@ h1, h2, h3, h4 { font-family: var(--font-display), system-ui, sans-serif; letter
 .btn-primary { transition: background .15s ease, transform .15s ease; }
 .btn-primary:hover { background: #9A3412 !important; }
 .btn-primary:active { transform: translateY(1px); }
-a:focus-visible, button:focus-visible, input:focus-visible, .ppg-choice:focus-within { outline: 3px solid #C2410C55; outline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [role="tab"]:focus-visible, .ppg-choice:focus-within { outline: 3px solid #C2410C; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .ppg-cloud { animation: ppg-cloud-drift 32s ease-in-out infinite alternate; }
 @keyframes ppg-cloud-drift {
   from { transform: translate3d(0, 0, 0); }
