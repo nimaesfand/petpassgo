@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (next actions after Post-004): F-7 founding offer, publication candidate 7 (local, independent of the Vault branch)
+Candidate 6 `ec265c2` plus one change: `package.json` now names Node **22.x**, the version it was tested on, so the host can't pick a different one. No page, price, deadline or package version changed.
+- **Corrections to the candidate 6 entry below.** The page-by-page comparison was with the local `main` code, using made-up services, not with the website itself. In the deadline check an already-open public page changed about 0.4 seconds after the simulated close; that is what was seen, not a promise. The dashboard was opened after the close in that check.
+- **Release trap:** Vercel skips the build when the newest commit changes only `HANDOFF.md`, `CLAUDE.md` or `docs/`. This branch therefore ends on the Node change. Don't add a notes-only commit on top before publishing.
+- **Last production deployment on GitHub's record:** December 4, commit `56de806`. `main` differs from it only in this file.
+Ready for review. Publication needs Nima's separate decision.
+
 ### 2026-12-31 (after Assignment 004): F-7 founding offer, publication candidate 6 = candidate 5 + the supported framework (local, independent of the Vault branch)
 Candidate 5 `a3f01f4` is left as it was. Prices, the March 31, 2027 Pacific deadline and founding commitments are unchanged. No billing, business records or database.
 - **Framework:** Next.js 14.2.5 (no longer supported) to 16.5.3, React 18.3.1 to 19.3.1, both pinned exactly. It is one separate commit, the same change as branch `claude/next16-20261231`. Code changes: pages and routes now wait for their address values, and three browser-only widgets moved into `components/BrowserOnly.js`.
