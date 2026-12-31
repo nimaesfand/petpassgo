@@ -6,6 +6,7 @@ import BreedInput from "../BreedInput";
 import PhotoBooth from "./PhotoBooth";
 import { supabase } from "../../lib/supabaseClient";
 import { tokens, font } from "../../lib/theme";
+import { localISODate } from "../../lib/localDate";
 import { PASSPORT_FIELDS, filled } from "../../lib/petProfile";
 import { SECTION_THEME } from "../../lib/petSections";
 
@@ -14,7 +15,7 @@ const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens
 
 function Field({ k, pet, value, setValue }) {
   if (k === "breed") return <BreedInput aria-label="Breed" animal={pet.animal_type || "Dog"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Start typing, e.g. Dachshund" style={input} />;
-  if (k === "date_of_birth") return <input aria-label="Date of birth" type="date" value={value} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setValue(e.target.value)} style={input} />;
+  if (k === "date_of_birth") return <input aria-label="Date of birth" type="date" value={value} max={localISODate()} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "weight_lb") return <input aria-label="Weight in pounds" type="number" inputMode="decimal" step="0.1" min="0.1" placeholder="Weight in lb" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "emergency_contact_phone") return <input aria-label="Emergency contact phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone number" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "emergency_contact_name") return <input aria-label="Emergency contact name" autoComplete="name" placeholder="Who should someone call?" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;

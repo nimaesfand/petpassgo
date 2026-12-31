@@ -3,6 +3,7 @@
 import Icon from "../../components/Icon";
 import BreedInput from "../../components/BreedInput";
 import { telHref } from "../../lib/linkify";
+import { localISODate } from "../../lib/localDate";
 import { VAULT_NAME, VAULT_SUB, MEMBERSHIP_TERMS } from "../../lib/travelPassOffer";
 import TrustBadges from "../../components/TrustBadges";
 import React, { useEffect, useState } from "react";
@@ -35,7 +36,7 @@ import PetBasicsCard from "../../components/PetBasicsCard";
 import PetCareCard from "../../components/PetCareCard";
 import PetDocumentsCard from "../../components/PetDocumentsCard";
 import PetLettersCard from "../../components/PetLettersCard";
-import ShareRecordsSheet, { RecentShares } from "../../components/ShareRecordsSheet";
+import ShareRecordsSheet, { RecentShares, WHO } from "../../components/ShareRecordsSheet";
 import ComingUpCard, { LeaseRenewalCard } from "../../components/ComingUpCard";
 import PetNotices from "../../components/PetNotices";
 import VetConnectCard from "../../components/VetConnectCard";
@@ -148,7 +149,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const [showLog, setShowLog] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newValue, setNewValue] = useState("");
-  const [newDate, setNewDate] = useState(new Date().toISOString().slice(0, 10));
+  const [newDate, setNewDate] = useState(localISODate());
   const [saving, setSaving] = useState(false);
   const [weightMsg, setWeightMsg] = useState("");
 
@@ -492,7 +493,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
             )}
             <form onSubmit={handleAddWeight} className="grid gap-2 items-center min-w-0" style={{ gridTemplateColumns: "84px minmax(0,1fr) auto" }}>
               <input required type="number" step="0.1" placeholder="lbs" aria-label="Weight in pounds" value={newValue} onChange={(e) => setNewValue(e.target.value)} style={{ ...field, width: "100%" }} className="rounded-lg px-3 py-2 outline-none" />
-              <input type="date" aria-label="Date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={field} className="rounded-lg px-3 py-2 outline-none w-full min-w-0" />
+              <input type="date" aria-label="Date" value={newDate} max={localISODate()} onChange={(e) => setNewDate(e.target.value)} style={field} className="rounded-lg px-3 py-2 outline-none w-full min-w-0" />
               <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Log"}</button>
             </form>
             {weightMsg ? <p role="status" className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, fontWeight: 700, color: tokens.green }}>{weightMsg}</p> : null}
@@ -510,7 +511,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
         </>)}
 
         {section === "share" && (<>
-          <section className="rounded-3xl overflow-hidden min-w-0 flex flex-col" style={{ minHeight: "calc(100dvh - 240px)", background: `linear-gradient(160deg, ${th("share").deep} 0%, ${th("share").color} 100%)` }}>
+          <section className="rounded-3xl overflow-hidden min-w-0 flex flex-col" style={{ background: `linear-gradient(160deg, ${th("share").deep} 0%, ${th("share").color} 100%)` }}>
             <div className="relative overflow-hidden px-4 sm:px-6 py-6 flex flex-col gap-4" style={{ color: "#fff", flex: 1 }}>
               <span aria-hidden="true" className="ppg-foil-live" />
               <div className="relative min-w-0">
@@ -521,6 +522,14 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <div className="relative flex flex-col sm:flex-row gap-2">
                 <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Share records</button>
                 <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Send to a new vet</button>
+              </div>
+              <div className="relative">
+                <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }}>OR PICK WHO IT&apos;S FOR</div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {WHO.filter((w) => w !== "Vet").map((w) => (
+                    <button key={w} type="button" onClick={() => { setShareWho(w); setShareOpen(true); }} className="rounded-full px-4" style={{ minHeight: 40, background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.35)", fontFamily: font.body, fontSize: 14.5, fontWeight: 700, cursor: "pointer" }}>{w}</button>
+                  ))}
+                </div>
               </div>
               <div className="ppg-share-flow relative grid gap-3 sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-stretch mt-2">
                 <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", minHeight: 220 }}>
@@ -539,12 +548,22 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
                   <span className="ppg-share-packet">→</span>
                 </div>
                 <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "#fff", color: tokens.navy, minHeight: 220 }}>
-                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>THE VET RECEIVES</div>
-                  <div className="mt-3 rounded-xl p-3" style={{ background: "#F7F1E4", border: "1px solid #E6DCC6" }}>
-                    <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: tokens.primary }}>EMAIL WITH THE FILES</div>
-                    <div className="mt-2" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800 }}>Ready to open</div>
-                    <p className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.ink }}>The vet opens the summary and the papers. You get a copy too. Nothing is posted in public.</p>
+                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>THEY RECEIVE AN EMAIL</div>
+                  <div className="mt-3 rounded-xl overflow-hidden" style={{ background: "#fff", border: "1px solid #E6DCC6", boxShadow: "0 6px 18px rgba(20,33,61,.08)" }}>
+                    <div className="px-3 py-2" style={{ background: "#F7F1E4", borderBottom: "1px solid #E6DCC6" }}>
+                      <div style={{ fontFamily: font.body, fontSize: 12, color: tokens.muted }}>From <b style={{ color: tokens.navy }}>{String(pet.handler_name || "Your name").split(" ")[0]} via PetPassGo</b></div>
+                      <div style={{ fontFamily: font.display, fontSize: 15, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>{pet.name}&apos;s records from {pet.handler_name || "you"}</div>
+                    </div>
+                    <div className="px-3 py-3 grid gap-2">
+                      <div style={{ fontFamily: font.display, fontSize: 17, fontWeight: 800, color: tokens.navy }}>{pet.name}&apos;s records are attached</div>
+                      <p style={{ fontFamily: font.body, fontSize: 13.5, lineHeight: 1.45, color: tokens.ink }}>{pet.handler_name || "Your name"} sent you {pet.name}&apos;s records through PetPassGo. Everything is attached to this email.</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["One-page summary", "Vaccine papers"].map((f) => <span key={f} className="rounded-full px-2.5 py-1" style={{ background: tokens.sky, border: `1px solid ${tokens.line}`, fontFamily: font.body, fontSize: 12.5, fontWeight: 700, color: tokens.navy }}>📎 {f}</span>)}
+                      </div>
+                      <span className="rounded-full px-3 py-2 text-center" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontSize: 13.5, fontWeight: 800 }}>Got them? Tap to let them know</span>
+                    </div>
                   </div>
+                  <p className="mt-3" style={{ fontFamily: font.body, fontSize: 13.5, lineHeight: 1.45, color: tokens.ink }}>An example of the email. You get a copy too. Nothing is posted in public.</p>
                 </div>
               </div>
               <div className="relative mt-auto"><RecentShares pet={pet} refreshKey={shareKey} /></div>

@@ -81,7 +81,7 @@ function FlyerMaker() {
   // "Use {pet}'s details" also brings their photo. Downloaded as a file (not a signed URL)
   // so the flyer canvas can still be saved as an image.
   async function loadPetPhoto(p) {
-    if (String(p.photo_url || "").startsWith("sandbox/")) { setPhoto(stockPhoto(p.animal_type)); return; }
+    if (String(p.photo_url || "").startsWith("sandbox/")) { setPhoto(stockPhoto(p.animal_type, p)); return; }
     const path = toStoragePath(p.photo_url);
     if (!path) {
       if (p.photo_url && /^(data:|blob:|https?:)/i.test(p.photo_url)) setPhoto(p.photo_url);

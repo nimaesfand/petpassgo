@@ -8,6 +8,7 @@ import { Wordmark } from "./Logo";
 import Icon from "./Icon";
 import PetQr from "../lib/PetQr";
 import { tokens, font } from "../lib/theme";
+import { localISODate } from "../lib/localDate";
 import { filled, fmtDob, mrzLines, issuedLabel, chipMask } from "../lib/petProfile";
 import { trainingSummary, trainedByLine, tasksLine, taskGroupsLine, whereLine } from "../lib/training";
 
@@ -202,7 +203,7 @@ export function VerifyStrip({ no, code }) {
 
 function RabiesField({ rabies }) {
   if (!rabies) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localISODate();
   const expired = rabies.expires_on && rabies.expires_on < today;
   const tag = expired ? ["EXPIRED", "#B91C1C", "#FDECEC"] : rabies.verified_at ? ["✓ VET CONFIRMED", "#15803D", "#EAF6EE"] : ["OWNER-STATED", "#6B7585", "#EEF1F5"];
   return (
@@ -348,6 +349,7 @@ async function downloadTagPdf(pet) {
 }
 
 function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
+  const kindNow = statusOf(pet.role);
   const contact = [pet.emergency_contact_name, pet.emergency_contact_phone].filter(filled);
   const showContact = owner || pet.show_contact_on_public_id;
   const medical = (owner || pet.show_medical_on_public) ? [
@@ -382,6 +384,28 @@ function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
           ) : null}
         </div>
       </div>
+      {kindNow === STATUS.service || kindNow === STATUS.esa ? (
+        <div className="relative px-4 sm:px-6 pb-4">
+          <div className="rounded-xl px-3.5 py-3" style={{ background: "rgba(255,255,255,.1)", border: "1px solid rgba(255,255,255,.16)" }}>
+            {kindNow === STATUS.service ? (
+              <>
+                <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", color: tokens.gold }}>FOR STAFF · SERVICE DOG</div>
+                <div className="mt-1" style={{ fontFamily: font.body, fontSize: 13.5, lineHeight: 1.4, color: "rgba(255,255,255,.92)" }}>If it isn&apos;t obvious, staff may ask only two things:</div>
+                <ol className="mt-1" style={{ fontFamily: font.body, fontSize: 13.5, lineHeight: 1.4, color: "#fff", fontWeight: 700, paddingLeft: 18, listStyle: "decimal" }}>
+                  <li>Is the dog needed because of a disability?</li>
+                  <li>What task is the dog trained to do?</li>
+                </ol>
+                <div className="mt-1" style={{ fontFamily: font.body, fontSize: 12.5, lineHeight: 1.4, color: "rgba(255,255,255,.78)" }}>They can&apos;t ask for papers, a vest or a card, or ask the dog to show its task.</div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", color: tokens.gold }}>EMOTIONAL SUPPORT ANIMAL</div>
+                <div className="mt-1" style={{ fontFamily: font.body, fontSize: 13.5, lineHeight: 1.4, color: "rgba(255,255,255,.92)" }}>On U.S. flights, an emotional support animal flies as a pet, so the airline&apos;s pet fee and carrier rules apply. A housing letter is separate.</div>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
       <div className="relative px-4 sm:px-6 pb-3 ppg-no-print flex flex-wrap items-center justify-between gap-2" style={{ borderTop: "1px solid rgba(255,255,255,.12)", paddingTop: 10 }}>
         <div style={{ fontFamily: font.body, fontSize: 13.5, color: "rgba(255,255,255,.85)", lineHeight: 1.4 }}>Print this code for their collar tag. You get a print-ready PDF in 3 tag sizes.</div>
         {owner && pet.id && !String(pet.id).startsWith("sample") ? (

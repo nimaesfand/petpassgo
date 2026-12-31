@@ -14,7 +14,7 @@ const fmt = (d) => {
   const [y, m, day] = String(d).slice(0, 10).split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 };
-const WHO = ["Groomer", "Daycare", "Boarding", "Vet", "Sitter", "Trainer"];
+export const WHO = ["Groomer", "Daycare", "Boarding", "Vet", "Sitter", "Trainer"];
 const KIND = { Groomer: "groomer", Daycare: "daycare", Boarding: "boarding", Vet: "vet", Sitter: "sitter", Trainer: "trainer" };
 
 export function RecentShares({ pet, refreshKey }) {

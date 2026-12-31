@@ -7,7 +7,7 @@ import PetQr from "../lib/PetQr";
 import { PetIllustration } from "./PetIdCard";
 import { HealthPassport } from "./PetIdV2";
 import VetImport from "./VetImport";
-import PetPassport from "./PetPassport";
+import PetPassport, { shortName } from "./PetPassport";
 import PassportReveal from "./PassportReveal";
 import PetBasicsCard from "./PetBasicsCard";
 import TrainingCard from "./pets/TrainingCard";
@@ -242,7 +242,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     if (trips.length) list.push(["travel", "Travel Info"]);
     if (filled(pet.housing_notes) || housingDocs.length) list.push(["housing", "Housing Info"]);
     const medical = filled(pet.allergies) || filled(pet.medications) || filled(pet.vet_name) || filled(pet.vet_phone) || filled(pet.emergency_contact_name) || filled(pet.emergency_contact_phone) || health.length;
-    if (medical) list.push(["medical", "Medical Info"]);
+    if (medical) list.push(["medical", "Contact & medical"]);
     if (filled(pet.about_bio)) list.push(["about", `About ${pet.name || "them"}`]);
     return list;
   }, [owner, trips.length, pet, housingDocs.length, health.length]);
@@ -339,7 +339,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   }
 
   const photo = owner
-    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />)
+    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type, pet)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />)
     : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : pet.photo_url ? <img src={pet.photo_url} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
 
   const showDocsButton = owner || otherDocs.length + housingDocs.length > 0;
@@ -366,7 +366,17 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         onDark
       /></div></div> : null}
       {(v === "trip" || (showPassport && v !== "id" && v !== "passport")) && owner && pet?.id ? (
-        <details className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
+        <>
+        {isServiceRole(pet) && !pet.service_attested_at && /dog/i.test(pet.animal_type || "Dog") ? (
+          <div role="note" className="rounded-3xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3" style={{ background: "#FFF7E8", border: "1.5px solid #F2B84B" }}>
+            <div className="min-w-0" style={{ flex: "1 1 220px" }}>
+              <div style={{ fontFamily: font.display, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Sign {pet.name}&apos;s handler statement</div>
+              <div style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink, lineHeight: 1.4 }}>Until you sign it, the passport badge says &quot;Statement not signed yet.&quot;</div>
+            </div>
+            <button type="button" className="ppg-btn ppg-btn-primary" onClick={() => { const d = document.getElementById(`plan-trip-${pet.id}`); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } }}>Sign it now</button>
+          </div>
+        ) : null}
+        <details id={`plan-trip-${pet.id}`} className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer" style={{ listStyle: "none" }}>
             <span className="min-w-0">
               <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Plan a trip</span>
@@ -379,6 +389,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
             <TrainingCard key={`${pet.id}-${pet.service_attested_at || ""}`} pet={pet} userId={userId} onChanged={onChanged} />
           </div>
         </details>
+        </>
       ) : null}
       {booth ? <PhotoBooth pet={pet} onClose={() => setBooth(false)} onSave={(f) => uploadPhoto({ target: { files: [f], value: "" } })} /> : null}
       {showPassport && owner && !pet.passport_issued_at && missing.length > 0 ? <PassportQuest pet={pet} userId={userId} onChanged={onChanged} onPhoto={uploadPhoto} /> : null}
@@ -502,7 +513,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                     {filled(pet.medications) ? <IdField label="Medications" value={pet.medications} /> : null}
                     {(filled(pet.vet_name) || filled(pet.vet_phone)) ? <IdField label="Veterinarian" value={[pet.vet_name, pet.vet_phone].filter(Boolean).join(" · ")} /> : null}
                     {(filled(pet.emergency_contact_name) || filled(pet.emergency_contact_phone)) ? <IdField label="Emergency contact" value={[pet.emergency_contact_name, pet.emergency_contact_phone].filter(Boolean).join(" · ")} /> : null}
-                    {filled(pet.handler_name) ? <IdField label="Owner" value={pet.handler_name} /> : null}
+                    {filled(pet.handler_name) ? <IdField label="Owner" value={shortName(pet.handler_name)} /> : null}
                     {health.map((h, i) => <div key={`${h.name}-${i}`} style={text}><b>{h.name}</b>{h.expires_on ? ` · expires ${fmtDob(h.expires_on)}` : ""}</div>)}
                   </div>
                 )}

@@ -37,14 +37,24 @@ function CollarTag({ pet, tag }) {
   const w = tag.w * IN;
   const h = tag.h * IN;
   const radius = tag.shape === "circle" ? "50%" : square ? 8 : rect ? 12 : 0;
-  const qr = Math.round((bone || rect ? 0.52 : 0.62) * IN);
+  const qr = Math.round((bone ? 0.5 : rect ? 0.52 : 0.62) * IN);
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
       <div className="ppg-tag" style={{ ...cut, width: w, height: h, borderRadius: radius, border: bone ? "none" : cut.border, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fff", position: "relative", overflow: "visible" }}>
         {bone ? <svg aria-hidden="true" viewBox="-8 -8 216 136" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={BONE} fill="#fff" stroke="#9AA4B2" strokeWidth="2.2" strokeDasharray="5 4" /></svg> : null}
-        <div style={{ position: "relative", fontFamily: font.body, fontSize: 7, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>SCAN IF FOUND</div>
-        <div style={{ position: "relative" }}><PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={qr} color={tokens.navy} /></div>
-        <div style={{ position: "relative", fontFamily: font.display, fontSize: 10, fontWeight: 800, color: tokens.navy, maxWidth: w - 28, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{pet.name}</div>
+        {bone ? (
+          <div style={{ position: "relative", display: "grid", gridTemplateColumns: `1fr ${qr}px 1fr`, alignItems: "center", width: "100%", padding: "0 2px" }}>
+            <div style={{ textAlign: "center", fontFamily: font.body, fontSize: 6, fontWeight: 800, letterSpacing: ".03em", lineHeight: 1.25, color: tokens.primary, paddingLeft: 24 }}>SCAN<br />IF FOUND</div>
+            <PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={qr} color={tokens.navy} />
+            <div style={{ textAlign: "center", fontFamily: font.display, fontSize: 9.5, fontWeight: 800, lineHeight: 1.1, color: tokens.navy, overflowWrap: "anywhere", padding: "0 3px" }}>{pet.name}</div>
+          </div>
+        ) : (
+          <>
+            <div style={{ position: "relative", fontFamily: font.body, fontSize: 7, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>SCAN IF FOUND</div>
+            <div style={{ position: "relative" }}><PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={qr} color={tokens.navy} /></div>
+            <div style={{ position: "relative", fontFamily: font.display, fontSize: 10, fontWeight: 800, color: tokens.navy, maxWidth: w - 28, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{pet.name}</div>
+          </>
+        )}
       </div>
       <div style={{ fontFamily: font.body, fontSize: 10, fontWeight: 700, color: tokens.muted }}>{tag.shape === "rect" ? "Rectangle" : tag.shape[0].toUpperCase() + tag.shape.slice(1)} · {tag.size}</div>
     </div>
@@ -78,7 +88,17 @@ function Sticker({ pet, photo }) {
   );
 }
 
+// Same wording as the passport badge and the Apple Wallet pass. Never "official" or "certified".
+function roleLine(pet) {
+  const r = String(pet.role || "");
+  if (/service/i.test(r)) return pet.service_attested_at ? "Service dog · Handler statement signed" : "Service dog · Statement not signed yet";
+  if (/emotional|esa/i.test(r)) return "Emotional support animal · Flies as a pet";
+  return "";
+}
+
 function WalletCard({ pet, photo }) {
+  const facts = [pet.color, pet.weight_lb ? `${pet.weight_lb} lb` : ""].filter(Boolean).join(" · ");
+  const role = roleLine(pet);
   const w = 3.375 * IN, h = 2.125 * IN;
   return (
     <div style={{ display: "flex", ...cut, borderRadius: 12, overflow: "hidden", width: w * 2 }}>
@@ -92,6 +112,8 @@ function WalletCard({ pet, photo }) {
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800, lineHeight: 1 }}>{pet.name}</div>
             <div style={{ fontFamily: font.body, fontSize: 10.5, opacity: 0.9 }}>{pet.breed || pet.animal_type}</div>
+            {facts ? <div style={{ fontFamily: font.body, fontSize: 10.5, opacity: 0.9 }}>{facts}</div> : null}
+            {role ? <div style={{ fontFamily: font.body, fontSize: 8.5, fontWeight: 800, letterSpacing: ".04em", lineHeight: 1.25, marginTop: 5, color: tokens.gold }}>{role}</div> : null}
             {pet.passport_no ? <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 10, marginTop: 4 }}>{pet.passport_no}</div> : null}
           </div>
         </div>
@@ -139,7 +161,7 @@ export default function TagSheet({ pet, photoUrl }) {
     <main style={{ background: tokens.sky, minHeight: "100vh" }}>
       <div className="ppg-no-print" style={{ position: "sticky", top: 0, zIndex: 5, background: tokens.sky, borderBottom: `1px solid ${tokens.line}` }}>
         <div style={{ maxWidth: 820, margin: "0 auto", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-          <a href={backHref} className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none" }}>Back to {pet.name}</a>
+          <a href={backHref} className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none" }}>Back</a>
           <a href={backHref} aria-label={`Close and go back to ${pet.name}`} style={{ width: 44, height: 44, borderRadius: 999, background: tokens.navy, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", fontSize: 26, fontWeight: 700, lineHeight: 1 }}>×</a>
         </div>
       </div>
@@ -157,13 +179,12 @@ export default function TagSheet({ pet, photoUrl }) {
           <button type="button" onClick={shareLink} className="ppg-btn ppg-btn-secondary">{copied ? "Link copied" : "Share the link"}</button>
           <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download"}</button>
           <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-secondary">Print this page</button>
-          <a href={backHref} className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none" }}>Back to {pet.name}</a>
         </div>
       </div>
 
       <div className="ppg-tag-sheet" style={{ width: "8.5in", maxWidth: "100%", margin: "16px auto 32px", background: "#fff", padding: "0.4in", boxShadow: "0 10px 30px rgba(20,33,61,.12)" }}>
         <p style={label}>COLLAR TAGS · CIRCLE 1.25 IN, SQUARE 1.25 IN, BONE 1.97 × 1.10 IN, RECTANGLE 2.00 × 1.10 IN</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "0.18in 0.16in", alignItems: "end", justifyContent: "start" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.18in 0.16in", alignItems: "flex-end", justifyContent: "flex-start" }}>
           {TAGS.map((tag, i) => <CollarTag key={i} pet={pet} tag={tag} />)}
         </div>
 
@@ -174,7 +195,7 @@ export default function TagSheet({ pet, photoUrl }) {
         </div>
 
         <p style={{ ...label, marginTop: 22 }}>WALLET CARD · CUT OUT, FOLD ON THE MIDDLE LINE</p>
-        <WalletCard pet={pet} photo={photo} />
+        <div style={{ overflowX: "auto", paddingBottom: 4 }}><WalletCard pet={pet} photo={photo} /></div>
       </div>
     </main>
   );

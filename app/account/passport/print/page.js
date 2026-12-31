@@ -70,7 +70,7 @@ function PrintPassport() {
   if (sample) return <Sheet pet={SAMPLE} stamps={SAMPLE_STAMPS} photo={<PetIllustration type="Dog" size={132} />} sample />;
   if (missing) return <p className="p-8" style={{ fontFamily: font.body, color: tokens.ink }}>That passport isn't on this account.</p>;
   if (!pet) return <p className="p-8" style={{ fontFamily: font.body, color: tokens.ink }}>Loading…</p>;
-  const photo = pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />;
+  const photo = pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type, pet)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />;
   return <Sheet pet={pet} stamps={stamps} photo={photo} />;
 }
 

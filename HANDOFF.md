@@ -24,6 +24,29 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 6:15pm PT): Nima's sixth practice-copy notes
+Practice copy only (sample data). Nima asked for polish tonight. Nothing is pushed or deployed. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet changes. The downloaded tag PDF from /api/tag-pdf was not changed, so it can still differ from the on-screen sheet.
+
+**What changed**
+1. Tags page has one "Back" button plus the X. The duplicate "Back to Benny" is gone.
+2. 2.00 in rectangle tags stay inside the sheet. The bone tag puts "SCAN IF FOUND", the QR, and the name in a row.
+3. The wallet card shows breed, color and weight when present, the passport number, and a role line (Service dog · Handler statement signed or Statement not signed yet; Emotional support animal · Flies as a pet). On phones it scrolls sideways instead of being cut off.
+4. Weight log, rabies date and birthday limits use the local date, not the UTC date. Evenings in the US no longer stamp tomorrow (new lib/localDate.js).
+5. Share tab: the big empty block is gone. Added "Pick who it's for" chips and a mock of the email the vet receives, using the real email's subject and wording.
+6. Passport back: service dogs get the two questions staff may ask and what they cannot ask. ESA shows that the animal flies as a pet and that a housing letter is separate. Wording follows existing site copy and is not legal advice.
+7. A "Sign Benny's handler statement" notice appears for service dogs that have not signed, and opens the Plan a trip fold.
+8. Public scan page: the owner shows as a short name (Sample O.), matching the passport front. The tab is "Contact & medical".
+9. Empty-photo pictures stay the existing refined dog, cat and other portraits (an earlier try with new cartoon pictures looked childish and was dropped). No picture files were added or changed.
+10. Breed and coat-colour stand-in portraits are wired up but empty. lib/breedPortraits.js maps breed and colour to public/images/breeds/<group>-<colour>.jpg (groups: dachshund, poodle, corgi, bulldog, husky, shepherd, hound, terrier, retriever, cat; colours: black, brown, golden, white, gray). A file is used only after its name is added to AVAILABLE, and anything unmatched falls back to today's generic portraits, so nothing changes on screen until images are added.
+
+**What to check**
+- /sandbox/pets?tab=vault: Passport, flip, Share, Records weight log (date input defaults to today).
+- /account/tags?pet=pet-benny&practice=1: one Back, tags inside the sheet, wallet card.
+- /id/biscuit-sample: owner shows Sample O.
+- Phone width on each. Not tested: screen reader, print and PDF output, the real logged-in app.
+
+Ready for testing.
+
 ### 2026-12-31 (about 4:10pm PT): Nima's fifth practice-copy notes
 Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, Wallet, or a new vet-network product.
 

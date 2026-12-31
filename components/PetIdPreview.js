@@ -4,6 +4,7 @@ import PetQr from "../lib/PetQr";
 import { PetIllustration } from "./PetIdCard";
 import { tokens, font } from "../lib/theme";
 import { Wordmark } from "./Logo";
+import { shortName } from "./PetPassport";
 
 const todayISO = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
 const fmt = (v) => (v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
@@ -104,7 +105,7 @@ export default function PetIdPreviewCard({ card, photo }) {
           {showRabies && <Row label="Vaccines"><span style={{ color: rab.tone === "good" ? tokens.green : rab.tone === "bad" ? tokens.primary : tokens.muted }}>{rab.text}</span></Row>}
           {c.service && <Row label="Service animal">Yes, owner-declared</Row>}
           {c.trained != null && <Row label="Trained">{c.trained ? "Yes, per owner" : "No"}</Row>}
-          {c.handler && <Row label={c.service ? "Handler" : "Owner"} hidden={contactHidden}>{c.handler}</Row>}
+          {c.handler && <Row label={c.service ? "Handler" : "Owner"} hidden={contactHidden}>{c.isPublic ? shortName(c.handler) : c.handler}</Row>}
           {(c.contactName || c.contactPhone) && (
             <Row label="Emergency" hidden={contactHidden}>
               {c.contactName}{c.contactName && c.contactPhone ? " · " : ""}
