@@ -12,7 +12,7 @@ async function askServer(signal) {
 export function useOfferOpen(initial = null) {
   const [open, setOpen] = useState(initial ? initial.open === true : null);
   useEffect(() => {
-    const w = watchOffer({ ask: askServer, onChange: setOpen, initial, steady: () => performance.now(), wall: () => Date.now() });
+    const w = watchOffer({ ask: askServer, onChange: setOpen, initial, sinceLoad: performance.now(), steady: () => performance.now(), wall: () => Date.now() });
     const visible = () => { if (document.visibilityState === "visible") w.wake(); };
     const wake = () => w.wake();
     document.addEventListener("visibilitychange", visible);
@@ -23,7 +23,8 @@ export function useOfferOpen(initial = null) {
 }
 
 // The public page renders both versions of the plans on the server and this shows the right one, so a page left open past the close
-// changes to the standard price by itself. Without JavaScript the server's own answer stays.
+// changes to the standard price by itself. Until this code runs (a slow connection, or no JavaScript) the page shows what the server wrote,
+// whatever its age: nothing in the browser can change it before then.
 export default function OfferSwitch({ initial, during, after }) {
   return useOfferOpen(initial) ? during : after;
 }

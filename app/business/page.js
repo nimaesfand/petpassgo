@@ -128,7 +128,7 @@ export default function BusinessLanding() {
           <Eyebrow>PLANS</Eyebrow>
           <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2">Start free. Upgrade when you&apos;re ready.</h2>
           {offer.open
-            ? <OfferSwitch initial={{ open: offer.open, msUntilClose: offer.msUntilClose }} during={<Plans plans={offer.plans} founding />} after={<Plans plans={plansWithOffer(false)} />} />
+            ? <OfferSwitch initial={{ open: offer.open, msUntilClose: offer.msUntilClose, at: offer.at }} during={<Plans plans={offer.plans} founding />} after={<Plans plans={plansWithOffer(false)} />} />
             : <Plans plans={offer.plans} />}
           <p style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted, lineHeight: 1.55 }} className="mt-6">
             Business plans are separate from PetPassGo&apos;s plans for pet owners. Featured and Premium are monthly and you can cancel any time.
