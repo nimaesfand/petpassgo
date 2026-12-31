@@ -79,21 +79,12 @@ export default function BusinessLanding() {
         <Eyebrow>WHERE YOU SHOW UP</Eyebrow>
         <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2 max-w-[44rem]">In front of owners at the moment they need you.</h2>
         <p style={{ fontFamily: B, fontSize: 15, color: tokens.muted }} className="mt-2">The businesses below are made-up examples to show the layout.</p>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4 mt-8">
+        <div className="grid gap-5 md:grid-cols-2 mt-8">
           <Where icon="search" title="Discover search" body="Owners search by city and category. Every listing, free or paid, appears here.">
             <div className="w-full flex flex-col gap-2"><MiniRow icon="scissors" title="Suds & Tails Grooming" sub="Austin, TX" tag="Featured" /><MiniRow icon="scissors" title="Example Grooming Co." sub="Austin, TX" /></div>
           </Where>
           <Where icon="award" title="Featured placement" body="Shown ahead of free listings in Discover results, labeled Featured and Sponsored.">
             <div className="w-full flex flex-col gap-2"><MiniRow icon="stethoscope" title="Harbor Animal Clinic" sub="Austin, TX" tag="Featured" /></div>
-          </Where>
-          <Where icon="plane" title="Inside Travel Passes" body="Premium partners are suggested to travelers flying into their city, inside their trip checklist.">
-            <div className="w-full rounded-2xl p-3" style={{ background: tokens.navy }}>
-              <div style={{ fontFamily: B, fontSize: 11, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }} className="mb-2">YOUR TRIP · SAN DIEGO</div>
-              <MiniRow icon="stethoscope" title="Vet near your hotel" sub="Harbor Animal Clinic" tag="Premium" tagDark />
-            </div>
-          </Where>
-          <Where icon="paw" title="Pet Vault care tips" body="Premium partners can be suggested when an owner needs that kind of care, like a groomer or trainer.">
-            <div className="w-full flex flex-col gap-2"><MiniRow icon="award" title="Time for puppy training?" sub="Trainers near you" tag="Premium" tagDark /></div>
           </Where>
         </div>
         <p style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted, lineHeight: 1.55 }} className="mt-6 max-w-[48rem]">
