@@ -24,6 +24,45 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 7:15pm PT): Plan: trip date check, needs-attention strip, motion, breed portraits
+Plan only. Nothing here is built. No prices, Stripe, database change, merge, or frozen page (homepage, /service-dog-passport, /esa-passport, /pet-passport). Nima approves each part before it is built.
+
+**What I checked first (practice copy and code, 2026-12-30)**
+- Already built: daily reminder emails for document expiry (30 and 7 days), vaccines and medications typed into the Vault (30 days), next grooming/daycare/boarding visit (4 days), letters, trips, and vet-request nudges. The job sends only when REMINDER_EMAILS_ENABLED=true and the mail keys are set. I cannot see the live settings, so Nima should confirm they are on.
+- Already built: per-record EXPIRED / CURRENT labels, "Appointments coming up", vet confirm and request, Share sheet with groomer/daycare/boarding/sitter/trainer, a one-time sitter share link (/api/pet-share), a medication list, wallet pass code.
+- Wallet: the practice copy answers "not available" by design. Whether Apple and Google passes work live depends on certificates in the live settings. Not tested.
+- Photo booth clerk and about 30 CSS animations (with reduced-motion handling) already exist.
+- Not found in the files I searched: a check that a vaccine expires before a saved trip ends.
+
+**Part 1. Trip date check (the main gap)**
+What: when a pet has a saved trip, compare each vaccine's expiry (rabies first) with the trip's return date. If it expires before then, show a calm note on that pet's Records tab and on the trip card: "Rabies expires Mar 3, before your return on Mar 9. Check with your vet before you go." One reminder email using the existing trip reminder pattern, sent once, honoring the existing document-reminder opt-out.
+Why: it ties the Vault to the trips, which generic record apps cannot do.
+Pages: Pet Vault Records tab, the trip card inside the account. No frozen page.
+Risks: destinations differ on how long a rabies shot must be valid, so the wording says "check" and never "approved" or "valid for entry". Needs the trip table's return date, which exists. I will confirm whether the email needs a new reminder kind before building. Any SQL or migration is shown to Nima first.
+Test: a pet with a rabies date before the return date shows the note; after it, no note; no saved trip, no note.
+
+**Part 2. Needs-attention line and Show proof button**
+What: one line at the top of Records that summarizes status ("1 expired: DHPP. Rabies current until May 1, 2028") with a "Show proof" button that opens the Share sheet with vaccine records preselected. Per-record labels stay as they are.
+Why: owners hit this at the groomer or kennel. The labels exist; the summary and the one tap do not.
+Pages: Records tab only.
+Risks: do not say "verified" for owner-typed dates. Keep "Not confirmed by a vet yet" visible.
+
+**Part 3. Motion (needs a yes to add one package)**
+What: add the Framer Motion library (one npm package, loaded lazily so the first page load stays small). Use it for sheet and tab transitions, the passport stamp landing, Records cards easing in, and a livelier photo-booth clerk. Everything honors the reduced-motion setting. Nothing on a frozen page. I will report the page weight before and after.
+Why: Nima wants screens that feel alive without clutter.
+Decision for Nima: yes or no to adding the package. The same CSS keyframes can do some of this with no new package, so I will say where each one needs the library.
+
+**Part 4. Breed and coat-colour portraits**
+Code is done and empty (lib/breedPortraits.js). Waiting on images from Nima. Naming and groups are in that file. Once images arrive I register them and test.
+
+**Part 5. Small fixes I can do in the small-fix lane when Nima says go**
+Focus ring contrast on dark sections, clearer "Remove Benny" wording (say whether printed tags stop working), and the tag PDF matching the on-screen sheet.
+
+**Separate from this repo**
+Short animated videos for ads (the three animals at an airport, a restaurant, a train) are a different tool from site animation. Nothing is promised until I test rendering here.
+
+Ready for review.
+
 ### 2026-12-30 (about 6:15pm PT): Nima's sixth practice-copy notes
 Practice copy only (sample data). Nima asked for polish tonight. Nothing is pushed or deployed. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet changes. The downloaded tag PDF from /api/tag-pdf was not changed, so it can still differ from the on-screen sheet.
 
