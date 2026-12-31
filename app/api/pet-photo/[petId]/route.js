@@ -25,7 +25,7 @@ function toStoragePath(value) {
 const notFound = () => new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(_req, { params }) {
-  const petId = params.petId;
+  const { petId } = await params;
   if (!UUID.test(petId)) return notFound();
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

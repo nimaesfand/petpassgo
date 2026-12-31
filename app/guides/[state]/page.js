@@ -6,8 +6,8 @@ export function generateStaticParams() {
   return STATES.map((s) => ({ state: s.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const s = stateBySlug(params.state);
+export async function generateMetadata({ params }) {
+  const s = stateBySlug((await params).state);
   if (!s) return {};
   return {
     title: `${s.name} service dog, PSD and ESA laws (2026)`,
@@ -16,8 +16,8 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function StateGuidePage({ params }) {
-  const s = stateBySlug(params.state);
+export default async function StateGuidePage({ params }) {
+  const s = stateBySlug((await params).state);
   if (!s) notFound();
   return <StateGuide s={s} />;
 }

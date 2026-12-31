@@ -24,7 +24,7 @@ async function authed(sb, req, serial) {
 }
 
 export async function POST(req, { params }) {
-  const p = params.path || [];
+  const p = (await params).path || [];
   if (p[0] === "log") { const b = await req.json().catch(() => ({})); console.log("wallet log", JSON.stringify(b).slice(0, 2000)); return new NextResponse(null, { status: 200 }); }
   if (p[0] !== "devices" || p[2] !== "registrations" || !typeOk(p[3]) || !p[4]) return new NextResponse(null, { status: 404 });
   const sb = serviceClient();
@@ -39,7 +39,7 @@ export async function POST(req, { params }) {
 }
 
 export async function DELETE(req, { params }) {
-  const p = params.path || [];
+  const p = (await params).path || [];
   if (p[0] !== "devices" || p[2] !== "registrations" || !typeOk(p[3]) || !p[4]) return new NextResponse(null, { status: 404 });
   const sb = serviceClient();
   if (!(await authed(sb, req, p[4]))) return new NextResponse(null, { status: 401 });
@@ -48,7 +48,7 @@ export async function DELETE(req, { params }) {
 }
 
 export async function GET(req, { params }) {
-  const p = params.path || [];
+  const p = (await params).path || [];
   const sb = serviceClient();
   // Which of this device's passes changed since the tag?
   if (p[0] === "devices" && p[2] === "registrations" && typeOk(p[3]) && !p[4]) {

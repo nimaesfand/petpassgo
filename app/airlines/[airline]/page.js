@@ -10,16 +10,16 @@ export function generateStaticParams() {
   return AIRLINE_GUIDES.map((a) => ({ airline: a.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const a = guideBySlug(params.airline);
+export async function generateMetadata({ params }) {
+  const a = guideBySlug((await params).airline);
   if (!a) return {};
   const title = `Flying ${a.name} with a pet or service dog`;
   const description = `Plan a ${a.name} trip with a pet or service dog. The checklist is in your Travel Pass after you pay.`;
   return { title, description, alternates: { canonical: `/airlines/${a.slug}` }, openGraph: { title, description, url: `/airlines/${a.slug}` } };
 }
 
-export default function AirlineGuide({ params }) {
-  const a = guideBySlug(params.airline);
+export default async function AirlineGuide({ params }) {
+  const a = guideBySlug((await params).airline);
   if (!a) notFound();
   return (
     <>

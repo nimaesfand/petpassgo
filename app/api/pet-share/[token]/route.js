@@ -14,7 +14,7 @@ const last4 = (v) => {
 export async function GET(req, { params }) {
   const unavailable = (msg) => new NextResponse(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>PetPassGo share card</title><body style="font-family:system-ui;background:#E8EEF7;padding:24px"><main style="max-width:560px;margin:40px auto;background:white;border-radius:20px;padding:28px;text-align:center"><h1 style="color:#14213D">This share link isn't available</h1><p style="color:#52606D">${esc(msg)}</p></main></body>`, { status: 410, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
   try {
-    const tokenHash = createHash("sha256").update(String(params.token || "")).digest("hex");
+    const tokenHash = createHash("sha256").update(String((await params).token || "")).digest("hex");
     const admin = serviceClient();
     const { data: card } = await admin.from("pet_share_cards").select("*").eq("token_hash", tokenHash).maybeSingle();
     if (!card || card.revoked_at || new Date(card.expires_at) <= new Date()) return unavailable("It may have expired or been turned off by the owner. Please ask them for a new link.");

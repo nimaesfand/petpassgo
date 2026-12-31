@@ -15,7 +15,7 @@ async function load(slug) {
 }
 
 export async function generateMetadata({ params }) {
-  const b = await load(params.slug);
+  const b = await load((await params).slug);
   if (!b) return { title: "Business not found", robots: { index: false } };
   const cat = CATEGORIES.find((c) => c.slug === b.category)?.name || "Pet business";
   const where = b.online_only ? "online" : `${b.city}, ${STATE_NAME[b.state] || b.state}`;
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function BusinessPage({ params }) {
-  const b = await load(params.slug);
+  const b = await load((await params).slug);
   if (!b) notFound();
   const cat = CATEGORIES.find((c) => c.slug === b.category);
   return (

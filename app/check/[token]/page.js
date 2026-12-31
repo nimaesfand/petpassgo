@@ -72,8 +72,9 @@ function Shell({ children, label = "PET CHECK-IN" }) {
 }
 
 export default async function CheckPage({ params, searchParams }) {
-  const c = readCheckin(params.token);
-  const travel = searchParams?.travel === "1";
+  const { token } = await params;
+  const c = readCheckin(token);
+  const travel = (await searchParams)?.travel === "1";
   const label = travel ? "TRAVEL MODE" : "PET CHECK-IN";
   if (!c.ok) {
     return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24, textAlign: "center" }}><h1 style={{ fontSize: 22, fontWeight: 800, color: NAVY }}>{travel ? (c.reason === "expired" ? "Travel mode has closed" : "This link isn't valid") : (c.reason === "expired" ? "This check-in link has expired" : "This check-in link isn't valid")}</h1><p style={{ color: INK, marginTop: 8 }}>{travel ? "Open travel mode again from your pet's passport." : "Ask the traveler to open a fresh code from their PetPassGo passport. Shared codes last 24 hours, or until the owner stops sharing."}</p></div></Shell>;
@@ -87,7 +88,6 @@ export default async function CheckPage({ params, searchParams }) {
   ]);
   if (!pet) return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24 }}>This pet profile is no longer available.</div></Shell>;
   if (c.share && (pet.checkin_epoch || 0) !== c.epoch) return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24, textAlign: "center" }}><h1 style={{ fontSize: 22, fontWeight: 800, color: NAVY }}>The owner stopped sharing this page</h1><p style={{ marginTop: 8, color: INK }}>Ask them for a new link if you still need it.</p></div></Shell>;
-  const token = params.token;
   const trip = tripRes?.data || null;
   let photo = null;
   const pp = storagePath(pet.photo_url);

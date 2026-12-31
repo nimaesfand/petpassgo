@@ -9,13 +9,13 @@ export const metadata = {
   twitter: { card: "summary_large_image", title: "ESA Passport", description: "A passport for the companion who makes every day better.", images: ["/images/luna-ginger-maine-coon.jpg"] },
 };
 
-export default function EsaPassportPage({ searchParams }) {
+export default async function EsaPassportPage({ searchParams }) {
   return (
     <PassportLanding
       kind="esa"
       preset="esa"
       track="esa_passport"
-      searchParams={searchParams}
+      searchParams={await searchParams}
       eyebrow="ESA PASSPORT"
       title="A passport for the companion who makes every day better."
       sub="Their photo, important records and documents, together in one digital passport, ready for the vet, at home or on the go."

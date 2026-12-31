@@ -9,13 +9,13 @@ export const metadata = {
   twitter: { card: "summary_large_image", title: "Pet Passport", description: "Everywhere they go, their passport goes too.", images: ["/images/milo-dachshund-park.jpg"] },
 };
 
-export default function PetPassportPage({ searchParams }) {
+export default async function PetPassportPage({ searchParams }) {
   return (
     <PassportLanding
       kind="pet"
       preset="pet"
       track="pet_passport"
-      searchParams={searchParams}
+      searchParams={await searchParams}
       eyebrow="PET PASSPORT"
       title="Everywhere they go, their passport goes too."
       sub="Their photo, ID, vaccines and records on your phone, ready for the vet, the groomer, the sitter and the next trip."

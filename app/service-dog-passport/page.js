@@ -10,13 +10,13 @@ export const metadata = {
 
 const SIGN = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 17c3-3 5-8 7-8s1 6 3 6 3-3 5-3" /><path d="M3 21h18" /></svg>;
 
-export default function ServiceDogPassportPage({ searchParams }) {
+export default async function ServiceDogPassportPage({ searchParams }) {
   return (
     <PassportLanding
       kind="service"
       preset="service"
       track="service_dog_passport"
-      searchParams={searchParams}
+      searchParams={await searchParams}
       eyebrow="SERVICE DOG PASSPORT"
       title="Every flight needs paperwork. Yours just got easier."
       sub="For each flight, their passport fills in a new DOT form. Review it, sign it, and it's ready on your phone."

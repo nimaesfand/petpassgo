@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { use, useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import { tokens, font } from "../../../../lib/theme";
@@ -11,9 +11,10 @@ import { SITE_URL } from "../../../../lib/site";
 import { supabase } from "../../../../lib/supabaseClient";
 
 function FlyerInner({ params }) {
+  const { petId } = use(params);
   const search = useSearchParams();
   const sample = search.get("sample") === "1";
-  const { status, pet, lost } = usePublicPet(params.petId);
+  const { status, pet, lost } = usePublicPet(petId);
   const [qr, setQr] = useState("");
   const [reward, setReward] = useState("");
   const [photoFailed, setPhotoFailed] = useState(0);

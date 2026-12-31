@@ -9,8 +9,9 @@ const fmt = (v) => (v ? new Date(v).toLocaleDateString("en-US", { month: "short"
 
 // Public check for anyone holding a printed or shared passport.
 export default async function VerifyPage({ searchParams }) {
-  const no = norm(searchParams?.no, /[^A-Z0-9-]/g);
-  const code = norm(searchParams?.code, /[^A-Z0-9-]/g);
+  const q = await searchParams;
+  const no = norm(q?.no, /[^A-Z0-9-]/g);
+  const code = norm(q?.code, /[^A-Z0-9-]/g);
   let result = null;
   if (no && code) {
     const { data } = await serviceClient().from("pets").select("name,animal_type,breed,passport_no,passport_issued_at,verify_code").eq("passport_no", no).maybeSingle();

@@ -1,13 +1,10 @@
 import "./globals.css";
 import localFont from "next/font/local";
 import { SITE_URL, SITE_NAME } from "../lib/site";
-import dynamic from "next/dynamic";
 import ContactBubble from "../components/ContactBubble";
 
-const ChatWidget = dynamic(() => import("../components/ChatWidget"), { ssr: false });
-const Analytics = dynamic(() => import("../components/Analytics"), { ssr: false });
+import { Analytics, ChatWidget, KeyboardHelper } from "../components/BrowserOnly";
 import AuthResume from "../components/AuthResume";
-const KeyboardHelper = dynamic(() => import("../components/KeyboardHelper"), { ssr: false });
 import JsonLd from "../components/JsonLd";
 
 // Self-hosted latin subsets. next/font/google fetches these during the build, and that

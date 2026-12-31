@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { tokens, font } from "../../../lib/theme";
 import { PetIllustration } from "../../../components/PetIdCard";
 import FinderMessageForm from "../../../components/FinderMessageForm";
@@ -80,7 +80,8 @@ function LostBanner({ pet, lost, reward }) {
 }
 
 export default function PublicPetId({ params }) {
-  const { status, pet, lost } = usePublicPet(params.petId);
+  const { petId } = use(params);
+  const { status, pet, lost } = usePublicPet(petId);
   const [reward, setReward] = useState("");
   // Owner's membership/trip lapsed (enforced only after launch; ?preview=lapsed pre-launch):
   // show a basic page with name, photo and the message relay instead of the full ID.

@@ -10,8 +10,8 @@ export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const post = getPost(params.slug);
+export async function generateMetadata({ params }) {
+  const post = getPost((await params).slug);
   if (!post) return {};
   return {
     title: post.title, description: post.description,
@@ -20,8 +20,8 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function BlogPost({ params }) {
-  const post = getPost(params.slug);
+export default async function BlogPost({ params }) {
+  const post = getPost((await params).slug);
   if (!post) notFound();
   return (
     <>
