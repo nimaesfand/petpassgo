@@ -24,6 +24,14 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (Assignment 004): F-7 founding offer, publication candidate 4 (source only, independent of the Vault branch)
+Builds on candidate 3 `333d16a`, which is left as it was. Prices, dates, plan bullets and founding commitments are unchanged. **No billing, no business records, no database.**
+- **Problem found in candidate 3:** the dashboard's check had no time limit. A request that never answered also stopped the next check, so an ended offer could stay on screen. The public page never changed at all once open.
+- **Now:** the offer shows only while a server answer is still good (`lib/offerWatch.js`): at most 6 minutes, 1 minute for the answer printed in the page, and never past the close the server reported. Requests stop after 8 seconds and are retried. When the time is up the $149 standard price shows, whatever the network does. A sleeping laptop is handled on waking. The visitor's clock can end the offer early, never extend it.
+- The public business page renders both versions on the server and switches by itself (`components/discover/OfferSwitch.js`); the dashboard uses the same check.
+- UNRUN: the route inside Next, the hook in a browser, the rendered prices.
+Ready for review.
+
 ### 2026-12-31 (consolidated review): F-7 founding offer, publication candidate 3 (source only, independent of the Vault branch)
 Builds on RC1 `c351008` and RC2 `e0773b5` (both left as they were). Changes the business pages and one small read-only route; **no billing, no business records, no database, no Pet Vault or Travel Pass.**
 - **One offer, decided on the server.** `offerSnapshot()` in `lib/discover.js` is the single definition. The public business page takes one snapshot per render. The dashboard asks `/api/business-offer` (never cached, Pacific Time) instead of the visitor's device clock, asks again when the tab becomes visible and just after the close time, and treats an unreachable answer as "not open", so it never advertises a rate it can't confirm.

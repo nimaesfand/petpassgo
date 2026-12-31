@@ -3,7 +3,8 @@ import Icon from "../../components/Icon";
 import BusinessCard from "../../components/discover/BusinessCard";
 import { Wordmark } from "../../components/Logo";
 import { tokens, font } from "../../lib/theme";
-import { CHECKED_LINE, offerSnapshot } from "../../lib/discover";
+import { CHECKED_LINE, offerSnapshot, plansWithOffer } from "../../lib/discover";
+import OfferSwitch from "../../components/discover/OfferSwitch";
 
 // The founding offer closes at a Pacific Time date, so this page is produced on every request. A cached copy could otherwise show an ended offer.
 export const dynamic = "force-dynamic";
@@ -47,6 +48,34 @@ function MiniRow({ icon, title, sub, tag, tagDark }) {
       <span className="rounded-xl flex items-center justify-center shrink-0" style={{ width: 38, height: 38, background: "#FDE8E2", color: tokens.primary }}><Icon name={icon} size={19} /></span>
       <div className="min-w-0 flex-1" style={{ fontFamily: B, fontSize: 13, color: tokens.ink, lineHeight: 1.35 }}><b style={{ color: tokens.navy }}>{title}</b><br />{sub}</div>
       {tag && <span className="rounded-full px-2 py-0.5 shrink-0" style={{ fontFamily: B, fontSize: 10.5, fontWeight: 800, background: tagDark ? tokens.navy : tokens.gold, color: tagDark ? tokens.gold : tokens.navy }}>{tag}</span>}
+    </div>
+  );
+}
+
+// The three plan cards for ONE decision about the offer.
+function Plans({ plans, founding = false }) {
+  return (
+    <div className="grid gap-5 lg:grid-cols-3 mt-8">
+      {plans.map((p) => {
+        const hi = p.id === "featured";
+        return (
+          <div key={p.id} className="rounded-3xl p-6 md:p-7 flex flex-col relative" style={{ background: hi ? tokens.navy : tokens.sky, color: hi ? "#fff" : tokens.ink, border: hi ? "none" : `1px solid ${tokens.line}` }}>
+            {hi && founding && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate</span>}
+            <div style={{ fontFamily: D, fontSize: 24, fontWeight: 800, color: hi ? "#fff" : tokens.navy }}>{p.name}</div>
+            <div className="flex items-baseline gap-1 mt-2"><span style={{ fontFamily: D, fontSize: 44, fontWeight: 800, color: hi ? tokens.gold : tokens.navy }}>{p.price}</span>{p.per && <span style={{ fontFamily: B, fontSize: 16, opacity: 0.75 }}>{p.per}</span>}</div>
+            {p.standard && <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8 }} className="mt-0.5" data-testid="standard-price">Standard price {p.standard}/mo</div>}
+            <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8, lineHeight: 1.45 }} className="mt-1 min-h-[2.9em]">{p.note}</div>
+            <ul className="mt-5 flex flex-col gap-2.5 flex-1">
+              {p.points.map((x) => <li key={x} className="flex gap-2.5" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.45 }}><span className="mt-0.5 shrink-0" style={{ color: hi ? tokens.gold : tokens.green }}><Icon name="check" size={17} /></span>{x}</li>)}
+            </ul>
+            {p.id === "free" ? (
+              <a href="/business/listing" className="mt-7 text-center rounded-full py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 700, textDecoration: "none" }}>Create free listing</a>
+            ) : (
+              <a href="/contact" className="mt-7 text-center rounded-full py-3.5" style={{ background: hi ? "rgba(255,255,255,.1)" : "#fff", border: `1.5px solid ${hi ? "rgba(255,255,255,.35)" : tokens.line}`, fontFamily: B, fontWeight: 700, color: hi ? "#fff" : tokens.navy, textDecoration: "none" }}>Ask us about {p.name}</a>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -98,28 +127,9 @@ export default function BusinessLanding() {
         <div className="max-w-[1180px] mx-auto">
           <Eyebrow>PLANS</Eyebrow>
           <h2 style={{ fontFamily: D, color: tokens.navy, lineHeight: 1.08 }} className="text-[30px] md:text-[42px] font-bold mt-2">Start free. Upgrade when you&apos;re ready.</h2>
-          <div className="grid gap-5 lg:grid-cols-3 mt-8">
-            {offer.plans.map((p) => {
-              const hi = p.id === "featured";
-              return (
-                <div key={p.id} className="rounded-3xl p-6 md:p-7 flex flex-col relative" style={{ background: hi ? tokens.navy : tokens.sky, color: hi ? "#fff" : tokens.ink, border: hi ? "none" : `1px solid ${tokens.line}` }}>
-                  {hi && offer.open && <span className="absolute -top-3 left-6 rounded-full px-3 py-1" style={{ background: tokens.gold, color: tokens.navy, fontFamily: B, fontSize: 12, fontWeight: 800 }}>Founding rate</span>}
-                  <div style={{ fontFamily: D, fontSize: 24, fontWeight: 800, color: hi ? "#fff" : tokens.navy }}>{p.name}</div>
-                  <div className="flex items-baseline gap-1 mt-2"><span style={{ fontFamily: D, fontSize: 44, fontWeight: 800, color: hi ? tokens.gold : tokens.navy }}>{p.price}</span>{p.per && <span style={{ fontFamily: B, fontSize: 16, opacity: 0.75 }}>{p.per}</span>}</div>
-                  {p.standard && <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8 }} className="mt-0.5" data-testid="standard-price">Standard price {p.standard}/mo</div>}
-                  <div style={{ fontFamily: B, fontSize: 14, opacity: 0.8, lineHeight: 1.45 }} className="mt-1 min-h-[2.9em]">{p.note}</div>
-                  <ul className="mt-5 flex flex-col gap-2.5 flex-1">
-                    {p.points.map((x) => <li key={x} className="flex gap-2.5" style={{ fontFamily: B, fontSize: 15.5, lineHeight: 1.45 }}><span className="mt-0.5 shrink-0" style={{ color: hi ? tokens.gold : tokens.green }}><Icon name="check" size={17} /></span>{x}</li>)}
-                  </ul>
-                  {p.id === "free" ? (
-                    <a href="/business/listing" className="mt-7 text-center rounded-full py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 700, textDecoration: "none" }}>Create free listing</a>
-                  ) : (
-                    <a href="/contact" className="mt-7 text-center rounded-full py-3.5" style={{ background: hi ? "rgba(255,255,255,.1)" : "#fff", border: `1.5px solid ${hi ? "rgba(255,255,255,.35)" : tokens.line}`, fontFamily: B, fontWeight: 700, color: hi ? "#fff" : tokens.navy, textDecoration: "none" }}>Ask us about {p.name}</a>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {offer.open
+            ? <OfferSwitch initial={{ open: offer.open, msUntilClose: offer.msUntilClose }} during={<Plans plans={offer.plans} founding />} after={<Plans plans={plansWithOffer(false)} />} />
+            : <Plans plans={offer.plans} />}
           <p style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted, lineHeight: 1.55 }} className="mt-6">
             Business plans are separate from PetPassGo&apos;s plans for pet owners. Featured and Premium are monthly and you can cancel any time.
           </p>

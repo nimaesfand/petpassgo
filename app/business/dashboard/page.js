@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import SiteHeader from "../../../components/SiteHeader";
 import BusinessAuth, { useBusinessUser } from "../../../components/discover/BusinessAuth";
 import { Cover } from "../../../components/discover/BusinessCard";
+import { useOfferOpen } from "../../../components/discover/OfferSwitch";
 import Icon from "../../../components/Icon";
 import { supabase } from "../../../lib/supabaseClient";
 import { tokens, font } from "../../../lib/theme";
-import { CATEGORIES, PLANS, plansWithOffer, nextOfferCheckDelay, OFFER_POLL_MS } from "../../../lib/discover";
+import { CATEGORIES, PLANS, plansWithOffer } from "../../../lib/discover";
 
 const STATUS = {
   draft: { label: "Draft", bg: tokens.sky, color: tokens.muted, text: "Not sent for review yet." },
@@ -16,37 +17,9 @@ const STATUS = {
   rejected: { label: "Not approved", bg: "#FFF1EE", color: "#B4321C", text: "This listing wasn't approved." },
 };
 
-// Whether the founding offer is open, as decided by the SERVER in Pacific Time (/api/business-offer), never by this device's clock.
-// null = not known yet (the upgrade section waits). If the server can't be reached the offer counts as NOT open, so the page
-// never advertises a rate it can't confirm. It asks again when the tab becomes visible and shortly after the close time, so a
-// dashboard left open across the cutoff stops showing the offer within a few seconds of it.
-function useFoundingOffer() {
-  const [open, setOpen] = useState(null);
-  const seq = useRef(0);
-  useEffect(() => {
-    let live = true, timer = null;
-    async function check() {
-      const mine = ++seq.current;
-      let next = false, delay = OFFER_POLL_MS;
-      try {
-        const r = await fetch("/api/business-offer", { cache: "no-store" });
-        if (r.ok) { const j = await r.json(); next = j?.open === true; delay = nextOfferCheckDelay(j?.msUntilClose); }
-      } catch { /* fail closed: no founding wording */ }
-      if (!live || mine !== seq.current) return;
-      setOpen(next);
-      clearTimeout(timer);
-      timer = setTimeout(check, delay);
-    }
-    const onVisible = () => { if (document.visibilityState === "visible") check(); };
-    check();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => { live = false; clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, []);
-  return open;
-}
-
 export default function BusinessDashboard() {
-  const offerOpen = useFoundingOffer();
+  // Decided by the server in Pacific Time, never by this device. null = not known yet, so the upgrade section waits.
+  const offerOpen = useOfferOpen();
   const user = useBusinessUser();
   const [list, setList] = useState(null);
 
