@@ -43,8 +43,9 @@ function ContactBox({ pet }) {
 
 function Photo({ pet, size }) {
   const [failed, setFailed] = useState(false);
-  return pet.photo_path && !failed ? (
-    <img src={`/api/pet-photo/${pet.id}`} onError={() => setFailed(true)} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} />
+  const src = pet.photo_path && !failed ? `/api/pet-photo/${pet.id}` : pet.photo_url;
+  return src && !failed ? (
+    <img src={src} onError={() => setFailed(true)} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} />
   ) : (
     <div className="flex items-center justify-center" style={{ width: "100%", height: "100%", background: "#E8EEF7" }}><PetIllustration type={pet.animal_type} size={size} /></div>
   );
@@ -144,6 +145,7 @@ export default function PublicPetId({ params }) {
             <div className="mt-4"><FinderMessageForm petId={pet.id} petName={pet.name} /></div>
           </>
         )}
+        {status === "ok" && pet?.sample ? <p className="text-center mt-4" style={{ fontFamily: font.body, fontSize: 14, fontWeight: 800, color: tokens.navy }}>Sample page for the practice copy.</p> : null}
         {status === "ok" && <p className="text-center mt-6" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>Digital Pet ID by <a href="/" style={{ color: tokens.navy }}>PetPassGo</a></p>}
       </div>
     </main>

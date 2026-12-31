@@ -20,8 +20,8 @@ import { requirementQueryTypes, segmentPlans } from "../../lib/segments";
 import SiteHeader from "../../components/SiteHeader";
 import { useTripPet, TripCountdown } from "../../components/TripLive";
 import TravelPassDashboard from "../../components/TravelPassDashboard";
-import { maskChip, ChipVault, HealthPassport, ShareCard, WalletCard, ActivationChecklist } from "../../components/PetIdV2";
-import { WhatsNeededNext, TravelStamps, FindAVet } from "../../components/PetExtras";
+import { maskChip, ChipVault, HealthPassport, WalletCard, ActivationChecklist } from "../../components/PetIdV2";
+import { WhatsNeededNext, TravelStamps } from "../../components/PetExtras";
 import VetImport from "../../components/VetImport";
 import PetQr from "../../lib/PetQr";
 import { PetIdSheet, cardFromPet, rabiesLine, isService } from "../../components/PetIdPreview";
@@ -36,13 +36,14 @@ import PetCareCard from "../../components/PetCareCard";
 import PetDocumentsCard from "../../components/PetDocumentsCard";
 import PetLettersCard from "../../components/PetLettersCard";
 import ShareRecordsSheet, { RecentShares } from "../../components/ShareRecordsSheet";
-import ComingUpCard from "../../components/ComingUpCard";
+import ComingUpCard, { LeaseRenewalCard } from "../../components/ComingUpCard";
 import PetNotices from "../../components/PetNotices";
 import VetConnectCard from "../../components/VetConnectCard";
+import VetRecordsRequest from "../../components/VetRecordsRequest";
 import ReviewCard from "../../components/ReviewCard";
 import EmptyState from "../../components/EmptyState";
 import FinderPrivacy from "../../components/FinderPrivacy";
-import { SECTION_THEME } from "../../lib/petSections";
+import { SECTION_THEME, vaultSection } from "../../lib/petSections";
 import PetProfileExperience from "../../components/PetProfileExperience";
 import { KEEP_TOKEN_KEY } from "../../lib/passportDraft";
 import MarketingOptIn from "../../components/MarketingOptIn";
@@ -53,7 +54,7 @@ import { todayPT } from "../../lib/travelDates";
 import { fmtTripDate } from "../../lib/tripAccess";
 import { BUCKET, SignedImg, getSignedUrl, toStoragePath } from "../../lib/storage";
 import { tokens, font } from "../../lib/theme";
-import SavedToast from "../../components/SavedToast";
+import SavedToast, { pingSaved } from "../../components/SavedToast";
 import { Greeting, SectionTitle, UnpaidTripCard, PlanTripCard, PetsStrip, QuickActions, HomeNotices } from "../../components/account/HomeParts";
 
 
@@ -61,7 +62,7 @@ import { Greeting, SectionTitle, UnpaidTripCard, PlanTripCard, PetsStrip, QuickA
 const TABS = [
   { key: "dashboard", label: "Home" },
   { key: "trips", label: "My Trips" },
-  { key: "vault", label: "My Pets" },
+  { key: "vault", label: "Pet Vault" },
   { key: "billing", label: "Account" },
 ];
 
@@ -92,7 +93,8 @@ const th = (k) => SECTION_THEME[k];
 function SectionBanner({ k, title, text }) {
   const th = SECTION_THEME[k];
   return (
-    <div className="relative overflow-hidden rounded-3xl px-5 py-5 flex items-center gap-4" style={{ background: `linear-gradient(120deg, ${th.color}, ${th.deep})`, color: "#fff" }}>
+    <div className="relative overflow-hidden rounded-3xl px-5 py-5 flex items-center gap-4" style={{ background: `linear-gradient(120deg, ${th.color}, ${th.deep})`, color: "#fff", boxShadow: "0 16px 32px rgba(8,16,31,.2)" }}>
+      <span aria-hidden="true" className="ppg-foil-live" />
       <div aria-hidden="true" className="ppg-hero-paws" />
       <div className="relative flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 52, height: 52, background: "rgba(255,255,255,0.18)" }}><Icon name={th.icon} size={28} /></div>
       <div className="relative min-w-0">
@@ -126,7 +128,7 @@ function PetSwitcher({ pets, value, onChange }) {
 function PetCard({ pet, userId, onPhotoUpdated }) {
   const [section, setSection] = useState(() => {
     const want = typeof window !== "undefined" ? window.__ppgPetSection : null;
-    return want && (!want.petId || want.petId === pet.id) ? want.section : "passport";
+    return want && (!want.petId || want.petId === pet.id) ? vaultSection(want.section) : "passport";
   });
   // Send any pending Wallet pass update when the owner opens this pet.
   useEffect(() => {
@@ -136,7 +138,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     function go(e) {
       const d = e.detail || {};
       if (d.petId && d.petId !== pet.id) return;
-      if (d.section) setSection(d.section);
+      if (d.section) setSection(vaultSection(d.section));
     }
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
@@ -148,6 +150,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const [newValue, setNewValue] = useState("");
   const [newDate, setNewDate] = useState(new Date().toISOString().slice(0, 10));
   const [saving, setSaving] = useState(false);
+  const [weightMsg, setWeightMsg] = useState("");
 
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
@@ -329,7 +332,11 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
       .eq("pet_id", pet.id)
       .eq("metric_type", "weight")
       .order("recorded_date", { ascending: false });
-    setMeasurements(data || []);
+    setMeasurements((data || []).slice().sort((a, b) => {
+      const byDate = String(b.recorded_date || "").localeCompare(String(a.recorded_date || ""));
+      if (byDate) return byDate;
+      return String(b.created_at || b.id || "").localeCompare(String(a.created_at || a.id || ""));
+    }));
     setLoadingLog(false);
   }
 
@@ -353,7 +360,10 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     if (!error) {
       setNewValue("");
       setShowAddForm(false);
+      setWeightMsg("Saved. The passport weight was updated.");
       loadMeasurements();
+      onPhotoUpdated();
+      pingSaved();
     }
   }
 
@@ -362,6 +372,14 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const delta = current && previous ? current.value - previous.value : null;
   const [showId, setShowId] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [shareWho, setShareWho] = useState("");
+  const [askRemove, setAskRemove] = useState(false);
+  useEffect(() => {
+    const open = (e) => { if (!e.detail?.petId || e.detail.petId === pet.id) setShareOpen(true); };
+    window.addEventListener("ppg-share-records", open);
+    return () => window.removeEventListener("ppg-share-records", open);
+  }, [pet.id]);
+  useEffect(() => { setShareOpen(false); }, [section]);
   const [shareKey, setShareKey] = useState(0);
   const [healthRows, setHealthRows] = useState([]);
   const [healthKey, setHealthKey] = useState(0);
@@ -379,10 +397,9 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
 
   const sections = [
     ["passport", "Passport", "passport"],
-    ["health", "Health", "health"],
-    ["docs", "Docs", "file"],
+    ["records", "Records", "health"],
     ["lost", "Lost", "alert"],
-    ["about", "About", "paw"],
+    ["share", "Share", "send"],
   ];
   const panel = { background: "#fff", border: `1px solid ${tokens.line}` };
   const sectionTitle = (t, s) => (
@@ -393,64 +410,84 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   );
 
   return (
-    <div id={`pet-top-${pet.id}`} className="mb-8 grid grid-cols-1 gap-4 min-w-0">
-      <ShareRecordsSheet pet={pet} open={shareOpen} onClose={() => setShareOpen(false)} onSent={() => setShareKey((k) => k + 1)} />
-      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onShare={() => setShareOpen(true)} onGo={(k, field) => { setSection(k); setTimeout(() => { if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />
+    <div id={`pet-top-${pet.id}`} className="ppg-vault-shell mb-8 grid grid-cols-1 gap-4 min-w-0">
+      <ShareRecordsSheet pet={pet} open={shareOpen} startWho={shareWho} onClose={() => { setShareOpen(false); setShareWho(""); }} onSent={() => setShareKey((k) => k + 1)} />
+      <PetHero pet={pet} photo={photoEl} photoBusy={uploadingPhoto} onPhoto={handlePhotoUpload} onGo={(k, field) => { setSection(vaultSection(k)); setTimeout(() => { if (field === "weight_lb") { const jump = () => { window.dispatchEvent(new CustomEvent("ppg-open-fold", { detail: { id: `edit-${pet.id}` } })); const fold = document.getElementById(`edit-${pet.id}`); fold?.scrollIntoView({ behavior: "smooth", block: "center" }); fold?.querySelector('[aria-label="Weight in pounds"]')?.focus(); }; setTimeout(jump, 80); setTimeout(jump, 280); } else if (field) window.dispatchEvent(new CustomEvent("ppg-focus-field", { detail: { petId: pet.id, field } })); else document.getElementById(`pet-nav-${pet.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80); }} />
 
       <PetNotices pet={pet} onAdded={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
 
-      <div id={`pet-nav-${pet.id}`} className="ppg-pet-nav grid grid-cols-5 gap-1.5 sm:gap-2" style={{ scrollMarginTop: 8 }} role="tablist" aria-label={`${pet.name} sections`}>
+      <div id={`pet-nav-${pet.id}`} className="ppg-pet-nav grid grid-cols-4 gap-1.5 sm:gap-2" style={{ scrollMarginTop: 8 }} role="tablist" aria-label={`${pet.name} sections`}>
         {sections.map(([key, label, icon]) => {
           const on = section === key;
           const t = SECTION_THEME[key];
           return (
-            <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setSection(key)} className="ppg-tab flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 sm:py-3 min-w-0 px-0.5"
-              style={{ cursor: "pointer", background: on ? t.color : "#fff", border: `1.5px solid ${on ? t.color : tokens.line}`, boxShadow: on ? `0 8px 18px ${t.color}45` : "none" }}>
-              <span className="flex items-center justify-center rounded-xl" style={{ width: 32, height: 32, background: on ? "rgba(255,255,255,0.2)" : t.soft, color: on ? "#fff" : t.color }}><Icon name={icon} size={18} /></span>
-              <span className="ppg-tab-label" style={{ fontFamily: font.body, fontWeight: 800, color: on ? "#fff" : tokens.navy, lineHeight: 1.1, textAlign: "center" }}>{label}</span>
+            <button key={key} type="button" role="tab" aria-selected={on} onClick={() => setSection(key)} className="ppg-tab relative overflow-hidden flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 sm:py-3 min-w-0 px-0.5"
+              style={{ cursor: "pointer", background: on ? `linear-gradient(135deg, ${t.deep} 0%, ${t.color} 100%)` : "rgba(251,247,238,.94)", border: `1.5px solid ${on ? tokens.gold : "rgba(242,184,75,.28)"}`, boxShadow: on ? `0 14px 28px ${t.color}66` : "0 8px 18px rgba(8,16,31,.16)" }}>
+              {on ? <span aria-hidden="true" className="ppg-foil-live" /> : null}
+              <span className="relative flex items-center justify-center rounded-xl" style={{ width: 32, height: 32, background: on ? "rgba(255,255,255,0.18)" : t.soft, color: on ? "#fff" : t.color }}><Icon name={icon} size={18} /></span>
+              <span className="ppg-tab-label relative" style={{ fontFamily: font.body, fontWeight: 800, color: on ? "#fff" : t.deep, lineHeight: 1.1, textAlign: "center" }}>{label}</span>
             </button>
           );
         })}
       </div>
 
-      <div data-pet-section={section} className="grid grid-cols-1 gap-3 ppg-rise min-w-0" key={section}>
+      <div data-pet-section={section} className="grid grid-cols-1 gap-3 ppg-vault-fade min-w-0" key={section}>
         {BANNERS[section] ? <SectionBanner k={section} title={BANNERS[section][0](pet.name)} text={BANNERS[section][1](pet.name)} /> : null}
 
         {(section === "passport" || section === "id") && (<>
           <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="passport" />
-          <Fold icon="file" color={th("passport").color} soft={th("passport").soft} title={`Edit ${pet.name}'s details`} hint="Name, breed, birthday, weight, training, microchip">
+          <Fold id={`edit-${pet.id}`} icon="file" color={th("passport").color} soft={th("passport").soft} title={`Edit ${pet.name}'s details`} hint="Name, breed, birthday, weight, training, microchip">
             <PetBasicsCard pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
-          <Fold icon="send" color={th("id").color} soft={th("id").soft} title="Care card for sitters" hint="A private link that expires">
-            <ShareCard pet={pet} userId={userId} bare onDone={() => window.dispatchEvent(new CustomEvent("ppg-qr-done"))} />
+          <Fold icon="paw" color={th("about").color} soft={th("about").soft} title={`About ${pet.name}`} hint="The notes a sitter should know">
+            <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="about" />
           </Fold>
+          <Fold icon="plane" color={th("about").color} soft={th("about").soft} title="Trips flown" hint="Every Travel Pass adds a stamp">
+            <TravelStamps pet={pet} />
+          </Fold>
+          <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="trip" />
         </>)}
 
-        {section === "health" && (<>
-          <div id="health-passport-wrap" className="rounded-3xl p-4 sm:p-5" style={panel}>
-            {sectionTitle("Vaccines & records", rab?.text || null)}
-            <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
+        {section === "records" && (<>
+          <div id="health-passport-wrap" className="rounded-3xl overflow-hidden ppg-paper">
+            <div className="relative overflow-hidden px-4 sm:px-5 py-4" style={{ background: `linear-gradient(135deg, ${th("records").deep} 0%, ${th("records").color} 100%)`, color: "#fff" }}>
+              <span aria-hidden="true" className="ppg-foil-live" />
+              <div className="relative" style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>RECORDS</div>
+              <div className="relative" style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800 }}>Vaccines & Records</div>
+              {rab?.text ? <div className="relative mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.86)" }}>{rab.text}</div> : null}
+            </div>
+            <div className="p-4 sm:p-5">
+              <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
+              <div className="mt-4"><VetRecordsRequest pet={pet} /></div>
+            </div>
           </div>
-          <ComingUpCard pet={pet} onSaved={onPhotoUpdated} />
+          <ComingUpCard pet={pet} userId={userId} health={healthRows} onSaved={onPhotoUpdated} />
           <VetConnectCard pet={pet} />
-          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan a vet record" hint="Snap a photo, we fill it in">
+          <Fold icon="camera" color={th("health").color} soft={th("health").soft} title="Scan your records" hint="We keep the photo and fill in empty fields from the paper.">
             <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onPhotoUpdated(); }} />
           </Fold>
-          <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.vet_name || "Food, routine, carrier size"}>
+          <Fold icon="stethoscope" color={th("health").color} soft={th("health").soft} title="Vet, allergies & care" hint={pet.vet_name || pet.allergies || pet.food || "Clinic, allergies, food, and meals"}>
             <PetCareCard pet={pet} userId={userId} onChanged={onPhotoUpdated} />
           </Fold>
-          <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb` : "Not logged yet")}>
+          <Fold icon="scale" color={th("health").color} soft={th("health").soft} title="Weight log" hint={current ? `${current.value} ${current.unit || "lbs"}` : (pet.weight_lb ? `${pet.weight_lb} lb on the passport` : "Track changes over time")}>
             {measurements.length > 0 && (
-              <div className="flex flex-col gap-1.5 mb-2">
-                {measurements.slice(0, showLog ? undefined : 3).map((m) => (
-                  <div key={m.id} className="flex justify-between items-center" style={{ fontFamily: font.body, fontSize: 14.5 }}>
-                    <span style={{ color: tokens.muted }}>{m.recorded_date}</span>
-                    <span className="flex items-center gap-3"><b style={{ color: tokens.navy }}>{m.value} {m.unit || "lbs"}</b>
-                      <button aria-label="Delete entry" onClick={async () => { await supabase.from("pet_measurements").delete().eq("id", m.id); loadMeasurements(); }} style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted, textDecoration: "underline" }}>Delete</button></span>
+              <div className="flex flex-col gap-2 mb-3">
+                {measurements.slice(0, showLog ? undefined : 4).map((m, i) => {
+                  const peak = Math.max(...measurements.map((x) => Number(x.value) || 0), 1);
+                  const width = Math.max(16, Math.round(((Number(m.value) || 0) / peak) * 100));
+                  return (
+                  <div key={m.id} className="rounded-2xl px-3.5 py-2.5" style={{ background: i === 0 ? "#fff" : "rgba(255,255,255,.7)", border: `1px solid ${i === 0 ? tokens.gold : "#E6DCC6"}`, fontFamily: font.body, fontSize: 15 }}>
+                    <div className="flex justify-between items-center gap-3">
+                      <span style={{ color: tokens.navy, fontWeight: 700 }}>{new Date(`${m.recorded_date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                      <span className="flex items-center gap-3"><b style={{ color: tokens.navy, fontSize: 16 }}>{m.value} {m.unit || "lb"}</b>
+                        <button aria-label="Delete entry" onClick={async () => { await supabase.from("pet_measurements").delete().eq("id", m.id); loadMeasurements(); }} style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted, textDecoration: "underline" }}>Delete</button></span>
+                    </div>
+                    <div className="ppg-weight-track mt-2" aria-hidden="true"><div className="ppg-weight-fill" style={{ width: `${width}%` }} /></div>
                   </div>
-                ))}
-                {measurements.length > 3 && <button onClick={() => setShowLog((v) => !v)} className="self-start" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.navy, textDecoration: "underline" }}>{showLog ? "Show less" : "Show all"}</button>}
-                {delta !== null && delta !== 0 && <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{delta > 0 ? "+" : ""}{delta} since {previous.recorded_date}</div>}
+                  );
+                })}
+                {measurements.length > 4 && <button onClick={() => setShowLog((v) => !v)} className="self-start" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.navy, textDecoration: "underline" }}>{showLog ? "Show less" : "Show all"}</button>}
+                {delta !== null && delta !== 0 && <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{delta > 0 ? "+" : ""}{delta} lb since {new Date(`${previous.recorded_date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</div>}
               </div>
             )}
             <form onSubmit={handleAddWeight} className="grid gap-2 items-center min-w-0" style={{ gridTemplateColumns: "84px minmax(0,1fr) auto" }}>
@@ -458,49 +495,91 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               <input type="date" aria-label="Date" value={newDate} onChange={(e) => setNewDate(e.target.value)} style={field} className="rounded-lg px-3 py-2 outline-none w-full min-w-0" />
               <button type="submit" disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Log"}</button>
             </form>
+            {weightMsg ? <p role="status" className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, fontWeight: 700, color: tokens.green }}>{weightMsg}</p> : null}
           
           </Fold>
           <Fold id={`chip-${pet.id}`} icon="tag" color={th("health").color} soft={th("health").soft} title="Microchip" hint={pet.microchip_number ? `•••• ${String(pet.microchip_number).replace(/[^0-9A-Za-z]/g, "").slice(-4)}` : "Not added yet"}>
             <ChipVault pet={pet} userId={userId} onChanged={onPhotoUpdated} bare />
           </Fold>
-          <Fold icon="search" color={th("health").color} soft={th("health").soft} title="Find a vet" hint="Near you or where you're going">
-            <FindAVet pet={pet} />
-          </Fold>
-        </>)}
-
-        {section === "docs" && (<>
-          <PetDocumentsCard pet={pet} userId={userId} />
-          <section className="rounded-3xl p-4 sm:p-6 min-w-0" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }}>Share records</h3>
-                <p className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>Groomer, daycare or boarding needs proof of vaccines? We email the actual files for you.</p>
-              </div>
-              <button type="button" onClick={() => setShareOpen(true)} className="ppg-btn ppg-btn-primary ppg-btn-compact flex-shrink-0">Send</button>
-            </div>
-            <RecentShares pet={pet} refreshKey={shareKey} />
-          </section>
-          {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
-          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing paperwork" hint="Pet resume, landlord forms, references">
+          <PetDocumentsCard pet={pet} userId={userId} listOnly />
+          <Fold icon="home" color={th("docs").color} soft={th("docs").soft} title="Housing and travel forms" hint="Housing letters, travel letters, landlord forms">
+            {pet.role === "Emotional support animal" ? <LeaseRenewalCard pet={pet} onSaved={onPhotoUpdated} /> : null}
+            {pet.role === "Emotional support animal" || pet.role === "Service animal" ? <PetLettersCard pet={pet} userId={userId} /> : null}
             <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="docs" />
           </Fold>
         </>)}
 
+        {section === "share" && (<>
+          <section className="rounded-3xl overflow-hidden min-w-0 flex flex-col" style={{ minHeight: "calc(100dvh - 240px)", background: `linear-gradient(160deg, ${th("share").deep} 0%, ${th("share").color} 100%)` }}>
+            <div className="relative overflow-hidden px-4 sm:px-6 py-6 flex flex-col gap-4" style={{ color: "#fff", flex: 1 }}>
+              <span aria-hidden="true" className="ppg-foil-live" />
+              <div className="relative min-w-0">
+                <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: tokens.gold }}>SHARE</div>
+                <h3 style={{ fontFamily: font.display, fontSize: 28, fontWeight: 800, color: "#fff" }}>Share records</h3>
+                <p className="mt-2" style={{ fontFamily: font.body, fontSize: 16, color: "rgba(255,255,255,.9)", lineHeight: 1.45 }}>Pick who gets them, and what to send. A groomer, boarding place, sitter, or a new vet.</p>
+              </div>
+              <div className="relative flex flex-col sm:flex-row gap-2">
+                <button type="button" onClick={() => { setShareWho(""); setShareOpen(true); }} className="ppg-btn" style={{ background: tokens.gold, color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Share records</button>
+                <button type="button" onClick={() => { setShareWho("Vet"); setShareOpen(true); }} className="ppg-btn" style={{ background: "#fff", color: tokens.navy, border: "none", minHeight: 52, padding: "12px 20px" }}>Send to a new vet</button>
+              </div>
+              <div className="ppg-share-flow relative grid gap-3 sm:grid-cols-[minmax(0,1fr)_56px_minmax(0,1fr)] items-stretch mt-2">
+                <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.22)", minHeight: 220 }}>
+                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.gold }}>YOU SEND</div>
+                  <div className="mt-3 rounded-xl p-3" style={{ background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.2)" }}>
+                    <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: tokens.gold }}>RECORDS PACKET</div>
+                    <div className="mt-2" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800 }}>{pet.name}&apos;s papers</div>
+                    <div className="mt-2 grid gap-1.5">
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>Vaccine dates</div>
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>Rabies and other papers</div>
+                      <div className="rounded-lg px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.16)", fontFamily: font.body, fontSize: 13.5 }}>One-page summary</div>
+                    </div>
+                  </div>
+                </div>
+                <div className="ppg-share-arrow hidden sm:flex items-center justify-center" aria-hidden="true">
+                  <span className="ppg-share-packet">→</span>
+                </div>
+                <div className="ppg-share-card rounded-2xl p-4 flex flex-col" style={{ background: "#fff", color: tokens.navy, minHeight: 220 }}>
+                  <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>THE VET RECEIVES</div>
+                  <div className="mt-3 rounded-xl p-3" style={{ background: "#F7F1E4", border: "1px solid #E6DCC6" }}>
+                    <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", color: tokens.primary }}>EMAIL WITH THE FILES</div>
+                    <div className="mt-2" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800 }}>Ready to open</div>
+                    <p className="mt-2" style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.ink }}>The vet opens the summary and the papers. You get a copy too. Nothing is posted in public.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="relative mt-auto"><RecentShares pet={pet} refreshKey={shareKey} /></div>
+            </div>
+          </section>
+        </>)}
+
         {section === "lost" && (
-          <div id={`lost-${pet.id}`} className="rounded-3xl p-4 sm:p-5" style={panel}>
+          <div id={`lost-${pet.id}`} className="rounded-3xl p-4 sm:p-5 ppg-paper">
             <FinderPrivacy pet={pet} userId={userId} onChanged={onPhotoUpdated} />
             <LostPanel pet={pet} userId={userId} onChanged={onPhotoUpdated} />
-            <a href="/lost-flyer" className="inline-block mt-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: th("lost").color }}>Make a printable lost pet flyer →</a>
           </div>
         )}
 
-        {section === "about" && (<>
-          {!pet.about_bio ? <EmptyState icon="paw" color="#B45309" soft="#FFF4DC" title={`Tell ${pet.name}'s story`} text="Favorite treats, funny habits, what calms them down. Sitters and anyone who finds them will know them in seconds." /> : null}
-          <PetProfileExperience pet={pet} userId={userId} onChanged={onPhotoUpdated} view="about" />
-          <Fold icon="plane" color={th("about").color} soft={th("about").soft} title="Trips flown" hint="Every Travel Pass adds a stamp">
-            <TravelStamps pet={pet} />
-          </Fold>
-        </>)}
+      </div>
+      <div className="pt-2">
+        {askRemove ? (
+          <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `1.5px solid ${tokens.line}`, background: "#fff" }}>
+            <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-2">Remove {pet.name}&apos;s profile? This can&apos;t be undone.</div>
+            <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted, lineHeight: 1.45 }}>Pet Vault stays on your account. Use this for a duplicate, a pet added by mistake, or a pet who has died.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={async () => {
+                const { data: docs } = await supabase.from("documents").select("file_url").eq("pet_id", pet.id).eq("user_id", userId);
+                const paths = (docs || []).map((d) => toStoragePath(d.file_url)).filter(Boolean);
+                if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
+                await supabase.from("documents").delete().eq("pet_id", pet.id).eq("user_id", userId);
+                await supabase.from("pets").delete().eq("id", pet.id).eq("user_id", userId);
+                onPhotoUpdated();
+              }} className="ppg-btn ppg-btn-primary">Remove pet</button>
+              <button type="button" onClick={() => setAskRemove(false)} className="ppg-btn ppg-btn-secondary">Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: "#FBF7EE", background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
+        )}
       </div>
     </div>
   );
@@ -1273,7 +1352,7 @@ export default function AccountPage() {
 
   // Mobile bottom tabs -> real surfaces only: Home=Dashboard, Travel=My Trips,
   // Passport=Pet Vault Pet ID card, Health=Pet Vault health records, More=Billing.
-  const bottomActive = (bottomKey === "passport" || bottomKey === "health") && activeTab === "vault" ? bottomKey : activeTab === "dashboard" ? "home" : activeTab === "trips" ? "travel" : activeTab === "billing" ? "more" : "passport";
+  const bottomActive = activeTab === "dashboard" ? "home" : activeTab === "trips" ? "travel" : activeTab === "billing" ? "more" : "vault";
   function openVaultAnchor(anchor) {
     setActiveTab("vault");
     if (anchor) setTimeout(() => revealWhenReady(anchor), 150);
@@ -1305,8 +1384,7 @@ export default function AccountPage() {
     setBottomKey(key);
     if (key === "home") setActiveTab("dashboard");
     else if (key === "travel") setActiveTab("trips");
-    else if (key === "passport") openPet(null, "passport");
-    else if (key === "health") openPet(null, "health");
+    else if (key === "vault") openPet(null, "passport");
     else setActiveTab("billing");
     const scroller = document.querySelector(".ppg-account-scroll");
     if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
@@ -1345,7 +1423,8 @@ export default function AccountPage() {
       {loading ? (
         <main className="ppg-account-scroll flex items-center justify-center py-24" style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</main>
       ) : (
-      <main className="ppg-account-scroll w-full max-w-[1100px] mx-auto px-4 md:px-8 pt-8 md:pt-12 ppg-account-clear min-w-0 overflow-x-clip">
+      <main className="ppg-account-scroll w-full min-w-0">
+        <div className="w-full max-w-[1100px] mx-auto px-4 md:px-8 pt-8 md:pt-12 ppg-account-clear min-w-0 overflow-x-clip">
         <CheckoutBanner />
         <PostTripFeedback />
         <div role="tablist" className="hidden md:inline-flex flex-wrap gap-1 mb-8 p-1 rounded-full" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
@@ -1394,6 +1473,7 @@ export default function AccountPage() {
           <BillingTab userId={user?.id} email={user?.email} />
           <div className="mt-5"><ReviewCard /></div>
         </>)}
+        </div>
       </main>
       )}
       <div className="ppg-account-dock">

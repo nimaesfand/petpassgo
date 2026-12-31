@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Travel Pass",
-  description: "A Travel Pass is $14.99 per trip with Pet Vault for trips that need more than Pet Vault covers: abroad, Hawaii, cargo or switching airlines. Every step with dates, reminders, forms and travel mode.",
+  description: "A Travel Pass is $14.99 per trip with Pet Vault for trips that need more than Pet Vault covers: abroad, Hawaii, or cargo. Every step with dates, reminders, and forms.",
   alternates: { canonical: "/travel-pass" },
   openGraph: {
     title: "Travel Pass | PetPassGo",

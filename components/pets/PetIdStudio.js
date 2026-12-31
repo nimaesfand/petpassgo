@@ -13,6 +13,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { tokens, font } from "../../lib/theme";
 import { fmtDob, weightLabel, profileUrl, profileLabel, filled } from "../../lib/petProfile";
 import { SECTION_THEME } from "../../lib/petSections";
+import { practiceHref } from "../../lib/sandbox";
 
 const T = SECTION_THEME.id;
 
@@ -22,11 +23,11 @@ const TOGGLES = [
   ["show_dob_on_public", "Birthday", "calendar", (p) => fmtDob(p.date_of_birth)],
   ["show_weight_on_public", "Weight", "scale", (p) => weightLabel(p.weight_lb)],
   ["show_sex_on_public", "Sex", "paw", (p) => p.sex],
-  ["show_color_on_public", "Color", "sparkle", (p) => p.color],
-  ["show_about_on_public", "About text", "chat", (p) => p.about_bio],
-  ["show_documents_on_public", "Documents", "file", () => ""],
-  ["show_housing_on_public", "Housing info", "home", (p) => p.housing_notes],
-  ["show_travel_on_public", "Paid trips", "plane", () => ""],
+  ["show_color_on_public", "Coat color", "sparkle", (p) => p.color],
+  ["show_about_on_public", "About", "chat", (p) => p.about_bio],
+  ["show_documents_on_public", "Vaccine files", "file", () => ""],
+  ["show_housing_on_public", "Housing notes", "home", (p) => p.housing_notes],
+  ["show_travel_on_public", "Trips taken", "plane", () => ""],
 ];
 
 function Switch({ on, onClick, label }) {
@@ -38,16 +39,16 @@ function Switch({ on, onClick, label }) {
   );
 }
 
-function ActionTile({ icon, title, sub, onClick, href, busy }) {
+function ActionTile({ icon, title, sub, onClick, href, busy, tone }) {
   const inner = (
     <>
-      <span className="flex items-center justify-center rounded-2xl" style={{ width: 44, height: 44, background: T.soft, color: T.color }}><Icon name={icon} size={21} /></span>
-      <span className="block text-center" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13.5, color: tokens.navy, lineHeight: 1.15 }}>{busy || title}</span>
-      <span className="hidden sm:block text-center" style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>{sub}</span>
+      <span className="flex items-center justify-center rounded-2xl" style={{ width: 44, height: 44, background: tone ? "rgba(255,255,255,.22)" : T.soft, color: tone ? "#fff" : T.color }}><Icon name={icon} size={21} /></span>
+      <span className="block text-center" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 13.5, color: tone ? "#fff" : tokens.navy, lineHeight: 1.15 }}>{busy || title}</span>
+      <span className="hidden sm:block text-center" style={{ fontFamily: font.body, fontSize: 12.5, color: tone ? "rgba(255,255,255,.86)" : tokens.muted }}>{sub}</span>
     </>
   );
   const cls = "ppg-lift flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 min-w-0";
-  const style = { background: "#fff", border: `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none" };
+  const style = { background: tone || "linear-gradient(180deg, #fff 0%, #F7F1E4 100%)", border: tone ? "none" : `1.5px solid ${tokens.line}`, cursor: "pointer", textDecoration: "none", minHeight: 48 };
   return href
     ? <a href={href} target="_blank" rel="noopener" className={cls} style={style}>{inner}</a>
     : <button type="button" onClick={onClick} className={cls} style={style}>{inner}</button>;
@@ -89,12 +90,12 @@ function CardFront({ pet, photo }) {
 
 // The Pet ID tab: the card itself first (tap to flip to the QR), quick actions,
 // then a live "what a stranger sees" preview with simple switches.
-export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRemove, toolsOnly = false }) {
+export default function PetIdStudio({ pet, userId, photo, card, onChanged, toolsOnly = false }) {
   const [flipped, setFlipped] = useState(false);
   const [local, setLocal] = useState({});
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
-  const [askRemove, setAskRemove] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   useEffect(() => { setLocal({}); }, [pet.id, pet.updated_at]);
 
@@ -111,7 +112,7 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
   async function saveImage() {
     setBusy("png");
     try {
-      if (toolsOnly) await savePassportImage(pet, `${PUBLIC_ID_BASE}${pet.public_slug || pet.id}`);
+      if (toolsOnly) await savePassportImage(pet, profileUrl(pet));
       else await savePetIdImage(pet);
       window.dispatchEvent(new CustomEvent("ppg-qr-done"));
     } finally { setBusy(""); }
@@ -152,28 +153,30 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
       {toolsOnly ? (
         <>
           <WalletButtons pet={pet} onSaveImage={saveImage} />
-          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0,1fr))" }}>
-            <ActionTile icon="download" title="Save image" sub="Passport + QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
-            <ActionTile icon="send" title={copied ? "Link copied" : "Share"} sub="Send the link" onClick={share} />
-            <ActionTile icon="printer" title="Print" sub="Both sides" href={`/account/passport/print?pet=${pet.id}`} />
-            <ActionTile icon="external" title="Public page" sub="What a finder sees" href={profileUrl(pet)} />
-            <ActionTile icon="tag" title="QR tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
-            <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="For texts and bios" onClick={copy} />
+          <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
+            <ActionTile icon="printer" title="Print or download" sub="Passport, front and back" tone="linear-gradient(135deg, #9A3412, #C2410C)" onClick={() => setPrintOpen((v) => !v)} />
+            <ActionTile icon="tag" title="Collar tags" sub="Print, download, or share the link" tone="linear-gradient(135deg, #115E59, #0F766E)" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
           </div>
+          {printOpen ? (
+            <div className="rounded-2xl p-3 grid gap-2" style={{ background: "#fff", border: `1.5px solid ${tokens.line}` }}>
+              <a href={practiceHref(`/account/passport/print?pet=${pet.id}`)} target="_blank" rel="noopener" className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none", justifyContent: "center" }}>Print passport</a>
+              <button type="button" onClick={saveImage} className="ppg-btn ppg-btn-secondary">{busy === "png" ? "Saving…" : "Download passport"}</button>
+            </div>
+          ) : null}
         </>
       ) : (<>
       <WalletButtons pet={pet} onSaveImage={saveImage} />
       <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, minmax(0,1fr))" }}>
         <ActionTile icon="smartphone" title="Save image" sub="Card image with QR" onClick={saveImage} busy={busy === "png" ? "Saving…" : ""} />
         <ActionTile icon="link" title={copied ? "Copied!" : "Copy link"} sub="Share the profile" onClick={copy} />
-        <ActionTile icon="external" title="Public page" sub="What a finder sees" href={profileUrl(pet)} />
-        <ActionTile icon="tag" title="Print QR tags" sub="Print at home" href={`/account/tags?pet=${pet.id}`} />
+        <ActionTile icon="external" title="Public page" sub="What a finder sees" href={practiceHref(profileUrl(pet))} />
+        <ActionTile icon="tag" title="Print QR tags" sub="Print at home" href={practiceHref(`/account/tags?pet=${pet.id}`)} />
       </div>
       </>)}
 
       {/* Privacy: switches + live preview */}
       <Fold icon="lock" color={T.color} soft={T.soft} title="What people see when they scan" hint={`Name, photo, breed + ${visible.length} you chose`}>
-        <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }}>Name, photo, breed and a "message the owner" button always show. You choose the rest.</p>
+        <p className="mb-3" style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }}>If someone finds {pet.name} and scans the collar tag, they see this page. Name, photo, breed, and Message always show. Turn on only what a finder or sitter should see.</p>
         <div className="grid lg:grid-cols-[1fr_300px] gap-5">
           <ul className="grid gap-1" style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {TOGGLES.map(([k, label, icon]) => (
@@ -215,20 +218,6 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
         </div>
       </Fold>
 
-      <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
-        <p style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>A PetPassGo pet passport, not a government document.</p>
-        {askRemove ? (
-          <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `2px solid ${tokens.navy}`, background: "#fff" }}>
-            <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-3">Remove {pet.name}'s profile? This can't be undone.</div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={onRemove} className="ppg-btn ppg-btn-primary">Remove pet</button>
-              <button type="button" onClick={() => setAskRemove(false)} className="ppg-btn ppg-btn-secondary">Cancel</button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: tokens.muted, background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
-        )}
-      </div>
     </div>
   );
 }

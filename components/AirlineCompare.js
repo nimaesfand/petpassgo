@@ -28,7 +28,7 @@ function city(label) { return findAirport(label)?.city || String(label || "").sp
 const SEARCH_NAMES = ["Alaska Airlines", "American Airlines", "Delta", "United", "Southwest", "JetBlue", "Hawaiian Airlines", "Frontier", "Spirit", "Allegiant", "Sun Country"];
 
 // While results load, show each airline being checked, so people see the work.
-function Searching({ names, from, to, total }) {
+function Searching({ names, from, to, total, service }) {
   const [n, setN] = useState(0);
   useEffect(() => { const t = setInterval(() => setN((x) => Math.min(x + 1, total)), 150); return () => clearInterval(t); }, [total]);
   return (
@@ -36,7 +36,7 @@ function Searching({ names, from, to, total }) {
       <div className="flex items-center gap-3">
         <span className="ppg-search-ring" aria-hidden="true" />
         <div>
-          <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16.5, color: tokens.navy }}>Checking pet rules for {from} → {to}</div>
+          <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16.5, color: tokens.navy }}>Checking {service ? "service dog" : "pet"} rules for {from} → {to}</div>
           <div style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{Math.min(n, names.length)} of {names.length} airlines checked</div>
         </div>
       </div>
@@ -63,6 +63,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
   const [list, setList] = useState(null);
   const [meta, setMeta] = useState({});
   const [shown, setShown] = useState(false);
+  const [openDetails, setOpenDetails] = useState("");
   useEffect(() => {
     let alive = true;
     setList(null); setShown(false);
@@ -77,15 +78,18 @@ export default function AirlineCompare({ answers, selected, onPick }) {
 
   if (!list || !shown) {
     const names = list && list.length ? list.map((a) => a.name) : SEARCH_NAMES;
-    return <Searching names={names} from={city(answers.origin)} to={city(answers.destination)} total={names.length + 1} />;
+    return <Searching names={names} from={city(answers.origin)} to={city(answers.destination)} total={names.length + 1} service={answers.role === "Service animal"} />;
   }
   if (!list.length) return <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>We couldn't compare airlines for this route. Pick one from the list below.</p>;
 
-  const pet = answers.role === "Service animal" ? "service dog" : answers.animal === "Cat" ? "cat" : answers.animal === "Dog" ? "dog" : "pet";
+  const service = answers.role === "Service animal";
+  const pet = service ? "service dog" : answers.animal === "Cat" ? "cat" : answers.animal === "Dog" ? "dog" : "pet";
   return (
     <div>
       <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.45 }}>
-        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow. Easiest and cheapest at the top. Not every airline flies this route, so check flights too. Pick one to get your checklist.
+        {service
+          ? `A trained service dog flies with you at no airline pet fee. U.S. airlines cannot charge the usual cabin pet fee for a service dog. Emotional support animals are different and fly as pets. Pick the airline for ${city(answers.origin)} to ${city(answers.destination)}.`
+          : `What each airline charges to bring your ${pet} in the cabin from ${city(answers.origin)} to ${city(answers.destination)}. Cheapest first. Carrier size and seat notes are under each airline. Not every airline flies this route, so check flights too. Pick one to get your checklist.`}
       </p>
       {meta.checkedAt ? <p className="mb-3 -mt-1 flex items-center gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.green, fontWeight: 700 }}><span aria-hidden="true">●</span>Rules checked against each airline&apos;s own pages, most recently {new Date(`${String(meta.checkedAt).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p> : null}
       <div className="flex flex-col gap-2">
@@ -94,26 +98,36 @@ export default function AirlineCompare({ answers, selected, onPick }) {
           const blocked = a.key === "no";
           const sel = selected === a.name;
           return (
-            <button key={a.name} type="button" disabled={blocked} onClick={() => onPick(a.name)} className="w-full text-left rounded-2xl px-4 py-3 ppg-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, border: `2px solid ${sel ? tokens.navy : tokens.line}`, background: blocked ? "#FAFAFB" : "#fff", cursor: blocked ? "default" : "pointer", opacity: blocked ? 0.7 : 1 }}>
+            <div key={a.name} className="w-full text-left rounded-2xl px-4 py-3 ppg-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, border: `2px solid ${sel ? tokens.navy : tokens.line}`, background: blocked ? "#FAFAFB" : "#fff", opacity: blocked ? 0.7 : 1 }}>
+              <button type="button" disabled={blocked} onClick={() => onPick(a.name)} className="w-full text-left" style={{ background: "none", border: "none", padding: 0, cursor: blocked ? "default" : "pointer" }}>
               <div className="flex items-center justify-between gap-3">
                 <span style={{ fontFamily: font.body, fontWeight: 800, fontSize: 17, color: tokens.navy }}>{a.name}</span>
                 <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: look.bg, color: look.fg, fontFamily: font.body, fontSize: 12.5, fontWeight: 800 }}>{look.label}</span>
               </div>
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink }}>
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>
                 {blocked ? <span>{a.title}</span> : <>
-                  {a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
-                  {a.carrier ? <span style={{ color: tokens.muted }}>{a.carrier}</span> : null}
-                  {a.cargo && pet !== "service dog" ? <span style={{ color: tokens.muted }}>{CARGO[a.cargo]}</span> : null}
-                  {!a.fee && !a.carrier && a.key === "check" ? <span style={{ color: tokens.muted }}>{a.title}</span> : null}
+                  {service ? <span><b>No airline pet fee</b></span> : a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
+                  {!a.fee && !service && a.key === "check" ? <span style={{ color: tokens.muted }}>{a.title}</span> : null}
                 </>}
               </div>
-            </button>
+              </button>
+              {!blocked && !service && (a.carrier || a.cargo) ? (
+                <button type="button" onClick={() => setOpenDetails(openDetails === a.name ? "" : a.name)} className="mt-1" style={{ fontFamily: font.body, fontSize: 13.5, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>{openDetails === a.name ? "Hide carrier and seat notes" : "Carrier size and seat notes"}</button>
+              ) : null}
+              {openDetails === a.name ? (
+                <div className="mt-1" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted, lineHeight: 1.4 }}>
+                  {a.carrier ? <div>{a.carrier}</div> : null}
+                  {a.cargo ? <div>{CARGO[a.cargo]}</div> : null}
+                  <div>Do not pick a bulkhead seat (a seat with a wall in front, so there is no seat to put the carrier under) or an exit row (the row by the emergency door, which must stay clear).</div>
+                </div>
+              ) : null}
+            </div>
           );
         })}
       </div>
       <p className="mt-3 flex items-start gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted, lineHeight: 1.45 }}>
         <span style={{ marginTop: 1 }}><Icon name="help" size={15} /></span>
-        These are pet rules for each airline. Not every airline flies every route, so check your flight is available when you book.
+        {service ? "These are service dog rules for each airline. Not every airline flies every route, so check your flight is available when you book." : "These are pet rules for each airline. Not every airline flies every route, so check your flight is available when you book."}
       </p>
     </div>
   );

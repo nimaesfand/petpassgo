@@ -7,6 +7,8 @@ import { LOGIN_CTA } from "../../lib/cta";
 import { rewardText } from "../../components/LostFlyerSheet";
 import { SITE_URL } from "../../lib/site";
 import { supabase } from "../../lib/supabaseClient";
+import { ensureSandbox, sandboxBackHref } from "../../lib/sandbox";
+import { stockPhoto } from "../../lib/stockPhoto";
 import { BUCKET, toStoragePath } from "../../lib/storage";
 import { usePetAccess } from "../../lib/access";
 import { PRICES } from "../../lib/pricing";
@@ -47,7 +49,7 @@ function VaultOnly() {
 
 export default function LostFlyer() {
   const [userId, setUserId] = useState(undefined);
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => setUserId(data?.user?.id || null)); }, []);
+  useEffect(() => { ensureSandbox(); supabase.auth.getUser().then(({ data }) => setUserId(data?.user?.id || null)); }, []);
   const access = usePetAccess(userId || undefined);
   if (userId === undefined || (userId && access.loading)) return <div style={{ background: tokens.sky, minHeight: "100vh" }}><SiteHeader /></div>;
   if (!access.allowed) return <VaultOnly />;
@@ -56,14 +58,35 @@ export default function LostFlyer() {
 
 function FlyerMaker() {
   const [myPets, setMyPets] = useState([]);
-  useEffect(() => { supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number,photo_url").order("created_at").then(({ data }) => setMyPets(data || [])); }, []);
+  useEffect(() => {
+    supabase.from("pets").select("id,name,public_slug,animal_type,breed,color,sex,weight_lb,microchip_number,photo_url").order("created_at").then(({ data }) => {
+      const list = data || [];
+      setMyPets(list);
+      const want = new URLSearchParams(window.location.search).get("pet");
+      const pet = list.find((p) => p.id === want) || (list.length === 1 ? list[0] : null);
+      if (!pet) return;
+      loadPetPhoto(pet);
+      setF((cur) => ({
+        ...cur,
+        kind: /cat/i.test(pet.animal_type || "") ? "CAT" : /dog/i.test(pet.animal_type || "Dog") ? "DOG" : "PET",
+        name: pet.name || "",
+        page: `${SITE_URL}/id/${pet.public_slug || pet.id}`,
+        chipped: !!pet.microchip_number,
+        desc: [pet.breed, pet.color, pet.sex, Number(pet.weight_lb) > 0 ? `${Math.round(Number(pet.weight_lb))} lb` : ""].filter(Boolean).join(" · "),
+      }));
+    });
+  }, []);
   const [f, setF] = useState({ kind: "DOG", name: "", desc: "", area: "", date: "", reward: "", chipped: false, contact: "", page: "" });
   const [photo, setPhoto] = useState(null);
   // "Use {pet}'s details" also brings their photo. Downloaded as a file (not a signed URL)
   // so the flyer canvas can still be saved as an image.
   async function loadPetPhoto(p) {
+    if (String(p.photo_url || "").startsWith("sandbox/")) { setPhoto(stockPhoto(p.animal_type)); return; }
     const path = toStoragePath(p.photo_url);
-    if (!path) return;
+    if (!path) {
+      if (p.photo_url && /^(data:|blob:|https?:)/i.test(p.photo_url)) setPhoto(p.photo_url);
+      return;
+    }
     const { data } = await supabase.storage.from(BUCKET).download(path);
     if (data) setPhoto(URL.createObjectURL(data));
   }
@@ -83,29 +106,31 @@ function FlyerMaker() {
     const draw = (img, qrImg) => {
       // Same layout as the Report lost flyer (components/LostFlyerSheet.js).
       const RED = "#B91C1C";
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = RED; ctx.fillRect(0, 0, W, 16); ctx.fillRect(0, 150, W, 6);
-      ctx.textAlign = "center"; ctx.font = "900 112px system-ui, sans-serif"; ctx.fillText(`LOST ${f.kind}`, W / 2, 128);
+      const NAVY = "#14213D";
+      ctx.fillStyle = "#FFF8EE"; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = "center"; ctx.fillStyle = "#C2410C"; ctx.font = "800 26px system-ui, sans-serif"; ctx.fillText("A LITTLE HELP, PLEASE", W / 2, 64);
       const petName = f.name.trim() || "Your pet";
-      const ask = `${petName} lost, help locate ${petName}`;
+      const ask = `Help bring ${petName} home`;
       let askSize = 58;
-      ctx.fillStyle = tokens.navy; ctx.font = `900 ${askSize}px system-ui, sans-serif`;
+      ctx.fillStyle = NAVY; ctx.font = `900 ${askSize}px system-ui, sans-serif`;
       while (askSize > 32 && ctx.measureText(ask).width > 960) { askSize -= 3; ctx.font = `900 ${askSize}px system-ui, sans-serif`; }
-      ctx.fillText(ask, W / 2, 222);
-      const py = 250, ph = 520, pw = 880, px = (W - pw) / 2;
-      ctx.fillStyle = tokens.navy; ctx.fillRect(px - 6, py - 6, pw + 12, ph + 12);
-      if (img) { const s = Math.max(pw / img.width, ph / img.height); const iw = img.width * s, ih = img.height * s; ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip(); ctx.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); ctx.restore(); }
-      else { ctx.fillStyle = tokens.sky; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = tokens.navy; ctx.font = "700 40px system-ui, sans-serif"; ctx.fillText("Add a photo", W / 2, py + ph / 2); }
+      ctx.fillText(ask, W / 2, 128);
+      const pw = 380, ph = 380, px = (W - pw) / 2, py = 168;
+      ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2 + 10, 0, Math.PI * 2); ctx.fillStyle = "#F2B84B"; ctx.fill();
+      ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+      if (img) { const s = Math.max(pw / img.width, ph / img.height); const iw = img.width * s, ih = img.height * s; ctx.save(); ctx.beginPath(); ctx.arc(W / 2, py + ph / 2, ph / 2, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(img, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih); ctx.restore(); }
+      else { ctx.fillStyle = NAVY; ctx.font = "700 36px system-ui, sans-serif"; ctx.fillText("Add a photo", W / 2, py + ph / 2); }
+      ctx.fillStyle = NAVY; ctx.font = "900 48px system-ui, sans-serif"; ctx.fillText(petName, W / 2, 620);
       const details = [f.desc.trim() || "Breed, color, size, collar", f.chipped ? "Microchipped" : ""].filter(Boolean).join(" · ");
-      ctx.font = "800 34px system-ui, sans-serif"; ctx.fillStyle = tokens.navy;
-      let y = wrap(ctx, details, W / 2, 830, 920, 42, 2);
+      ctx.font = "800 30px system-ui, sans-serif"; ctx.fillStyle = NAVY;
+      let y = wrap(ctx, details, W / 2, 662, 920, 38, 2);
       ctx.font = "700 30px system-ui, sans-serif"; ctx.fillStyle = "#1A2333";
       ctx.fillText([f.area && `Last seen ${f.area}`, f.date].filter(Boolean).join(" · ") || "Last seen", W / 2, y + 6);
       y += 6;
       const rw = rewardText(f.reward);
       if (rw) { ctx.font = "900 40px system-ui, sans-serif"; ctx.fillStyle = RED; ctx.fillText(rw, W / 2, y + 50); y += 50; }
-      ctx.font = "italic 700 26px system-ui, sans-serif"; ctx.fillStyle = RED;
-      ctx.fillText(`If you see ${petName}, please don't chase. Scan the code or call instead.`, W / 2, y + 46);
+      ctx.font = "700 24px system-ui, sans-serif"; ctx.fillStyle = NAVY;
+      ctx.fillText(`If you see ${petName}, please speak softly and scan the code. No chasing.`, W / 2, y + 46);
       ctx.fillStyle = tokens.line; ctx.fillRect(60, H - 220, W - 120, 3);
       ctx.fillStyle = tokens.navy;
       if (qrImg) {
@@ -146,6 +171,7 @@ function FlyerMaker() {
       <SiteHeader />
       <main className="max-w-[1100px] mx-auto px-6 py-12 grid lg:grid-cols-[1fr_420px] gap-10 items-start">
         <div>
+          <a href={sandboxBackHref()} className="inline-block mb-4" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 800, color: tokens.navy }}>← Back to Pet Vault</a>
           <h1 style={{ fontFamily: font.display, fontSize: 40, fontWeight: 700, color: tokens.navy, lineHeight: 1.1 }} className="mb-2">Make a lost pet flyer</h1>
           <p style={{ fontFamily: font.body, fontSize: 17, color: tokens.ink }} className="mb-6">Nothing you enter leaves your device.</p>
           <div className="grid gap-3">
@@ -177,7 +203,8 @@ function FlyerMaker() {
             </label>
           </div>
           <div className="flex gap-3 flex-wrap mt-5">
-            <button onClick={share} className="ppg-btn ppg-btn-primary">Share flyer</button>
+            <button onClick={() => window.print()} className="ppg-btn ppg-btn-primary">Print</button>
+            <button onClick={share} className="ppg-btn ppg-btn-secondary">Share flyer</button>
             <button onClick={download} className="ppg-btn ppg-btn-secondary">Download</button>
           </div>
           {msg && <p role="status" className="mt-3" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{msg}</p>}

@@ -17,13 +17,15 @@ import PetDocumentsCard from "./PetDocumentsCard";
 import PetIdStudio from "./pets/PetIdStudio";
 import PassportQuest from "./pets/PassportQuest";
 import PhotoBooth from "./pets/PhotoBooth";
+import { pingSaved } from "./SavedToast";
 import { documentFileError } from "../lib/petDocuments";
 import { todayPT } from "../lib/travelDates";
 import { SignedImg, BUCKET, getSignedUrl, toStoragePath } from "../lib/storage";
+import { stockPhoto } from "../lib/stockPhoto";
 import { supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import {
-  HOUSING_DOC_TYPES, chipMask, filled, fmtDob, isHousingDoc, isTravelDoc,
+  FORM_DOC_TYPES, chipMask, filled, fmtDob, isFormDoc, isHousingDoc, isTravelDoc,
   profileLabel, profileUrl, roleLabel, weightLabel, passportMissing, PASSPORT_FIELDS,
 } from "../lib/petProfile";
 
@@ -168,7 +170,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const [healthKey, setHealthKey] = useState(0);
   const [form, setForm] = useState(() => fromPet(pet));
   const [saving, setSaving] = useState(false);
-  const [housingType, setHousingType] = useState(HOUSING_DOC_TYPES[0]);
+  const [housingType, setHousingType] = useState(FORM_DOC_TYPES[0]);
   const [housingFile, setHousingFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -177,7 +179,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const [booth, setBooth] = useState(false);
 
   const missing = owner ? passportMissing(pet) : [];
-  const readyToIssue = owner && pet?.id && !pet.passport_issued_at && missing.length === 0;
+  const readyToIssue = owner && v === "passport" && pet?.id && !pet.passport_issued_at && missing.length === 0;
   useEffect(() => {
     if (!readyToIssue) return;
     try { if (sessionStorage.getItem(`ppg-issued-${pet.id}`)) return; } catch {}
@@ -191,7 +193,13 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     await supabase.from("pets").update({ passport_issued_at: at }).eq("id", pet.id).eq("user_id", userId);
     setJustIssued(true);
     onChanged?.();
-    setTimeout(() => document.querySelector(`[data-pet-profile="${pet.id}"] [data-pet-passport]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const top = document.getElementById(`pet-top-${pet.id}`);
+      const scroller = document.querySelector(".ppg-account-scroll");
+      if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
+      else top?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
   }
 
   useEffect(() => { setForm(fromPet(pet)); }, [pet.id, pet.updated_at, pet.name, pet.breed, pet.about_bio, pet.housing_notes, pet.allergies, pet.color, pet.weight_lb]);
@@ -217,8 +225,8 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     }
   }, [pet.id, owner, healthKey]);
 
-  const housingDocs = docs.filter((d) => isHousingDoc(d.document_type));
-  const otherDocs = docs.filter((d) => !isHousingDoc(d.document_type));
+  const housingDocs = docs.filter((d) => isFormDoc(d.document_type));
+  const otherDocs = docs.filter((d) => !isFormDoc(d.document_type));
   const travelDocs = docs.filter((d) => isTravelDoc(d.document_type));
   const declared = roleLabel(pet.role);
   const chips = [pet.animal_type, pet.breed, fmtDob(pet.date_of_birth), weightLabel(pet.weight_lb), pet.color, pet.sex].filter(filled);
@@ -331,8 +339,8 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   }
 
   const photo = owner
-    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null)
-    : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
+    ? (pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />)
+    : (pet.photo_path ? <img src={`/api/pet-photo/${pet.id}`} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : pet.photo_url ? <img src={pet.photo_url} alt={pet.name || ""} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null);
 
   const showDocsButton = owner || otherDocs.length + housingDocs.length > 0;
   const stampRows = (trips || []).filter((t) => (owner ? t.paid : true) && (t.origin || t.destination));
@@ -343,7 +351,10 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   return (
     <div data-pet-profile={pet.id} className="grid grid-cols-1 gap-4 min-w-0 max-w-full">
       {reveal ? <PassportReveal pet={pet} photo={photo} issuedAt={reveal} onClose={finishReveal} /> : null}
-      {showPassport ? <PetPassport
+      {showPassport ? <div className="rounded-[28px] p-3 sm:p-5 relative overflow-hidden" style={{ background: "linear-gradient(160deg, #08101F 0%, #1B2C52 52%, #0F3D3A 100%)", boxShadow: "0 22px 48px rgba(8,16,31,.34), inset 0 0 0 1px rgba(242,184,75,.34)" }}>
+        <span aria-hidden="true" className="ppg-foil-live" />
+        <div className="relative"><PetPassport
+        livelyBadge
         pet={pet}
         photo={photo}
         stamps={stampRows}
@@ -352,14 +363,14 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
         pending={owner && !pet.passport_issued_at}
         justIssued={justIssued}
         onPhotoTap={owner ? () => setBooth(true) : null}
-      /> : null}
-      {showPassport && owner && v !== "id" && pet?.id ? (
-        // The passport is the star. Trip and training extras stay tucked under it until tapped.
-        <details className="ppg-fold rounded-3xl group" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+        onDark
+      /></div></div> : null}
+      {(v === "trip" || (showPassport && v !== "id" && v !== "passport")) && owner && pet?.id ? (
+        <details className="ppg-fold rounded-3xl group" style={{ background: "#FBF7EE", border: "1px solid #E6DCC6" }}>
           <summary className="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer" style={{ listStyle: "none" }}>
             <span className="min-w-0">
-              <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Trips and training</span>
-              <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{isServiceRole(pet) ? "Next trip, training and your handler statement" : "Next trip and training"}</span>
+              <span className="block" style={{ fontFamily: font.display, fontSize: 18, fontWeight: 800, color: tokens.navy }}>Plan a trip</span>
+              <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>{isServiceRole(pet) ? "Airline rules, training notes, and the handler statement" : "Airline rules and what to bring"}</span>
             </span>
             <span aria-hidden="true" className="group-open:rotate-90 transition-transform" style={{ color: tokens.muted, fontWeight: 800, fontSize: 20 }}>›</span>
           </summary>
@@ -381,7 +392,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
           <div className="flex-1 min-w-0 rounded-full px-3 py-1 text-center truncate" style={{ background: "rgba(255,255,255,0.12)", color: "#fff", fontFamily: font.body, fontSize: 15 }}>{profileLabel(pet)}</div>
         </div> : null}
         <div className="p-4 sm:p-6">
-          {v === "about" ? <div style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">In your words</div> : null}
+          {v === "about" ? <div style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy, paddingLeft: 2 }} className="mb-3">In your words</div> : null}
           {!v && declared ? <div className="mb-3" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.ink }}>{declared}, as declared by the owner</div> : null}
           {!v && chips.length > 0 ? <div className="flex flex-wrap gap-2 mb-4">{chips.map((c) => <Chip key={c}>{c}</Chip>)}</div> : null}
 
@@ -430,15 +441,15 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
 
             {tab === "housing" ? (
               <div className="grid gap-3">
-                <p style={text}>Keep your pet’s housing paperwork handy.</p>
+                <p style={{ ...text, paddingLeft: 2 }}>Housing letters, travel letters, landlord forms, and references.</p>
                 {filled(owner ? form.housing_notes : pet.housing_notes) || owner ? (
                   owner ? (
-                    <label style={{ ...text, fontWeight: 700, color: tokens.navy }}>Notes, references, rental pet resume
+                    <label style={{ ...text, fontWeight: 700, color: tokens.navy }}>Notes, references, and a short pet bio for a landlord
                       <textarea value={form.housing_notes} onChange={(e) => setForm({ ...form, housing_notes: e.target.value })} rows={4} maxLength={2000} style={{ ...input, marginTop: 6, fontWeight: 500 }} placeholder="Landlord notes, pet references, anything you want on file" />
                     </label>
                   ) : <p style={{ ...text, whiteSpace: "pre-wrap" }}>{pet.housing_notes}</p>
                 ) : null}
-                {owner ? <button type="button" disabled={saving} onClick={() => save({ housing_notes: form.housing_notes.trim() || null })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save housing notes"}</button> : null}
+                {owner ? <button type="button" disabled={saving} onClick={async () => { if (await save({ housing_notes: form.housing_notes.trim() || null })) pingSaved(); }} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save housing notes"}</button> : null}
                 {housingDocs.map((d) => (
                   <div key={d.id} className="flex items-center justify-between gap-3">
                     <button type="button" onClick={(e) => openDoc(d, e)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}><CheckRow title={d.document_type} /></button>
@@ -447,7 +458,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                 ))}
                 {owner ? (
                   <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); uploadDoc(housingFile, housingType); }}>
-                    <select aria-label="Housing document type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{HOUSING_DOC_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+                    <select aria-label="Housing or travel form type" value={housingType} onChange={(e) => setHousingType(e.target.value)} style={input}>{FORM_DOC_TYPES.map((t) => <option key={t} value={t}>{t === "Rental pet resume" ? "Pet bio for a landlord" : t}</option>)}</select>
                     <label className="flex items-center min-h-[52px] rounded-2xl px-4 cursor-pointer min-w-0" style={{ border: `2px dashed ${tokens.navy}`, background: "#fff" }}>
                       <span className="truncate" style={{ fontFamily: font.body, fontSize: 16, fontWeight: 700, color: tokens.navy }}>{housingFile ? housingFile.name : "Choose a file"}</span>
                       <input aria-label="Housing document file" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/jpeg,image/png,image/heic" className="ppg-hp" onChange={(e) => setHousingFile(e.target.files?.[0] || null)} />
@@ -481,7 +492,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                       vet_phone: form.vet_phone.trim() || null,
                       emergency_contact_name: form.emergency_contact_name.trim() || null,
                       emergency_contact_phone: form.emergency_contact_phone.trim() || null,
-                    })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save medical info"}</button>
+                    }).then((ok) => { if (ok) pingSaved(); })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save medical info"}</button>
                     <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} />
                     <VetImport pet={pet} userId={userId} onSaved={() => { setHealthKey((n) => n + 1); onChanged?.(); }} />
                   </>
@@ -504,7 +515,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                   <>
                     {!filled(pet.about_bio) ? <p style={text}>Add a few words about {pet.name}: personality, what they like, anything a sitter should know.</p> : null}
                     <textarea aria-label={`About ${pet.name}`} value={form.about_bio} onChange={(e) => setForm({ ...form, about_bio: e.target.value })} rows={5} maxLength={1000} style={input} placeholder={`What is ${pet.name || "your pet"} like?`} />
-                    <button type="button" disabled={saving} onClick={() => save({ about_bio: form.about_bio.trim() || null })} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save about"}</button>
+                    <button type="button" disabled={saving} onClick={async () => { if (await save({ about_bio: form.about_bio.trim() || null })) pingSaved(); }} className="ppg-btn ppg-btn-primary" style={{ justifySelf: "start" }}>{saving ? "Saving…" : "Save about"}</button>
                   </>
                 ) : <p style={{ ...text, whiteSpace: "pre-wrap" }}>{pet.about_bio}</p>}
               </div>
@@ -525,7 +536,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
       </section>}
 
       {owner && (!v || v === "id" || v === "passport") ? (
-        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} onRemove={removePet} />
+        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} />
       ) : null}
     </div>
   );

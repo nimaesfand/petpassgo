@@ -36,11 +36,12 @@ export async function POST(req) {
   const toName = clip(body.to_name, 80);
   const note = clip(body.note, 500);
   const docIds = Array.isArray(body.doc_ids) ? body.doc_ids.filter((x) => UUID.test(String(x))).slice(0, 12) : [];
-  const includeSummary = body.include_summary !== false;
+  const recordIds = Array.isArray(body.record_ids) ? body.record_ids.filter((x) => UUID.test(String(x))).slice(0, 30) : [];
+  const includeSummary = body.include_summary !== false || recordIds.length > 0;
   if (!UUID.test(petId)) return NextResponse.json({ error: "Missing pet." }, { status: 400 });
   if (!EMAIL.test(toEmail)) return NextResponse.json({ error: "Check the email address." }, { status: 400 });
   if (body.agree !== true) return NextResponse.json({ error: "Please tick the box to agree." }, { status: 400 });
-  if (!docIds.length && !includeSummary) return NextResponse.json({ error: "Pick at least one thing to send." }, { status: 400 });
+  if (!docIds.length && !recordIds.length && !includeSummary) return NextResponse.json({ error: "Pick at least one thing to send." }, { status: 400 });
 
   const since = new Date(Date.now() - 86400e3).toISOString();
   const { count } = await sb.from("record_sends").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("sent_at", since);
@@ -73,7 +74,9 @@ export async function POST(req) {
   }
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" });
   if (includeSummary) {
-    const { data: recs } = await sb.from("pet_health_records").select("kind,name,date_given,expires_on,verified_at,verified_by_name,verified_by_clinic").eq("pet_id", pet.id).order("expires_on", { ascending: true, nullsFirst: false });
+    let recQuery = sb.from("pet_health_records").select("id,kind,name,date_given,expires_on,verified_at,verified_by_name,verified_by_clinic").eq("pet_id", pet.id).order("expires_on", { ascending: true, nullsFirst: false });
+    if (recordIds.length) recQuery = recQuery.in("id", recordIds);
+    const { data: recs } = await recQuery;
     const bytes = await buildRecordsPdf({ pet, owner, records: recs || [], sharedOn: today });
     attachments.push({ filename: `${pet.name}-records-summary.pdf`.replace(/[^\w.\- ]+/g, "").replace(/\s+/g, "-"), content: Buffer.from(bytes).toString("base64") });
     const vax = (recs || []).filter((r) => r.kind === "vaccine");

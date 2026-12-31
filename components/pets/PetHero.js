@@ -4,31 +4,12 @@ import { useState } from "react";
 import PhotoBooth from "./PhotoBooth";
 
 import Icon from "../Icon";
-import { PetIllustration } from "../PetIdCard";
+import { stockPhoto } from "../../lib/stockPhoto";
 import { tokens, font } from "../../lib/theme";
 import { passportMissing, PASSPORT_FIELDS, filled } from "../../lib/petProfile";
 import { profileProgress, petAge, SECTION_THEME } from "../../lib/petSections";
 
-function Ring({ pct }) {
-  const r = 24;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="relative flex-shrink-0" style={{ width: 60, height: 60 }}>
-      <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
-        <circle cx="30" cy="30" r={r} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="6" />
-        <circle cx="30" cy="30" r={r} fill="none" stroke={tokens.gold} strokeWidth="6" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} transform="rotate(-90 30 30)"
-          style={{ transition: "stroke-dashoffset 0.8s ease" }} />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ color: "#fff" }}>
-        <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 15, lineHeight: 1 }}>{pct}%</div>
-        <div style={{ fontFamily: font.body, fontSize: 9, fontWeight: 700, opacity: 0.85 }}>profile</div>
-      </div>
-    </div>
-  );
-}
-
-// Big, warm header for each pet: photo, quick facts, how complete the profile is,
+// Big, warm header for each pet: photo, quick facts,
 // and the single most useful next step.
 export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare }) {
   const [booth, setBooth] = useState(false);
@@ -47,20 +28,21 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
         : `${missingPassport.length} details left to issue ${pet.name}'s passport`,
     };
   } else if (prog.missing.length) {
-    const [, label, section] = prog.missing[0];
-    next = { section, text: `Next: add ${label.toLowerCase()}` };
+    const [field, label, section] = prog.missing[0];
+    next = { section, field, text: `${label} is missing` };
   }
 
   return (
     <>
     {booth ? <PhotoBooth pet={pet} onClose={() => setBooth(false)} onSave={(f) => onPhoto({ target: { files: [f], value: "" } })} /> : null}
-    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff" }}>
+    <section className="ppg-pet-hero relative overflow-hidden rounded-3xl p-4 sm:p-6" style={{ background: `linear-gradient(135deg, ${tokens.navy} 0%, #1D3463 55%, #0F5E5A 100%)`, color: "#fff", boxShadow: "0 18px 40px rgba(8,16,31,.28), inset 0 0 0 1px rgba(242,184,75,.28)" }}>
+      <span aria-hidden="true" className="ppg-foil-live" />
       <div aria-hidden="true" className="ppg-hero-paws" />
       <div className="relative flex items-center gap-4">
         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
           <div className="relative flex-shrink-0">
             <div className="ppg-hero-photo rounded-full overflow-hidden" style={{ border: `4px solid ${tokens.gold}`, background: "#E8EEF7" }}>
-              {photo || <div className="flex items-center justify-center h-full"><PetIllustration type={pet.animal_type} size={68} /></div>}
+              {photo || <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover w-full h-full" />}
             </div>
             {onPhoto ? (
               <button type="button" onClick={() => setBooth(true)} aria-label="Change photo" className="absolute flex items-center justify-center" style={{ right: -4, bottom: -4, width: 30, height: 30, borderRadius: "50%", background: tokens.gold, color: tokens.navy, border: "3px solid #fff", cursor: "pointer" }}>
@@ -85,20 +67,9 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
             {photoBusy ? <div className="mt-1" style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700 }}>Uploading photo…</div> : null}
           </div>
         </div>
-        <Ring pct={prog.pct} />
       </div>
-      {onShare ? (
-        <div className="relative mt-4 grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-2 sm:items-center">
-          <button type="button" onClick={onShare} className="ppg-lift inline-flex items-center justify-center gap-2 rounded-full px-5 min-h-[48px]"
-            style={{ background: tokens.gold, color: tokens.navy, border: "none", cursor: "pointer", fontFamily: font.body, fontWeight: 800, fontSize: 15.5 }}>
-            <Icon name="send" size={18} />Share records
-          </button>
-          <span style={{ fontFamily: font.body, fontSize: 13.5, color: "#D5DEEB", lineHeight: 1.35 }}>Groomer, daycare, boarding or a new vet. We email them for you.</span>
-        </div>
-      ) : null}
       {next ? (
-        <button type="button" onClick={() => onGo?.(next.section, next.field)} className="relative mt-4 w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left ppg-lift"
-          style={{ background: "#fff", color: tokens.navy, border: "none", cursor: "pointer" }}>
+        <button type="button" onClick={() => onGo?.(next.section, next.field)} className="relative mt-4 w-full flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left ppg-lift" style={{ minHeight: 48, background: "#fff", color: tokens.navy, border: "none", cursor: "pointer" }}>
           <span className="flex items-center gap-3 min-w-0">
             <span className="flex items-center justify-center rounded-full flex-shrink-0" style={{ width: 32, height: 32, background: SECTION_THEME[next.section].soft, color: SECTION_THEME[next.section].color }}>
               <Icon name="sparkle" size={18} />

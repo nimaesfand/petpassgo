@@ -14,7 +14,7 @@ export default function SavedToast() {
     const show = () => {
       setOn(true);
       clearTimeout(timer);
-      timer = setTimeout(() => setOn(false), 2500);
+      timer = setTimeout(() => setOn(false), 1800);
     };
     window.addEventListener("ppg-saved", show);
     return () => {
@@ -35,12 +35,12 @@ export default function SavedToast() {
         zIndex: 70,
         background: "#fff",
         color: tokens.green,
-        border: `2px solid ${tokens.green}`,
+        border: `1.5px solid ${tokens.green}`,
         borderRadius: 999,
-        padding: "10px 18px",
+        padding: "8px 16px",
         fontFamily: font.body,
-        fontWeight: 700,
-        fontSize: 16,
+        fontWeight: 800,
+        fontSize: 14,
         boxShadow: "0 8px 24px rgba(20,33,61,0.12)",
       }}
     >

@@ -104,7 +104,7 @@ export default function RequirementsPreview({ answers, onVerdict }) {
           <div className="px-5 pt-4 pb-5">
             <div className="grid grid-cols-2 gap-2 mb-4">
               {[
-                ["Pet fee", facts?.fee || "In your pass"],
+                [answers.role === "Service animal" ? "Airline fee" : "Pet fee", facts?.fee || "In your pass"],
                 ["Steps", Number.isFinite(count) ? String(count) : "In your pass"],
                 ["Carrier", facts?.carrier || "In your pass"],
               ].map(([k, v]) => (
@@ -128,7 +128,7 @@ export default function RequirementsPreview({ answers, onVerdict }) {
                   ))}
                 </ul>
                 <p style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted, lineHeight: 1.45 }} className="mt-3">
-                  {more > 0 ? `+ ${more} more. ` : ""}{easy ? "Your checklist shows exactly how to do each one, with the airline's official page." : "Your Travel Pass shows how to do each one, when it's due, and the official source."}
+                  {more > 0 ? `+ ${more} more. ` : ""}{easy ? "Your checklist shows exactly how to do each one, and where each rule comes from." : "Your Travel Pass shows how to do each one, when it's due, and the airline rules behind it."}
                 </p>
               </>
             ) : null}

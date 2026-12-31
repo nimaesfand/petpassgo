@@ -13,8 +13,9 @@ const B = font.body;
 
 const TOPICS = [
   { href: "/service-dog", title: "Flying with a service dog", body: "What airlines can ask for, and the DOT form." },
-  { href: "/mexico", title: "Flying to Mexico with your dog", body: "Two certificates, two 5-day windows, and the CDC form home." },
+  { href: "/mexico", title: "Flying to Mexico with your dog", body: "A vet check close to the day you land, a second check to come home, and the CDC form." },
   { href: "/canada", title: "Flying to Canada with your dog", body: "The rabies certificate, and the CDC form home." },
+  { href: "/out-and-about", title: "Out with your pet", body: "Stores, rides, hotels, groomers, and boarding places." },
 ];
 
 export default function GuidesPage() {

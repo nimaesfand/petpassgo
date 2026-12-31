@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { serviceClient } from "../../../lib/serverEmail";
 import { airlineGroupsForRegion, airlineCountry, requirementAirline } from "../../../lib/airlines";
 import { findAirport, routeAllowed, tripTypeForRoute } from "../../../lib/airports";
 import { matchesDestination } from "../../../lib/passCards";
@@ -7,6 +6,8 @@ import { rulesRole } from "../../../lib/segments";
 import { planFromRows, isEasyTrip } from "../../../lib/easyTrip";
 import { tripVerdict, tripFacts } from "../../../lib/verdict";
 import { tripFitWarnings, holdInfo } from "../../../lib/tripFit";
+import { loadAirlineRequirementRows } from "../../../lib/requirementRows";
+import { isServiceRole } from "../../../lib/serviceDogCompare";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +35,13 @@ export async function POST(req) {
   const types = domestic ? ["domestic"] : ["international", "domestic"];
   const ruleNames = new Set(["Any"]);
   for (const n of uniq) { ruleNames.add(n); ruleNames.add(requirementAirline(n)); }
-  const { data, error } = await serviceClient().from("airline_requirements").select("*")
-    .in("airline", [...ruleNames]).in("animal_type", [base.animal, "Any"]).in("role", [role, "Any"]).in("trip_type", types);
-  if (error) return NextResponse.json({ airlines: [] });
-  const all = data || [];
+  const all = await loadAirlineRequirementRows({
+    airlines: [...ruleNames],
+    animal: base.animal,
+    role,
+    tripTypes: types,
+  });
+  if (!all.length) return NextResponse.json({ airlines: [] });
 
   // Hawaii trips have their own airline rules. Without any on file for an airline, don't say yes.
   const HI = new Set(["HNL", "OGG", "KOA", "LIH", "ITO"]);
@@ -59,7 +63,13 @@ export async function POST(req) {
     const shown = rows.filter((r) => matchesDestination(r, trip));
     const v = tripVerdict({ rows: shown, trip: { ...trip, petName: "your pet" }, fitWarnings: tripFitWarnings(trip), stepCount: plan.open.length, easy });
     const facts = tripFacts(shown, { ...trip, airline: name });
-    return { name, key: v.key, title: v.title, easy, steps: plan.open.length, fee: facts.fee, carrier: facts.carrier, cargo: holdInfo(name)?.state || null };
+    const service = isServiceRole(role);
+    return {
+      name, key: v.key, title: v.title, easy, steps: plan.open.length,
+      fee: service ? "No airline fee" : facts.fee,
+      carrier: service ? null : facts.carrier,
+      cargo: holdInfo(name)?.state || null,
+    };
   });
   const rank = (x) => (x.key === "no" ? 4 : x.key === "check" ? 3 : x.easy ? 0 : x.key === "go" ? 1 : 2);
   const price = (x) => { const m = String(x.fee || "").match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : 9999; };

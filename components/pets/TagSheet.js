@@ -6,7 +6,8 @@ import PetQr from "../../lib/PetQr";
 import { Wordmark } from "../Logo";
 import { PetIllustration } from "../PetIdCard";
 import { tokens, font } from "../../lib/theme";
-import { profileLabel } from "../../lib/petProfile";
+import { profileLabel, profileUrl } from "../../lib/petProfile";
+import { sandboxBackHref } from "../../lib/sandbox";
 
 // One printable US Letter sheet: 8 collar tags, 2 carrier/crate stickers and a
 // fold-over wallet card. All sizes are in real inches so they print true to size.
@@ -15,13 +16,37 @@ const IN = 96; // CSS px per inch
 const cut = { border: "1.5px dashed #9AA4B2" };
 const label = { fontFamily: font.body, fontSize: 10, fontWeight: 800, letterSpacing: ".16em", color: tokens.muted, margin: "0 0 6px" };
 
-function CollarTag({ pet }) {
+// Common store sizes that still leave room for a scannable QR.
+export const TAGS = [
+  { shape: "circle", w: 1.25, h: 1.25, size: "1.25 in" },
+  { shape: "circle", w: 1.25, h: 1.25, size: "1.25 in" },
+  { shape: "square", w: 1.25, h: 1.25, size: "1.25 in" },
+  { shape: "square", w: 1.25, h: 1.25, size: "1.25 in" },
+  { shape: "bone", w: 1.97, h: 1.1, size: "1.97 × 1.10 in" },
+  { shape: "bone", w: 1.97, h: 1.1, size: "1.97 × 1.10 in" },
+  { shape: "rect", w: 2, h: 1.1, size: "2.00 × 1.10 in" },
+  { shape: "rect", w: 2, h: 1.1, size: "2.00 × 1.10 in" },
+];
+
+const BONE = "M38 10c-16 0-28 16-28 32 0 10 5 18 12 24-7 6-12 14-12 24 0 16 12 32 28 32 12 0 20-8 26-16h72c6 8 14 16 26 16 16 0 28-16 28-32 0-10-5-18-12-24 7-6 12-14 12-24 0-16-12-32-28-32-12 0-20 8-26 16H64c-6-8-14-16-26-16z";
+
+function CollarTag({ pet, tag }) {
+  const bone = tag.shape === "bone";
+  const rect = tag.shape === "rect";
+  const square = tag.shape === "square";
+  const w = tag.w * IN;
+  const h = tag.h * IN;
+  const radius = tag.shape === "circle" ? "50%" : square ? 8 : rect ? 12 : 0;
+  const qr = Math.round((bone || rect ? 0.52 : 0.62) * IN);
   return (
-    <div className="ppg-tag" style={{ ...cut, width: 1.5 * IN, height: 1.5 * IN, borderRadius: "50%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fff", position: "relative" }}>
-      <div style={{ position: "absolute", top: 7, width: 9, height: 9, borderRadius: "50%", border: "1.5px solid #9AA4B2" }} aria-hidden="true" />
-      <div style={{ fontFamily: font.body, fontSize: 7.5, fontWeight: 800, letterSpacing: ".14em", color: tokens.primary, marginTop: 8 }}>SCAN IF FOUND</div>
-      <PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={Math.round(0.86 * IN)} color={tokens.navy} />
-      <div style={{ fontFamily: font.display, fontSize: 11, fontWeight: 800, color: tokens.navy, maxWidth: 1.1 * IN, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{pet.name}</div>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+      <div className="ppg-tag" style={{ ...cut, width: w, height: h, borderRadius: radius, border: bone ? "none" : cut.border, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", background: "#fff", position: "relative", overflow: "visible" }}>
+        {bone ? <svg aria-hidden="true" viewBox="-8 -8 216 136" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", overflow: "visible" }}><path d={BONE} fill="#fff" stroke="#9AA4B2" strokeWidth="2.2" strokeDasharray="5 4" /></svg> : null}
+        <div style={{ position: "relative", fontFamily: font.body, fontSize: 7, fontWeight: 800, letterSpacing: ".12em", color: tokens.primary }}>SCAN IF FOUND</div>
+        <div style={{ position: "relative" }}><PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={qr} color={tokens.navy} /></div>
+        <div style={{ position: "relative", fontFamily: font.display, fontSize: 10, fontWeight: 800, color: tokens.navy, maxWidth: w - 28, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{pet.name}</div>
+      </div>
+      <div style={{ fontFamily: font.body, fontSize: 10, fontWeight: 700, color: tokens.muted }}>{tag.shape === "rect" ? "Rectangle" : tag.shape[0].toUpperCase() + tag.shape.slice(1)} · {tag.size}</div>
     </div>
   );
 }
@@ -86,6 +111,15 @@ function WalletCard({ pet, photo }) {
 
 export default function TagSheet({ pet, photoUrl }) {
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const backHref = typeof window !== "undefined" ? sandboxBackHref() : "/account?tab=vault";
+  async function shareLink() {
+    const url = profileUrl(pet);
+    try {
+      if (navigator.share) { await navigator.share({ title: `${pet.name}'s collar tag page`, url }); return; }
+    } catch { return; }
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  }
   async function downloadPdf() {
     setBusy(true);
     try {
@@ -103,26 +137,34 @@ export default function TagSheet({ pet, photoUrl }) {
 
   return (
     <main style={{ background: tokens.sky, minHeight: "100vh" }}>
+      <div className="ppg-no-print" style={{ position: "sticky", top: 0, zIndex: 5, background: tokens.sky, borderBottom: `1px solid ${tokens.line}` }}>
+        <div style={{ maxWidth: 820, margin: "0 auto", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <a href={backHref} className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none" }}>Back to {pet.name}</a>
+          <a href={backHref} aria-label={`Close and go back to ${pet.name}`} style={{ width: 44, height: 44, borderRadius: 999, background: tokens.navy, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none", fontSize: 26, fontWeight: 700, lineHeight: 1 }}>×</a>
+        </div>
+      </div>
       <div className="ppg-no-print" style={{ maxWidth: 820, margin: "0 auto", padding: "20px 16px 8px" }}>
         <h1 style={{ fontFamily: font.display, fontSize: 30, fontWeight: 800, color: tokens.navy }}>{pet.name}'s QR tags</h1>
-        <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, marginTop: 4 }}>One sheet: 8 collar tags, 2 carrier stickers and a fold-over wallet card.</p>
-        <div className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5" style={{ background: "#FFF1E8", color: tokens.primary, fontFamily: font.body, fontSize: 14, fontWeight: 800 }}>Print these at home, then slide one onto their collar.</div>
+        <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, marginTop: 4 }}>One sheet: 8 collar tags in common store sizes, 2 carrier stickers and a fold-over wallet card.</p>
+        <div className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5" style={{ background: "#FFF1E8", color: tokens.primary, fontFamily: font.body, fontSize: 14, fontWeight: 800 }}>Print these at home, then put one on their collar tag.</div>
+        <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, margin: "12px 0 0", lineHeight: 1.5 }}>Regular paper and tape will not last on a dog tag. Print on waterproof sticker paper and stick it on, or slip a cut-out into a clear tag holder.</p>
         <ol style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, margin: "12px 0 0", paddingLeft: 20, lineHeight: 1.6, listStyle: "decimal" }}>
-          <li>Print at <b>100% / Actual size</b> (not "fit to page") on cardstock or sticker paper.</li>
+          <li>Print at <b>100% / Actual size</b> (not "fit to page").</li>
           <li>Scan one with your phone camera before cutting, to make sure it opens {pet.name}'s page.</li>
-          <li>Cut on the dashed lines. Cover collar tags with clear packing tape, or slip one into a clear tag holder (about $5 online).</li>
+          <li>Cut on the dashed lines, then stick it on or slide it into the holder.</li>
         </ol>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download print-ready PDF"}</button>
+          <button type="button" onClick={shareLink} className="ppg-btn ppg-btn-secondary">{copied ? "Link copied" : "Share the link"}</button>
+          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download"}</button>
           <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-secondary">Print this page</button>
-          <a href="/account?tab=vault" className="ppg-btn ppg-btn-secondary">Back to {pet.name}</a>
+          <a href={backHref} className="ppg-btn ppg-btn-primary" style={{ textDecoration: "none" }}>Back to {pet.name}</a>
         </div>
       </div>
 
       <div className="ppg-tag-sheet" style={{ width: "8.5in", maxWidth: "100%", margin: "16px auto 32px", background: "#fff", padding: "0.4in", boxShadow: "0 10px 30px rgba(20,33,61,.12)" }}>
-        <p style={label}>COLLAR TAGS · 1.5 IN</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1.5in)", gap: "0.22in", justifyContent: "start" }}>
-          {Array.from({ length: 8 }).map((_, i) => <CollarTag key={i} pet={pet} />)}
+        <p style={label}>COLLAR TAGS · CIRCLE 1.25 IN, SQUARE 1.25 IN, BONE 1.97 × 1.10 IN, RECTANGLE 2.00 × 1.10 IN</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, max-content)", gap: "0.18in 0.16in", alignItems: "end", justifyContent: "start" }}>
+          {TAGS.map((tag, i) => <CollarTag key={i} pet={pet} tag={tag} />)}
         </div>
 
         <p style={{ ...label, marginTop: 22 }}>CARRIER &amp; CRATE STICKERS</p>

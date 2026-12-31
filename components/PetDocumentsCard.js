@@ -39,7 +39,7 @@ function ConfirmDialog({ title, confirmLabel, onCancel, onConfirm }) {
   );
 }
 
-export default function PetDocumentsCard({ pet, userId, onChange, title }) {
+export default function PetDocumentsCard({ pet, userId, onChange, title, listOnly = false }) {
   const [docs, setDocs] = useState([]);
   const [form, setForm] = useState({ type: VAULT_DOC_TYPES[0], file: null, issuedOn: "", expiresOn: "", note: "" });
   const [busy, setBusy] = useState(false);
@@ -125,16 +125,16 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
   const today = todayPT();
 
   return (
-    <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+    <section id={`documents-${pet.id}`} data-pet-documents className="rounded-3xl p-4 sm:p-6 min-w-0 max-w-full overflow-x-clip ppg-paper">
       {docs.length ? <h3 style={{ fontFamily: font.display, fontSize: 21, fontWeight: 800, color: tokens.navy }} className="mb-3">{`${docs.length} on file`}</h3> : (
-        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title={`Keep ${pet.name}'s papers in one place`} text="Upload their rabies certificate and vaccine records. Then we can send them to the groomer, boarding or a new vet for you." /></div>
+        <div className="mb-4"><EmptyState icon="file" color="#4338CA" soft="#EEF0FF" title={listOnly ? "Documents on file" : "Keep a paper"} text={listOnly ? "When you scan your records, the photo you sent stays here so you can show it or send it." : "Store the PDF or photo itself, so you can show it or send it."} /></div>
       )}
       <div className="grid gap-3 min-w-0">
         {docs.map((doc) => {
           const status = documentStatus(doc.expires_on, today);
           const pending = ask?.doc?.id === doc.id;
           return (
-            <article key={doc.id} className="rounded-2xl p-4" style={{ background: tokens.paper }}>
+            <article key={doc.id} className="rounded-2xl p-4 ppg-lift" style={{ background: "#fff", border: "1px solid #E6DCC6", borderLeft: "4px solid #4338CA" }}>
               <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="min-w-0" style={{ fontFamily: font.body, fontWeight: 700, fontSize: 17, color: tokens.navy, overflowWrap: "anywhere" }}>{doc.document_type}</div>
                 <StatusChip status={status} />
@@ -167,12 +167,12 @@ export default function PetDocumentsCard({ pet, userId, onChange, title }) {
         })}
       </div>
 
-      {!form.file ? (
+      {listOnly ? null : !form.file ? (
         <label className="ppg-lift mt-4 flex items-center gap-4 rounded-2xl p-4 cursor-pointer min-w-0" style={{ border: "2px dashed #4338CA", background: "#EEF0FF" }}>
           <span className="flex items-center justify-center rounded-2xl flex-shrink-0" style={{ width: 48, height: 48, background: "#4338CA", color: "#fff", fontSize: 28, fontWeight: 700, lineHeight: 1 }} aria-hidden="true">+</span>
           <span className="min-w-0">
-            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Add a document</span>
-            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>PDF or photo: health certificate, rabies, vet records</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 17, fontWeight: 800, color: tokens.navy }}>Keep a PDF or photo</span>
+            <span className="block" style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted }}>The original paper stays on file.</span>
           </span>
           <input aria-label="Document file" type="file" accept={DOC_ACCEPT} className="ppg-hp" onChange={(e) => setForm({ ...form, file: e.target.files?.[0] || null })} />
         </label>

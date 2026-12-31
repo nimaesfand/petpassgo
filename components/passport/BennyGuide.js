@@ -1,4 +1,5 @@
 import { tokens, font } from "../../lib/theme";
+import VaultCheckoutPreview from "../VaultCheckoutPreview";
 
 // Benny, our golden retriever guide, says each line. Labeled as our AI guide.
 export function BennySays({ children, sub }) {
@@ -20,39 +21,11 @@ export function BennySays({ children, sub }) {
 }
 
 const LOCKED = [
-  ["Straight from your vet", "Their records, ready when anyone asks for them."],
+  ["Their records, ready when asked", "Vaccines and health papers stay with the passport, so you can show them in a moment."],
   ["Ready at the counter", "Walk up with everything already open on your phone."],
-  ["Never caught out", "A heads-up weeks before a shot or document expires."],
-  ["Bring Me Home tag", "If they slip out, anyone who scans it can message you."],
+  ["A heads-up before dates slip", "We'll remind you weeks before a shot or document expires."],
+  ["A QR tag for the collar", "Anyone who scans it can message you, and your phone number stays private."],
 ];
-
-const EVERYTHING = [
-  "The passport, with its QR code",
-  "Vet Verified records: your vet confirms each vaccine",
-  "Every document in one place: rabies and health certificates, with a document check",
-  "Gate Ready travel mode for the airport",
-  "Reminders before vaccines and documents expire",
-  "Bring Me Home: QR tag, lost-pet alerts and messages from whoever finds them",
-  "Training records and the signed service dog statement",
-  "Unlimited pets",
-  "Travel Passes for $14.99 when a trip needs paperwork",
-];
-
-// Everything Pet Vault includes, folded away so the page stays simple.
-export function EverythingInVault() {
-  return (
-    <details className="mt-3 rounded-2xl px-4 py-3" style={{ background: tokens.sky, border: `1px solid ${tokens.line}` }}>
-      <summary style={{ fontFamily: font.body, fontWeight: 800, fontSize: 17, color: tokens.navy, cursor: "pointer" }}>See everything in Pet Vault</summary>
-      <ul className="mt-3 grid gap-2" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-        {EVERYTHING.map((t) => (
-          <li key={t} className="flex gap-2.5" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>
-            <span aria-hidden="true" style={{ color: tokens.primary, fontWeight: 900 }}>✓</span>{t}
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
 
 // The pages inside the passport that Pet Vault unlocks.
 export function LockedPages({ name }) {
@@ -71,7 +44,7 @@ export function LockedPages({ name }) {
         </div>
       ))}
     </div>
-    <EverythingInVault />
+    <VaultCheckoutPreview name={name} />
     </>
   );
 }

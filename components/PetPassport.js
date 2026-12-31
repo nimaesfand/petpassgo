@@ -112,10 +112,10 @@ function trainingText(pet) {
 }
 
 // Role badge under the photo: deep blue (service dog) or deep red (ESA), metallic sheen.
-function RoleLabel({ kind, signed }) {
-  // Same badge as the sample passports.
+function RoleLabel({ kind, signed, lively = false }) {
+  // Same badge as the sample passports, unless the vault asks for the livelier one.
   const sub = kind === "esa" ? "Flies as a pet" : kind === "pet" ? "Records in Pet Vault" : signed ? "Handler statement signed" : "Statement not signed yet";
-  return <RoleBadge kind={kind} sub={sub} width="100%" />;
+  return <RoleBadge kind={kind} sub={sub} width="100%" lively={lively} />;
 }
 
 // Role seals. Service dogs (including psychiatric service dogs) get blue; emotional
@@ -129,17 +129,7 @@ function RoleSeal({ kind, attestedAt }) {
   const d = attestedAt ? new Date(attestedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }).toUpperCase() : "";
   const sub = kind === "esa" ? "FLIES AS A PET" : d ? `HANDLER STATEMENT · ${d}` : "STATEMENT NOT SIGNED";
   return (
-    <div className="inline-flex items-center gap-2 mt-2 rounded-xl pl-1.5 pr-3 py-1.5" style={{ background: `linear-gradient(135deg, ${c.a}, ${c.b})`, boxShadow: `inset 0 0 0 1.5px ${tokens.gold}, 0 3px 10px ${c.glow}` }}>
-      <span aria-hidden="true" className="flex items-center justify-center rounded-full flex-shrink-0" style={{ width: 30, height: 30, background: "#fff", boxShadow: `0 0 0 2px ${tokens.gold}` }}>
-        {kind === "esa" ? (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill={c.soft} stroke={c.a} strokeWidth="2" strokeLinejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={c.a} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2.5l7.5 3v5.6c0 4.6-3.1 8.6-7.5 10.4-4.4-1.8-7.5-5.8-7.5-10.4V5.5z" fill={c.soft} />
-            <path d="M8.3 12.2l2.5 2.5 4.9-5" />
-          </svg>
-        )}
-      </span>
+    <div className="inline-flex items-center mt-2 rounded-full px-3 py-1.5" style={{ background: c.a, boxShadow: `inset 0 0 0 1px ${tokens.gold}` }}>
       <span className="min-w-0">
         <span className="block" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 11.5, letterSpacing: "0.16em", color: "#fff", lineHeight: 1.1 }}>{c.title}</span>
         <span className="block" style={{ fontFamily: font.body, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", color: "#F7D98C", lineHeight: 1.3 }}>{sub}</span>
@@ -235,7 +225,7 @@ export function shortName(full) {
 // One passport look everywhere (Nima, Nov 25): the same tall card as the sample
 // passports on the landing pages. Photo with a gold frame and the role badge,
 // big name, handler or owner, ISSUED stamp, two-column details, MRZ lines, holo seal.
-function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPhotoTap, onFlip, rabies }) {
+function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPhotoTap, onFlip, rabies, livelyBadge = false }) {
   const st = statusOf(pet.role);
   const age = ageLabel(pet.date_of_birth);
   // Full name for the owner, prints and samples; first name + last initial anywhere it's shared.
@@ -281,7 +271,7 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
       <div style={{ padding: "18px 18px 14px" }}>
         <div className="flex items-start" style={{ gap: 16 }}>
           <div className="flex flex-col items-center flex-shrink-0" style={{ gap: 10 }}>
-            <div className="relative overflow-hidden" style={{ width: 128, height: 156, borderRadius: 14, border: "3px solid #fff", outline: `2px solid ${tokens.gold}`, boxShadow: "0 8px 20px rgba(20,33,61,.2)", background: "#F4ECDA" }}>
+            <div className="ppg-pp-photo relative overflow-hidden" style={{ width: 128, height: 156, borderRadius: 14, border: "3px solid #fff", outline: `2px solid ${tokens.gold}`, boxShadow: "0 8px 20px rgba(20,33,61,.2)", background: "#F4ECDA" }}>
               {photo || <PhotoSlot type={pet.animal_type} />}
               {pet.passport_no === "PPG-SAMPLE" ? <div style={{ position: "absolute", left: 7, top: 7, background: tokens.gold, color: tokens.navy, fontFamily: font.body, fontWeight: 900, fontSize: 9, letterSpacing: ".22em", padding: "3px 7px", borderRadius: 6 }}>SAMPLE</div> : null}
               {onPhotoTap ? (
@@ -290,7 +280,7 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
                 </button>
               ) : null}
             </div>
-            <RoleLabel kind={badge} signed={!!pet.service_attested_at} />
+            <RoleLabel kind={badge} signed={!!pet.service_attested_at} lively={livelyBadge} />
           </div>
           <div className="min-w-0" style={{ flex: 1 }}>
             <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: ".16em", color: "#4B5565" }}>NAME</div>
@@ -327,6 +317,10 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
 
 // Owner: open travel mode, a full-screen view of everything about the pet.
 async function openTravelMode(pet) {
+  if (typeof window !== "undefined" && window.__ppgSandbox) {
+    window.open(`/id/${pet.public_slug || pet.id}`, "_blank", "noopener");
+    return;
+  }
   const win = window.open("", "_blank");
   try {
     const { data } = await supabase.auth.getSession();
@@ -339,6 +333,10 @@ async function openTravelMode(pet) {
 
 // Owner: download the print-ready QR tag sheet.
 async function downloadTagPdf(pet) {
+  if (typeof window !== "undefined" && window.__ppgSandbox) {
+    window.location.href = `/account/tags?pet=${pet.id}`;
+    return;
+  }
   try {
     const { data: s } = await supabase.auth.getSession();
     const r = await fetch("/api/tag-pdf", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ pet_id: pet.id }) });
@@ -404,15 +402,15 @@ function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
           <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.16em", color: tokens.gold }} className="mb-2">TRAVEL STAMPS</div>
           <div className="flex flex-wrap gap-2.5">
             {stamps.slice(0, 6).map((s, i) => (
-              <div key={s.id || i} className="flex flex-col items-center justify-center text-center px-2 py-1.5" style={{ minWidth: 92, border: `2px solid ${["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3]}`, borderRadius: 12, color: ["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3], transform: i % 2 ? "rotate(4deg)" : "rotate(-4deg)" }}>
-                <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 14 }}>{[s.origin, s.destination].filter(Boolean).map((x) => (String(x).match(/\(([A-Z]{3})\)/) || [])[1] || x).join(" → ")}</div>
+              <div key={s.id || i} className="flex flex-col items-center justify-center text-center px-2" style={{ width: 92, height: 92, border: `2px solid ${["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3]}`, borderRadius: "50%", color: ["#F2B84B", "#5EEAD4", "#C4B5FD"][i % 3], transform: i % 2 ? "rotate(8deg)" : "rotate(-8deg)" }}>
+                <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 10, letterSpacing: ".12em" }}>FLOWN</div>
+                <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 14 }}>{[s.origin, s.destination].filter(Boolean).map((x) => (String(x).match(/\(([A-Z]{3})\)/) || [])[1] || x).join(" → ")}</div>
                 {stampDate(s.travelDate || s.travel_date) ? <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 10.5 }}>{stampDate(s.travelDate || s.travel_date)}</div> : null}
               </div>
             ))}
           </div>
         </div>
       ) : null}
-      {pet.passport_issued_at && code ? <div className="relative px-4 sm:px-6 pb-2" style={{ fontFamily: font.body, fontSize: 12, color: "rgba(255,255,255,.75)" }}>Verification code <b style={{ fontFamily: MONO, color: "#fff", letterSpacing: ".1em" }}>{code}</b> · petpassgo.com/verify</div> : null}
       <div className="relative px-4 sm:px-6 pb-3"><Microprint dark /></div>
     </article>
   );
@@ -431,6 +429,8 @@ export default function PetPassport({
   justIssued = false,
   onPhotoTap = null,
   frontOnly = false,
+  onDark = false,
+  livelyBadge = false,
 }) {
   const [flipped, setFlipped] = useState(false);
   const [rabies, setRabies] = useState(null);
@@ -450,7 +450,7 @@ export default function PetPassport({
     }
     return () => { live = false; };
   }, [pet?.id, pet?.passport_issued_at, pet?.verify_code, owner, sample]);
-  const front = <Front pet={pet} photo={photo} owner={owner} chipValue={chipValue} sheet={sheet} pending={pending} justIssued={justIssued} onPhotoTap={onPhotoTap} onFlip={sheet ? null : flip} rabies={rabies} />;
+  const front = <Front pet={pet} photo={photo} owner={owner} chipValue={chipValue} sheet={sheet} pending={pending} justIssued={justIssued} onPhotoTap={onPhotoTap} onFlip={sheet ? null : flip} rabies={rabies} livelyBadge={livelyBadge} />;
   const back = <Back pet={pet} stamps={stamps} owner={owner} qr={qr} code={code} onFlip={sheet ? null : flip} onCheckin={owner && !sheet && !sample ? () => openTravelMode(pet) : null} />;
 
   if (frontOnly) return front;
@@ -459,13 +459,13 @@ export default function PetPassport({
 
   return (
     <div className="grid gap-2 min-w-0">
-      <div className="ppg-flip" data-flipped={flipped ? "1" : "0"} onClick={flip} role="button" tabIndex={0} aria-label={flipped ? "Show the passport front" : "Show the QR side"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}>
+      <div className="ppg-flip ppg-flip-passport" data-flipped={flipped ? "1" : "0"} onClick={flip} role="button" tabIndex={0} aria-label={flipped ? "Show the passport front" : "Show the QR side"} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}>
         <div className="ppg-flip-inner">
           <div className="ppg-flip-face">{front}</div>
           <div className="ppg-flip-face ppg-flip-back">{back}</div>
         </div>
       </div>
-      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }}>Tap the passport to flip it</div>}
+      {sample ? null : <div className="text-center ppg-no-print" style={{ fontFamily: font.body, fontSize: 13, color: onDark ? "rgba(255,255,255,.82)" : tokens.muted }}>Tap the passport to flip it. The front shows their details and rabies date.</div>}
     </div>
   );
 }

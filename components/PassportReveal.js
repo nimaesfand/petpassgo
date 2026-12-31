@@ -41,13 +41,13 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
     // A calm sequence: the closed book floats in, opens, the details fill in
     // one by one, the stamp lands, then the celebration.
     const t = sample
-      ? [setTimeout(() => setStage(1), 900), setTimeout(() => setStage(2), 1900), setTimeout(() => setStage(3), 3300), setTimeout(() => setStage(4), 4000)]
-      : [setTimeout(() => setStage(1), 1700), setTimeout(() => setStage(2), 3300), setTimeout(() => setStage(3), 5600), setTimeout(() => setStage(4), 6500)];
+      ? [setTimeout(() => setStage(1), 1400), setTimeout(() => setStage(2), 2800), setTimeout(() => setStage(3), 4600), setTimeout(() => setStage(4), 5600)]
+      : [setTimeout(() => setStage(1), 2200), setTimeout(() => setStage(2), 4200), setTimeout(() => setStage(3), 6800), setTimeout(() => setStage(4), 7800)];
     return () => t.forEach(clearTimeout);
   }, []);
 
   useEffect(() => {
-    if (stage === 4) closeRef.current?.focus();
+    if (stage === 4) closeRef.current?.focus({ preventScroll: true });
   }, [stage]);
 
   useEffect(() => {
@@ -70,32 +70,36 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
 
   if (!host) return null;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${pet.name}'s passport is issued`} className="fixed inset-0 z-[1000] flex flex-col items-center justify-center px-5 py-8 overflow-y-auto overflow-x-hidden" style={{ background: "radial-gradient(120% 80% at 50% 30%, #1B2C52 0%, #0B1529 70%)" }}>
+    <div role="dialog" aria-modal="true" aria-label={`${pet.name}'s passport is issued`} className="fixed inset-0 z-[1000] flex flex-col items-center justify-start px-5 py-6 overflow-y-auto overflow-x-hidden" style={{ background: "radial-gradient(120% 80% at 50% 30%, #1B2C52 0%, #0B1529 70%)" }}>
       <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: "0.2em", color: tokens.gold, minHeight: 16 }}><span key={stage < 2 ? "a" : stage < 3 ? "b" : "c"} className="ppg-pp-fade inline-block">{stage < 2 ? `PRINTING ${String(pet.name || "").toUpperCase()}'S PASSPORT…` : stage < 3 ? "CHECKING THE DETAILS…" : "PASSPORT ISSUED"}</span></div>
 
-      <div className="ppg-pp-book ppg-pp-float relative mt-5" style={{ width: 360, maxWidth: "92vw" }}>
+      <div className={`ppg-pp-book relative mt-4 ${stage >= 4 ? "" : "ppg-pp-float"}`} style={{ width: 360, maxWidth: "92vw" }}>
         {/* The same passport card customers keep (components/PetPassport.js). */}
         <div className={`ppg-pp-page relative ${stage === 3 ? "is-thud" : ""}`}>
-          <PetPassport frontOnly sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
+          <PetPassport frontOnly livelyBadge sample={sample} pet={{ ...pet, passport_no: pet.passport_no || "PPG-PREVIEW", passport_issued_at: stage >= 3 ? issuedAt : null }} photo={photo} justIssued={stage === 3} chipValue={pet.microchip_number ? chipMask(pet.microchip_number) : ""} />
         </div>
 
-        <div className={`ppg-pp-cover ppg-guilloche-dark absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-4 ${stage >= 1 ? "is-open" : ""}`} style={{ background: tokens.navy, boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.3)" }} aria-hidden="true">
-          <div className="absolute" style={{ left: 0, top: 0, bottom: 0, width: 16, background: tokens.navyDeep }} />
-          <div className="absolute rounded-lg" style={{ inset: "16px 16px 16px 30px", border: `1.5px solid ${tokens.gold}`, opacity: 0.75 }} />
-          <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: "0.32em", color: tokens.gold, paddingLeft: 14 }}>PET PASSPORT</div>
-          <div style={{ paddingLeft: 14 }}><Wordmark size={34} onDark /></div>
-          <div style={{ width: 54, height: 1.5, background: tokens.gold, marginLeft: 14, opacity: 0.8 }} />
-          <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 700, letterSpacing: "0.24em", color: "rgba(255,255,255,.7)", paddingLeft: 14 }}>{String(pet.name || "").toUpperCase()}</div>
+        <div className={`ppg-pp-cover ppg-pp-cover-foil absolute inset-0 rounded-[24px] overflow-hidden flex flex-col items-center justify-center gap-3 ${stage >= 1 ? "is-open" : ""}`} style={{ zIndex: 6, background: "radial-gradient(120% 80% at 30% 0%, #243868 0%, #14213D 46%, #0C1528 100%)", boxShadow: "0 30px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(242,184,75,.35), inset 10px 0 18px rgba(0,0,0,.28)" }} aria-hidden="true">
+          <div className="absolute" style={{ left: 0, top: 0, bottom: 0, width: 18, background: "linear-gradient(90deg, #0A1224, #1A2C52)" }} />
+          <div className="absolute rounded-lg" style={{ inset: "16px 16px 16px 32px", border: "1.5px solid rgba(242,184,75,.8)" }} />
+          <div className="ppg-pp-cover-shine" />
+          <div style={{ fontFamily: font.display, fontSize: 15, fontWeight: 800, letterSpacing: "0.28em", color: "#F6D98A", paddingLeft: 14, textShadow: "0 1px 0 rgba(255,255,255,.25)" }}>PET PASSPORT</div>
+          <svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true" style={{ marginLeft: 14 }}>
+            <g fill="#F2B84B"><ellipse cx="12" cy="15.5" rx="4.2" ry="3.6" /><circle cx="6.5" cy="10" r="1.9" /><circle cx="17.5" cy="10" r="1.9" /><circle cx="9.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /></g>
+          </svg>
+          <div style={{ paddingLeft: 14 }}><Wordmark size={28} onDark /></div>
+          <div style={{ fontFamily: font.body, fontSize: 12, fontWeight: 700, letterSpacing: "0.22em", color: "rgba(255,255,255,.78)", paddingLeft: 14 }}>{String(pet.name || "").toUpperCase()}</div>
         </div>
       </div>
 
+      <div className="mt-5 w-full" style={{ maxWidth: 340 }}>
       {stage >= 4 ? (
         <>
-          <div className="ppg-pp-fade mt-6 text-center" style={{ maxWidth: 340 }}>
+          <div className="ppg-pp-fade text-center">
             <h2 style={{ fontFamily: font.display, fontSize: 30, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>{sample ? "This is a sample passport" : <>{pet.name}&apos;s passport is ready!</>}</h2>
-            <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15.5, color: "rgba(255,255,255,.8)" }}>{sample ? "Make your pet's own passport in a few minutes. Benny walks you through it." : preview ? `Keep it to show it at the counter, add it to your phone, and share it with a sitter.` : `${pet.name}'s passport and QR code are ready. Show them at the counter, add them to your phone, or share them with a sitter.`}</p>
+            {sample ? <p className="mt-2" style={{ fontFamily: font.body, fontSize: 15.5, color: "rgba(255,255,255,.8)" }}>Make your pet&apos;s own passport in a few minutes. Benny walks you through it.</p> : null}
           </div>
-          <div className="ppg-pp-fade mt-5 flex flex-col gap-2.5 w-full" style={{ maxWidth: 340, animationDelay: ".35s" }}>
+          <div className="ppg-pp-fade mt-4 flex flex-col gap-2.5 w-full sticky bottom-0 pb-1" style={{ animationDelay: ".35s", background: "linear-gradient(180deg, rgba(11,21,41,0), #0B1529 22%)" }}>
             {sample ? (
               <>
                 <a href="/passport/create" className="rounded-full flex items-center justify-center" style={{ height: 54, background: tokens.primary, color: "#fff", fontFamily: font.body, fontSize: 17, fontWeight: 800, textDecoration: "none" }}>Make your pet&apos;s passport</a>
@@ -117,6 +121,7 @@ export default function PassportReveal({ pet, photo, issuedAt, onClose, preview 
           </div>}
         </>
       ) : null}
+      </div>
     </div>,
     host
   );

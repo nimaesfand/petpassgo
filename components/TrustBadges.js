@@ -5,7 +5,7 @@ import { tokens, font } from "../lib/theme";
 // customer counts, or seals that look like a third-party certification.
 const BADGES = [
   { icon: "lock", title: "Secure checkout with Stripe", line: "Card payments go through Stripe. We don’t store your full card number." },
-  { icon: "link", title: "Rules checked on official airline sites", line: "Each rule in a Travel Pass shows its source and the Last checked date." },
+  { icon: "link", title: "Rules checked on each airline's own site", line: "Each rule in a Travel Pass shows where it comes from and the Last checked date." },
   { icon: "shield", title: "Your info stays private", line: "Finder messages never show your phone number." },
   { icon: "message", title: "Help within 24 hours", line: "Questions answered within 24 hours.", href: "/contact" },
   { icon: "checkCircle", title: "Flight-Ready Guarantee", line: "If a requirement we showed was wrong and your pet was refused boarding, we refund that Travel Pass.", link: { href: "/guarantee", label: "See terms", testId: "guarantee-link" } },
@@ -15,7 +15,7 @@ const linkStyle = { color: tokens.navy, fontWeight: 700, textDecoration: "underl
 
 const SHORT = [
   { icon: "lock", label: "Secure Stripe checkout" },
-  { icon: "link", label: "Official airline sources" },
+  { icon: "link", label: "Airline sources" },
   { icon: "checkCircle", label: "Flight-Ready Guarantee", href: "/guarantee", testId: "guarantee-link" },
 ];
 

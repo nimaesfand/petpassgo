@@ -6,8 +6,10 @@ import { Suspense } from "react";
 import PetPassport from "../../../../components/PetPassport";
 import { SignedImg } from "../../../../lib/storage";
 import { supabase } from "../../../../lib/supabaseClient";
+import { ensureSandbox } from "../../../../lib/sandbox";
 import { tokens, font } from "../../../../lib/theme";
 import { PetIllustration } from "../../../../components/PetIdCard";
+import { stockPhoto } from "../../../../lib/stockPhoto";
 
 const SAMPLE = {
   id: "sample",
@@ -37,7 +39,7 @@ function Sheet({ pet, stamps, photo, sample }) {
         <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-primary">Print passport</button>
       </div>
       <div className="ppg-print-sheet" style={{ width: "8.5in", maxWidth: "100%", margin: "0 auto", overflow: "hidden", background: "#fff" }}>
-        <PetPassport pet={pet} photo={photo} stamps={stamps} owner sheet chipValue={pet.microchip_number || ""} />
+        <PetPassport livelyBadge pet={pet} photo={photo} stamps={stamps} owner sheet chipValue={pet.microchip_number || ""} />
       </div>
     </main>
   );
@@ -53,6 +55,7 @@ function PrintPassport() {
 
   useEffect(() => {
     if (sample) return;
+    ensureSandbox();
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data?.user) { window.location.href = "/login"; return; }
       if (!petId) { setMissing(true); return; }
@@ -67,7 +70,7 @@ function PrintPassport() {
   if (sample) return <Sheet pet={SAMPLE} stamps={SAMPLE_STAMPS} photo={<PetIllustration type="Dog" size={132} />} sample />;
   if (missing) return <p className="p-8" style={{ fontFamily: font.body, color: tokens.ink }}>That passport isn't on this account.</p>;
   if (!pet) return <p className="p-8" style={{ fontFamily: font.body, color: tokens.ink }}>Loading…</p>;
-  const photo = pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : null;
+  const photo = pet.photo_url ? <SignedImg value={pet.photo_url} alt={pet.name} className="object-cover" style={{ width: "100%", height: "100%" }} /> : <img src={stockPhoto(pet.animal_type)} alt="" className="object-cover" style={{ width: "100%", height: "100%" }} />;
   return <Sheet pet={pet} stamps={stamps} photo={photo} />;
 }
 

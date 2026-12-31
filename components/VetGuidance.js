@@ -65,7 +65,7 @@ export default function VetGuidance({ trip, requirements = [], paid }) {
     if (/screwworm|nws/.test(t)) {
       if (isMexicoAirport(trip?.destination)) {
         bring.push("Your itinerary (arrival date in Mexico)");
-        ask.push("New World Screwworm inspection certificate (USDA-accredited vet; ≤ 5 days before arrival)");
+        ask.push("Mexico screwworm inspection certificate. If the dog lands on the 6th, sign it on the 2nd or later. Handwritten signature in ink that is not black.");
       } else {
         ask.push("Add the New World Screwworm statement to the health certificate");
       }

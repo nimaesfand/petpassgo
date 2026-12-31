@@ -6,10 +6,9 @@ import Icon from "./Icon";
 // each mapped to a real account surface by the parent (no dead tabs).
 const ITEMS = [
   { key: "home", icon: "home", label: "Home" },
+  { key: "vault", icon: "passport", label: "Vault" },
   { key: "travel", icon: "plane", label: "Travel" },
-  { key: "passport", icon: "passport", label: "Passport" },
-  { key: "health", icon: "health", label: "Health" },
-  { key: "more", icon: "more", label: "More" },
+  { key: "more", icon: "more", label: "Account" },
 ];
 
 export default function MobileBottomNav({ active, onNavigate, docked = false }) {

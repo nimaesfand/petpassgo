@@ -157,7 +157,7 @@ export default function TravelPassDashboard({ trip, pet, petChoices = [], onPick
 
   const travelSteps = [
     `Give ${pet?.name || "your pet"} a last walk and a small meal early`,
-    "Leave extra time. Many airlines check pets in at the counter",
+    "Arrive earlier than usual. Many airlines check pets in at the counter, and that takes longer",
     originAirport && PET_RELIEF[originAirport.code] ? "Use a pet relief area before security. It is listed under Flight & Weather." : "Look for a pet relief area before security if the airport has one",
     "At security, carry your pet through the scanner. The empty carrier goes through the X-ray",
     "Keep documents open on your phone",

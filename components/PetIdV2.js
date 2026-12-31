@@ -9,7 +9,7 @@ import { PUBLIC_ID_BASE } from "../lib/PetQr";
 import VetImport from "./VetImport";
 import { WhatsNeededNext, TravelStamps, FindAVet } from "./PetExtras";
 
-const AAHA = "https://www.aaha.org/for-veterinary-professionals/microchip-registry-lookup-tool-aaha-find-your-pets-microchip-registry/";
+const AAHA = "https://old.petmicrochiplookup.org/";
 const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens.line}`, borderRadius: 10, padding: "9px 12px", width: "100%", background: "#fff" };
 const label = { fontFamily: font.body, fontSize: 13, fontWeight: 700, color: tokens.navy, letterSpacing: "0.02em" };
 const section = { borderTop: `1px solid ${tokens.line}`, paddingTop: 16, marginTop: 16 };
@@ -34,9 +34,9 @@ function DueBadge({ children, tone = "muted" }) {
 function expiryState(exp) {
   if (!exp) return null;
   const days = Math.round((new Date(`${exp}T12:00:00`) - new Date(`${todayISO()}T12:00:00`)) / 86400000);
-  if (days < 0) return { tone: "bad", text: `Expired ${fmtDate(exp)}` };
-  if (days <= 30) return { tone: "warn", text: `Expires ${fmtDate(exp)} · ${days} days` };
-  return { tone: "good", text: `Expires ${fmtDate(exp)}` };
+  if (days < 0) return { tone: "bad", word: "Expired", text: `Expired ${fmtDate(exp)}`, date: fmtDate(exp) };
+  if (days <= 30) return { tone: "warn", word: "Renew soon", text: `Expires ${fmtDate(exp)} · ${days} days`, date: fmtDate(exp) };
+  return { tone: "good", word: "Current", text: `Expires ${fmtDate(exp)}`, date: fmtDate(exp) };
 }
 
 export function ChipVault({ pet, userId, onChanged, bare = false }) {
@@ -50,7 +50,7 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
   useEffect(() => { supabase.from("trips").select("travel_date,airline").eq("paid", true).gte("travel_date", todayISO()).order("travel_date").limit(1).then(({ data }) => setTrip(data?.[0] || null)); }, []);
   const due = useMemo(() => {
     if (!form.microchip_number) return null;
-    if (!form.chip_verified_at) return { tone: "warn", text: "Registration check due — not recorded yet" };
+    if (!form.chip_verified_at) return { tone: "warn", text: "Confirm the registry has your phone and email" };
     const next = plusYear(form.chip_verified_at); const days = Math.round((next - new Date(`${todayISO()}T12:00:00`)) / 86400000);
     if (days < 0) return { tone: "bad", text: `In the app: yearly chip check was due ${fmtDate(next.toISOString().slice(0, 10))}` };
     if (days <= 30) return { tone: "warn", text: `In the app: yearly chip check due ${fmtDate(next.toISOString().slice(0, 10))}` };
@@ -76,7 +76,7 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
           <span style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>Full number stays private</span>
         </div>
       ) : <p style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.muted }} className="mt-2">No chip number saved yet. Your vet can read it with a quick, free scan.</p>}
-      {trip && form.microchip_number && due?.tone !== "good" && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5 }}>Before your {fmtDate(trip.travel_date)} trip{ trip.airline ? ` with ${trip.airline}` : ""}: take two minutes to confirm the registry has your current phone and email.</div>}
+      {trip && form.microchip_number && due?.tone !== "good" && <div className="rounded-xl p-3 mt-3" style={{ background: "#FFF9EC", fontFamily: font.body, fontSize: 14.5 }}>Before your upcoming trip, please confirm the chip registry has your current phone number and email.</div>}
       <div className="grid sm:grid-cols-2 gap-2 mt-3">
         <label style={label}>Chip number<input style={input} value={form.microchip_number} onChange={(e) => set("microchip_number", e.target.value)} placeholder="9, 10 or 15 digits" inputMode="numeric" /></label>
         <label style={label}>Chip brand / maker<input style={input} value={form.chip_brand} onChange={(e) => set("chip_brand", e.target.value)} placeholder="e.g. HomeAgain, AVID" /></label>
@@ -88,27 +88,31 @@ export function ChipVault({ pet, userId, onChanged, bare = false }) {
       {form.microchip_number && !chipLooksValid(form.microchip_number) && <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.stamp }} className="mt-2">That doesn't look like a standard 9-, 10- or 15-digit chip number. Please double-check it — we saved nothing yet.</div>}
       <div className="flex gap-2 flex-wrap mt-3">
         <button onClick={() => save()} disabled={saving} className="ppg-btn ppg-btn-primary">{saving ? "Saving…" : "Save microchip"}</button>
-        <button onClick={() => { const n = { ...form, chip_verified_at: todayISO() }; setForm(n); save(n); }} disabled={!form.microchip_number || saving} className="ppg-btn ppg-btn-secondary" style={{ opacity: form.microchip_number ? 1 : 0.5 }}>I checked it today</button>
-        <button onClick={() => setChecker((v) => !v)} className="ppg-btn ppg-btn-secondary">Is my chip registered?</button>
-        {saved && <span style={{ fontFamily: font.body, fontSize: 14, color: tokens.green, alignSelf: "center" }}>Saved</span>}
+        <button onClick={() => { const n = { ...form, chip_verified_at: todayISO() }; setForm(n); save(n); }} disabled={!form.microchip_number || saving} className="ppg-btn ppg-btn-secondary" style={{ opacity: form.microchip_number ? 1 : 0.5 }}>I confirmed my contact info</button>
+        <a href={AAHA} target="_blank" rel="noopener noreferrer" className="ppg-btn ppg-btn-secondary" style={{ textDecoration: "none" }}>Look up the chip registry</a>
+        {saved && <span className="rounded-full px-3 py-1" style={{ fontFamily: font.body, fontSize: 14, fontWeight: 800, color: tokens.green, background: "#EAF6EE", alignSelf: "center" }}>Saved</span>}
       </div>
-      {checker && (
-        <ol className="mt-3 rounded-xl p-4 space-y-3" style={{ background: tokens.paper, fontFamily: font.body, fontSize: 14.5, color: tokens.ink }}>
-          <li><b>1. Have the number handy.</b> It's {form.microchip_number ? `the one ending ${maskChip(form.microchip_number)} above` : "on your vet paperwork, or your vet can scan for it free"}.</li>
-          <li><b>2. Look up which registry holds it.</b> <a href={AAHA} target="_blank" rel="noopener noreferrer" style={{ color: tokens.primary, fontWeight: 700 }}>Open the AAHA microchip lookup</a> and enter the full number there. AAHA points to the registry; it doesn't show owner details.</li>
-          <li><b>3. Confirm at that registry.</b> Sign in or call them and check the phone, email and emergency contact they would use if {pet.name} were found. Update anything old there — that's the official record.</li>
-          <li><b>4. Come back and tap “I checked it today.”</b> This page shows an in-app note again in a year, and before a trip. We do not email a chip reminder. No chip yet? A vet or shelter can implant one in a quick visit, then register the new number right away.</li>
-        </ol>
-      )}
-      <p style={{ fontFamily: font.body, fontSize: 13, color: tokens.muted }} className="mt-2">We're not a chip registry. A vet or shelter that scans the chip contacts the registry.</p>
+      <p style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }} className="mt-2">The lookup opens the AAHA chip search. Enter the full chip number there, then confirm your phone and email with the registry it names.</p>
     </section>
   );
 }
 
 const KIND = [["vaccine", "Vaccine"], ["medication", "Medication"], ["allergy", "Allergy"], ["note", "Care note"]];
+const NAME_PICKS = {
+  vaccine: ["Rabies", "DHPP", "Bordetella", "Leptospirosis", "Lyme", "Canine influenza", "FVRCP", "Feline leukemia"],
+  medication: ["Heartworm prevention", "Flea and tick", "Apoquel", "Insulin", "Antibiotic"],
+  allergy: ["Chicken", "Beef", "Dairy", "Pollen", "Flea bites"],
+  note: ["Diet", "Daily routine", "Behavior", "Grooming"],
+};
+function dateLabels(kind) {
+  if (kind === "medication") return ["Date started", "Refill or end date"];
+  if (kind === "allergy") return ["Date noted", ""];
+  if (kind === "note") return ["Date of the note", ""];
+  return ["Date of the shot", "Expires"];
+}
 
 const KIND_LOOK = {
-  vaccine: { emoji: "💉", color: "#BE185D", soft: "#FDEBF3" },
+  vaccine: { emoji: "💉", color: "#1D4E89", soft: "#E8F1FB" },
   medication: { emoji: "💊", color: "#4338CA", soft: "#EEF0FF" },
   allergy: { emoji: "⚠️", color: "#B45309", soft: "#FEF3C7" },
   note: { emoji: "📝", color: "#0F766E", soft: "#E3F5F2" },
@@ -149,13 +153,13 @@ function VetVerifyAsk({ pet }) {
   const showForm = !last || again || last.status === "expired";
   return (
     <div className="rounded-2xl p-4 mt-3" style={{ order: 5, background: "#F3FBF6", border: "1px solid #B7E1C6" }}>
-      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Get these records vet-verified</div>
+      <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Optional: ask the clinic to check these dates</div>
       {state === "sent" ? (
         <p className="mt-1" style={p}>Sent. We&apos;ll email you when your vet confirms. If they don&apos;t reply in 3 days, we remind them.</p>
       ) : (
         <>
           {status}
-          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>We email your vet clinic a private link. They check the records against their files and confirm in about a minute. Verified records show your vet&apos;s name and clinic on the passport and in travel mode.</p> : null}
+          {!last ? <p className="mt-1" style={{ ...p, fontSize: 14.5 }}>We email the clinic a private link. They can confirm the dates match their files.</p> : null}
           {showForm ? (
             <form onSubmit={send} className="flex gap-2 mt-2 flex-wrap">
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your vet clinic's email" style={{ ...input, flex: "1 1 220px" }} />
@@ -184,17 +188,32 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
       {bare ? null : <div className="flex items-start justify-between gap-3 flex-wrap"><div><div style={h3}>Health records</div><div style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }}>Vaccines, meds and allergies you enter.</div></div><button onClick={() => setShow((v) => !v)} className="ppg-btn ppg-btn-secondary">{show ? "Cancel" : "Add record"}</button></div>}
       {show && <form onSubmit={add} className="grid sm:grid-cols-2 gap-2 mt-3 rounded-xl p-3" style={{ background: tokens.paper, order: bare ? 3 : 0 }}>
         <label style={label}>Type<select style={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KIND.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-        <label style={label}>Name<input required style={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Rabies, medication, allergy…" /></label>
-        <label style={label}>Date given<input type="date" style={input} value={f.date_given} onChange={(e) => setF({ ...f, date_given: e.target.value })} /></label>
-        <label style={label}>Expires<input type="date" style={input} value={f.expires_on} onChange={(e) => setF({ ...f, expires_on: e.target.value })} /></label>
+        <label style={label}>Name
+          <input required list={`record-names-${pet.id}`} style={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Start typing, or pick from the list" />
+          <datalist id={`record-names-${pet.id}`}>{(NAME_PICKS[f.kind] || []).filter((name) => !f.name || name.toLowerCase().includes(f.name.toLowerCase())).map((name) => <option key={name} value={name} />)}</datalist>
+        </label>
+        <div className="sm:col-span-2 flex flex-wrap gap-2">{(NAME_PICKS[f.kind] || []).map((name) => <button key={name} type="button" onClick={() => setF({ ...f, name })} className="rounded-full px-3 py-1.5" style={{ border: `1.5px solid ${f.name === name ? tokens.navy : tokens.line}`, background: f.name === name ? tokens.navy : "#fff", color: f.name === name ? "#fff" : tokens.navy, fontFamily: font.body, fontWeight: 700, fontSize: 14, cursor: "pointer" }}>{name}</button>)}</div>
+        <label style={label}>{dateLabels(f.kind)[0]}<input type="date" style={input} value={f.date_given} onChange={(e) => setF({ ...f, date_given: e.target.value })} /></label>
+        {dateLabels(f.kind)[1] ? <label style={label}>{dateLabels(f.kind)[1]}<input type="date" style={input} value={f.expires_on} onChange={(e) => setF({ ...f, expires_on: e.target.value })} /></label> : null}
         <label style={label}>Clinic / vet<input style={input} value={f.clinic} onChange={(e) => setF({ ...f, clinic: e.target.value })} placeholder="Optional" /></label>
         <label style={label}>Notes<input style={input} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Dose, reaction, instructions…" /></label>
-        <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this on the public Pet ID / share card</label>
+        <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this if someone scans the collar tag</label>
         <button className="ppg-btn ppg-btn-primary">Save record</button>
       </form>}
-      {loading ? <div style={{ fontFamily: font.body, color: tokens.muted }} className="mt-2">Loading…</div> : rows.length === 0 ? <div className="mt-3"><EmptyState icon="stethoscope" color="#0F766E" soft="#E6F4F1" title={`Add ${pet.name}'s rabies shot first`} text="Groomers, daycare and boarding ask for it first. Add it once and we'll remind you before it's due." action={show ? null : "Add a record"} onClick={() => setShow(true)} /></div> : <div className="mt-3 grid gap-2">{rows.map((r) => { const ex = expiryState(r.expires_on); const look = KIND_LOOK[r.kind] || KIND_LOOK.note; return <div key={r.id} className="rounded-2xl p-3 flex gap-3 items-start min-w-0" style={{ background: tokens.paper }}>
-        <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 40, height: 40, background: look.soft, color: look.color, fontSize: 19 }} aria-hidden="true">{look.emoji}</span>
-        <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0" style={{ fontFamily: font.body, fontWeight: 800, fontSize: 16, color: tokens.navy, overflowWrap: "anywhere" }}>{r.name}</div>{ex && <DueBadge tone={ex.tone}>{ex.text}</DueBadge>}</div>{(r.kind === "vaccine" || r.kind === "medication") ? (r.verified_at ? <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 800, color: tokens.green }}>✓ Vet verified · {r.verified_by_name}, {r.verified_by_clinic}</div> : <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>Not verified yet</div>) : null}<div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{[KIND.find(([k]) => k === r.kind)?.[1], r.date_given ? `Given ${fmtDate(r.date_given)}` : "", r.clinic || ""].filter(Boolean).join(" · ")}</div>{r.notes ? <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.ink }}>{r.notes}</div> : null}<div className="flex gap-3 mt-1.5 items-center flex-wrap" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700 }}><span style={{ color: r.show_to_finder ? tokens.green : tokens.muted }}>{r.show_to_finder ? "Shown on Pet ID" : "Private"}</span><button onClick={() => toggle(r)} style={{ color: tokens.navy, textDecoration: "underline" }}>{r.show_to_finder ? "Make private" : "Show on Pet ID"}</button><button onClick={() => remove(r.id)} style={{ color: tokens.muted, textDecoration: "underline" }}>Remove</button></div></div></div>; })}</div>}
+      {loading ? <div style={{ fontFamily: font.body, color: tokens.muted }} className="mt-2">Loading…</div> : rows.length === 0 ? <div className="mt-3"><EmptyState icon="stethoscope" color="#0F766E" soft="#E6F4F1" title={`Add ${pet.name}'s rabies shot first`} text="Groomers, daycare and boarding ask for it first. Add it once and we'll remind you before it's due." action={show ? null : "Add a record"} onClick={() => setShow(true)} /></div> : <div className="mt-3 grid gap-2">{rows.map((r) => { const ex = expiryState(r.expires_on); const look = KIND_LOOK[r.kind] || KIND_LOOK.note; const tone = ex?.tone === "bad" ? tokens.primary : ex?.tone === "warn" ? "#8A5A00" : tokens.green; return <div key={r.id} className="ppg-pass-row ppg-lift min-w-0" style={{ borderLeft: `4px solid ${look.color}` }}>
+        <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 42, height: 42, background: look.soft, color: look.color, fontSize: 19 }} aria-hidden="true">{look.emoji}</span>
+        <div className="min-w-0">
+          <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: tokens.muted }}>{(KIND.find(([k]) => k === r.kind)?.[1] || "Record").toUpperCase()}</div>
+          <div className="min-w-0" style={{ fontFamily: font.display, fontWeight: 800, fontSize: 22, color: tokens.navy, overflowWrap: "anywhere", lineHeight: 1.15 }}>{/^dhpp$/i.test(r.name) ? "DHPP (distemper shot)" : r.name}</div>
+          {(r.kind === "vaccine" || r.kind === "medication") ? (r.verified_at ? <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 800, color: tokens.green }}>Confirmed by your vet · {r.verified_by_name}, {r.verified_by_clinic}</div> : <div className="mt-0.5" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700, color: tokens.muted }}>Not confirmed by a vet yet</div>) : null}
+          <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>{[r.date_given ? `Given ${fmtDate(r.date_given)}` : "", r.clinic || ""].filter(Boolean).join(" · ")}</div>
+          {r.notes ? <div style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.ink }}>{r.notes}</div> : null}
+          <div className="flex gap-2 mt-2 items-center flex-wrap" style={{ fontFamily: font.body, fontSize: 12.5, fontWeight: 700 }}><span className="rounded-full px-2.5 py-1" style={{ background: r.show_to_finder ? "#EAF6EE" : tokens.sky, color: r.show_to_finder ? tokens.green : tokens.muted }}>{r.show_to_finder ? "Shown if the tag is scanned" : "Private"}</span><button onClick={() => toggle(r)} className="rounded-full px-2.5 py-1" style={{ color: tokens.navy, background: tokens.sky, border: "none", cursor: "pointer", fontWeight: 800 }}>{r.show_to_finder ? "Make private" : "Show if tag is scanned"}</button><button onClick={() => remove(r.id)} className="rounded-full px-2.5 py-1" style={{ color: tokens.muted, background: "transparent", border: "none", cursor: "pointer", fontWeight: 800 }}>Remove</button></div>
+        </div>
+        <div className="ppg-pass-status">
+          {ex ? <><div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: tone }}>{ex.word.toUpperCase()}</div><div className="ppg-pass-date" style={{ fontFamily: font.display, fontSize: 16, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>{ex.date}</div></> : <DueBadge>No date</DueBadge>}
+        </div>
+      </div>; })}</div>}
       {bare && (rows.length > 0 || show) ? <button onClick={() => setShow((v) => !v)} className="ppg-btn ppg-btn-secondary mt-3" style={{ order: 4, alignSelf: "flex-start" }}>{show ? "Cancel" : "+ Add a record"}</button> : null}
       {rows.some((r) => (r.kind === "vaccine" || r.kind === "medication") && !r.verified_at) ? <VetVerifyAsk pet={pet} /> : null}
     </section>

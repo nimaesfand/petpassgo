@@ -12,7 +12,6 @@ const CHIPS = [
   { icon: "plane", title: "Airline requirements" },
   { icon: "check", title: "Step-by-step checklist" },
   { icon: "cloudSun", title: "Weather & cargo safety" },
-  { icon: "bag", title: "Vets and pet stores" },
   { icon: "file", title: "Documents in one place" },
 ];
 
@@ -25,7 +24,7 @@ export default function TravelPassPage() {
         <p style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: tokens.primary }}>TRAVEL PASS</p>
         <h1 style={{ fontFamily: font.display, fontWeight: 700, color: tokens.navy, lineHeight: 1.05 }} className="text-[36px] sm:text-[48px] mt-2">Your Travel Pass</h1>
         <p style={{ fontFamily: font.body, fontSize: 18, lineHeight: 1.5, color: tokens.ink }} className="mt-3 max-w-[40rem]">
-          For trips that need more than Pet Vault covers: leaving the U.S. (like Mexico or Canada), Hawaii, pets flying as cargo, switching airlines, or a health certificate or forms beyond the DOT form. You get every step with its date, reminders, forms filled in where we can, a check that your pet's vaccines and certificates are valid for the trip, and travel mode for the airport. One price covers the round trip, for up to 2 pets.
+          For trips that need more than Pet Vault covers: leaving the U.S. (like Mexico or Canada), Hawaii, pets flying as cargo, or a health certificate or forms beyond the DOT form. You get every step with its date, reminders, forms filled in where we can, and a checklist to mark off as you go. One price covers the round trip, for up to 2 pets.
         </p>
         <div className="flex gap-2 mt-5 pb-1 max-sm:overflow-x-auto max-sm:flex-nowrap sm:flex-wrap" role="list" aria-label="What’s in a Travel Pass" style={{ scrollbarWidth: "none" }}>
           {CHIPS.map((c) => (
@@ -59,7 +58,7 @@ export default function TravelPassPage() {
           <div style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, letterSpacing: "0.08em", color: tokens.gold }}>ONE TRIP</div>
           <div style={{ fontFamily: font.display, fontSize: 56, fontWeight: 700, color: "#fff", lineHeight: 1 }} className="mt-2">{P.pass}</div>
           <p style={{ fontFamily: font.body, fontSize: 17, lineHeight: 1.5, color: tokens.sky }} className="mt-3 mb-6 max-w-[36rem] mx-auto">
-            Per trip that needs it, added to Pet Vault ({P.member} a month, cancel anytime). For trips abroad, to Hawaii, in cargo or switching airlines.
+            Per trip that needs it, added to Pet Vault ({P.member} a month, cancel anytime). For trips abroad, to Hawaii, or in cargo.
           </p>
           <a href="/assessment" className="btn-primary inline-flex items-center justify-center rounded-full px-8 py-4 w-full sm:w-auto min-h-[56px]" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 18, textDecoration: "none" }}>{PLAN_CTA}</a>
           <p className="mt-5 max-w-[34rem] mx-auto" style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.5, color: tokens.sky }}>

@@ -6,6 +6,12 @@ import { supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import { todayPT } from "../lib/travelDates";
 import { buildUrgencyItems, deriveStamps, tripBelongsToPet, SAMPLE_DOG } from "../lib/petExtras";
+import { findAirport } from "../lib/airports";
+
+function stampPlace(label) {
+  const airport = findAirport(label);
+  return airport?.city || label || "";
+}
 
 const h3 = { fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy };
 const section = { borderTop: `1px solid ${tokens.line}`, paddingTop: 16, marginTop: 16 };
@@ -107,7 +113,7 @@ export function TravelStamps({ pet }) {
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mt-2">No trips flown yet. They show up here after a Travel Pass trip.</p>
         ) : <>
           <div className="flex flex-wrap gap-2 mt-3">{stamps.map((s) => (
-            <span key={s.id} className="rounded-full px-3.5 py-2" style={{ background: tokens.sky, border: `1.5px dashed ${tokens.navy}`, fontFamily: font.body, fontSize: 13.5, fontWeight: 700, color: tokens.navy }}><Icon name="plane" size={14} /> {s.origin} → {s.destination} · {fmtDate(s.travelDate)}</span>
+            <span key={s.id} className="inline-flex flex-col items-center justify-center text-center px-2" style={{ width: 118, height: 118, borderRadius: "50%", border: `2.5px solid ${tokens.primary}`, color: tokens.primary, transform: "rotate(-8deg)", fontFamily: font.body }}><span style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".14em" }}>FLOWN</span><span style={{ fontFamily: font.display, fontSize: 15, fontWeight: 800, lineHeight: 1.1 }}>{stampPlace(s.destination || s.origin)}</span><span style={{ fontSize: 11, fontWeight: 700 }}>{fmtDate(s.travelDate)}</span></span>
           ))}</div>
           <button type="button" disabled={busy} onClick={shareImage} style={{ ...btn, background: "#fff", color: tokens.navy, border: `2px solid ${tokens.navy}` }} className="mt-3">{busy ? "Making image…" : "Download image"}</button>
         </>}

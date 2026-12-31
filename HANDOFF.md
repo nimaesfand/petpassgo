@@ -24,6 +24,626 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (about 4:10pm PT): Nima's fifth practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, Wallet, or a new vet-network product.
+
+**What changed**
+1. Empty dog, cat, and other pictures are clean pet profile pictures, not person silhouettes.
+2. Next visit keeps the yellow-gold look.
+3. Scan your records says we keep the photo, fill empty fields from the paper, and do not overwrite details already typed.
+4. Logging a weight updates the passport weight and says so.
+5. Papers on file is now Documents on file. Scanned photos land there.
+6. The lost flyer has a bigger Please help and a clearer Lost dog heading.
+7. Share shows a compact send-and-receive visual, with the two sides aligned.
+8. Look up the chip registry opens the AAHA chip search, where a chip number can be entered.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a pet, not a person. Switch to Cat and check that one too.
+2. Records, Weight log: log a new weight. The history should stay, the passport weight should change, and the page should say the passport weight was updated.
+3. Scan your records: the wording should say we keep the photo and fill empty fields only.
+4. Documents on file should hold the scanned photo.
+5. Lost: Please help should be bigger, and Lost dog should look cleaner.
+6. Share: the two sides should line up, with a clean send-and-receive picture.
+7. Microchip: Look up the chip registry should open a page where a chip number can be entered.
+
+Ready for testing.
+
+### 2026-12-30 (about 3:20pm PT): Nima's fourth practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet. The vet date-check stays until he says to remove it.
+
+**What changed**
+1. Empty dog, cat, and other pictures are clean profile pictures, not cartoons and not real animal photos.
+2. Collar tags use common store sizes, and each shape shows its size. The bone outline is drawn in full.
+3. Download passport uses the same photo and role badge as the passport on the page.
+4. Add a record, the suggestions, and Cancel are unchanged.
+5. The vet date-check is still there. Request records is still there.
+6. Coming up now says Next visit? and Appointments coming up.
+7. Scan your records and fill in the details is the one action. It keeps the original paper and fills in the names and dates. Housing and travel letters do the same.
+8. The lost flyer preview is a stronger LOST flyer, with no empty band at the bottom.
+9. Share columns line up. Hover lifts a card, and the arrow moves from send to receive.
+10. Collar tags page says regular paper and tape are not enough. It suggests waterproof sticker paper, or a clear tag holder.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a profile picture. Switch to Cat and check that one too.
+2. Print or download, then Download passport. The photo and the emotional support badge should match the page.
+3. Collar tags: circle 1.25 in, square 1.25 in, bone 1.97 × 1.10 in, rectangle 2.00 × 1.10 in. The bone should not be cut off. Stickers and the wallet card stay.
+4. Records: Next visit? / Appointments coming up. Scan your records should keep the paper and fill in the details. The date-check should still be there.
+5. Lost: the flyer preview should look like a real lost-pet flyer, with no empty space under the QR.
+6. Share: the two columns should line up. Hover a card, and watch the arrow.
+7. Collar tags: the page should say regular paper and tape are not enough, and suggest waterproof sticker paper or a clear tag holder.
+
+Ready for testing.
+
+### 2026-12-30 (about 2:20pm PT): Nima's third practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, homepage, trip-pass, or Wallet.
+
+**What changed**
+1. Empty dog, cat, and other pictures are illustrated profile pictures, not real animal photos.
+2. Share shows what you send to a vet and what the vet receives.
+3. The lost flyer preview is bigger, and the empty space under the QR is gone from that preview.
+4. Lease renewal moved to Housing and travel forms. Next visit is grooming, daycare, boarding, training, or a vet visit.
+5. Vet, allergies and care starts with clinic and phone, then allergies, medications, food, meals, and temperament. Carrier size is on Edit details.
+6. Read a vaccine card fills in names and dates. Keep the original papers stores the file.
+7. QR tags are two circles, two squares, two bones, and two rectangles. Stickers and the wallet card stay.
+8. The QR tags page has a clear Back to Benny button and an X.
+
+**What to check**
+1. Passport with no photo: the stand-in should look like a profile picture, not a real dog.
+2. Share tab: the empty space should show the send-to-vet picture.
+3. Lost tab: the flyer preview should be bigger, with no odd empty band under the QR.
+4. Records: Coming up should not ask for a lease date. Housing should, for an emotional support animal.
+5. Vet, allergies and care: clinic first, then allergies, medications, food, meals, temperament. Carrier size should be under Edit details.
+6. Read a vaccine card and Keep the original papers should say how they differ.
+7. Collar tags: mixed shapes, stickers, wallet card, Back to Benny, and the X. Back to Benny should stay in the practice copy.
+
+Ready for testing.
+
+### 2026-12-30 (about 1:20pm PT): Nima's second practice-copy notes
+Nima reviewed the practice copy again. No prices, Stripe, database, merge, or homepage. Trip-pass work not started.
+
+**What changed**
+1. The service dog badge keeps the blue shine, and now has a soft pulse and a small moving shield.
+2. Pet, service dog, and emotional support badges are the same height, so the passport stays the same size for every role.
+3. Share link is gone as its own tile. Collar tags opens Benny's QR tags, with Share the link, Download, Print this page, and Back to Benny.
+4. In the practice copy, Back to Benny returns to the practice copy and stays signed in.
+5. Print or download is rust. Collar tags is teal.
+6. The Share panel fills the space under the tabs.
+7. The lost flyer is cream, with a round photo in a gold ring and the line Help bring Benny home.
+
+**What to check**
+1. Open the practice copy, Passport tab. The service dog badge should look blue and shiny, with a little motion.
+2. Edit Benny's details. Switch Pet, Service dog, and Emotional support. The badge and the passport should stay the same size.
+3. Under the passport there should be two colored tiles. Collar tags should open the QR tags page with Share the link, Download, Print this page, and Back to Benny.
+4. Tap Back to Benny. It should return to the practice copy, still signed in, not the login page.
+5. Share tab: the green panel should fill the space below, with Share records and Send to a new vet inside it.
+6. Lost tab: the flyer preview should look warm, with a round photo, not a mugshot.
+
+Ready for testing.
+
+### 2026-12-30 (about 1:05pm PT): Nima's practice-copy notes
+Nima reviewed the preview and asked for these changes. No prices, Stripe, database, or merge. Homepage passport unchanged. Collar tag name stays until he picks.
+
+**What changed**
+1. The hologram stays behind the closed passport cover until the book opens.
+2. The stand-in dog photo is a generic golden dog, not the wolf-like photo.
+3. The three tiles stay. Labels now say: Print or download / Passport, front and back. Collar tags / Print tags to clip on the collar. Share link / Copy the link a finder opens.
+4. Vaccines and records uses blue instead of pink.
+5. Tabs are Passport, Records, Lost, Share. The Share panel fills the space below.
+6. Add a record suggests names as you type, and shows a pick list. Date labels follow the type. Care note keeps the note field.
+7. Housing is now Housing and travel forms, and travel forms can be stored there.
+8. The lost flyer says Have you seen, with a rounder photo, instead of a big LOST headline.
+
+**What to check**
+1. Open the practice copy. While the passport is closed, the hologram should not show outside the book.
+2. Benny's stand-in photo should look like a regular dog.
+3. The three tiles should use the new lines. Tabs should read Passport, Records, Lost, Share.
+4. Records should be blue. Add a record, pick Care note: the date should say Date of the note, and the note field should stay.
+5. Records should show Housing and travel forms.
+6. Lost should show the new flyer preview.
+
+Ready for testing.
+
+### 2026-12-30 (about 12:50pm PT): Vault polish and plainer travel help
+Nima said to build what we had discussed and not yet built. No prices, Stripe, database, or merge. Homepage stays frozen. The open passport card on the homepage is unchanged. Europe stays on the Later list.
+
+**What changed**
+1. A missing photo uses a dog, cat, or other stock photo. Practice Benny no longer falls back to Milo.
+2. The photo booth has a Close button, a shorter first line, and Bev reacts when the photo is dark or small.
+3. The closed passport cover, in the reveal only, has a navy booklet look, gold PET PASSPORT, a paw, and a slow shine.
+4. Save basics is now Save. The field that just saved gets a short gold outline.
+5. Remove sits at the bottom of the pet and still asks once.
+6. Print or download is one choice. Share page is gone. Collar tags is one choice. Copy link is Share link.
+7. Print in a new tab keeps the practice copy.
+8. Role has a line for pet, service animal, and emotional support animal. An emotional support animal or a pet does not get the service dog statement.
+9. Training headings are larger.
+10. Airline comparison leads with the fee. Service dog says no airline pet fee. Carrier size and seat notes sit behind a tap, with bulkhead and exit row explained.
+11. FAQ covers adding a pet, bulkhead and exit row, and boarding.
+12. Coming up, for boarding, checks rabies, DHPP, and Bordetella through the pickup date.
+13. Share has Send to a new vet, which starts with Vet and the records plus the summary.
+14. New page /out-and-about for stores, rides, hotels, groomers, and boarding places.
+
+**What to check**
+1. Open the practice copy. Benny's photo should not be Milo. Print or download, Collar tags, and Share link should be the tiles. Remove Benny should be at the bottom.
+2. Edit details, change weight, tap Save. The weight field should glow gold for a moment.
+3. Change role to Emotional support animal and Save. Plan a trip should not ask to sign a service dog statement.
+4. Open Print passport in a new tab. It should show Benny, not the login page.
+5. Records, Coming up, Boarding, set a pickup date. Rabies, DHPP, and Bordetella should say whether they last through pickup.
+6. Share, Send to a new vet. Vet should already be picked.
+7. Open /faq and /out-and-about.
+
+Ready for testing.
+
+### 2026-12-30 (about 12:35pm PT): Mexico timing, in plain words
+Nima said the Mexico 5-day rule was confusing and asked for a customer explanation that makes sense. This is a wording fix, plus one date bug. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What changed**
+1. The Mexico guide no longer leads with "two 5-day windows." It says a vet checks the dog close to the day it lands, and a check from last week is too early.
+2. A short box on /mexico explains why: screwworm eggs can hatch in a few days, so Mexico wants a fresh look. It uses Mexico's own example: if the dog enters on the 6th, the vet cannot sign the paper before the 2nd. A paper signed on the 1st is too early. The check is not the rabies shot.
+3. Travel Pass dates for the Mexico entry paper now match that example. Before this, a Jan 6 arrival was treated as OK from Jan 1. The form says Jan 1 is too early.
+4. The guides list and the vet brief use the same plain wording.
+
+**What to check**
+1. Open /mexico on a phone and on a computer. The top line should not say "5-day windows." Scroll to "Why the vet visit has to be close to the flight." It should give the 6th and the 2nd example, and say the check is not the rabies shot.
+2. Open /canada. It should look the same as before.
+3. Open /guides. The Mexico line should say a vet check close to the day you land.
+
+Ready for testing.
+
+### 2026-12-30 (about 12:30pm PT): Nima's notes on seats, adding a pet, and the trip list
+Nima agreed with the simpler trip checklist and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Mexico's certificate must be signed within the 5 days before the dog arrives. If the dog enters on the 6th, the form cannot be completed before the 2nd. A certificate from 6 days before is too early.
+2. A boarding place is where the dog stays while the owner is away. It is not the airport. Staff check vaccine papers at drop-off, and can refuse the dog if a required shot is missing or expires during the stay.
+3. The U.S. rule says a dog under 6 months is refused entry. We should tell people that. I cannot say how often a given officer checks a family dog's age.
+
+**What I want to change**
+Pages: trip check, Travel Pass, FAQ, and the practice copy. Not the frozen homepage.
+1. Seat notes say, in plain words: do not pick a bulkhead seat (a seat with a wall in front, so there is no seat to put the carrier under) or an exit row (the row by the emergency door, which must stay clear).
+2. FAQ says adding a pet is not the same on every airline. After the person picks an airline, show that airline's tip: call, add it on the website, or add it in the app. Paying at the airport does not hold a spot if the pet was never added.
+3. After the person fills in the dog and picks the place, show what the trip needs. Check off what is already in Pet Vault. If something is missing, they upload it or we help them request it from the vet. When the list is done, the trip is ready. Same for Mexico, Canada, Hawaii, and later other places.
+4. Airline comparison leads with the cost. Service dog: no airline pet fee. Carrier size and seat notes stay behind a tap.
+
+Ready for review.
+
+### 2026-12-30 (about 12:25pm PT): Plan for a simpler trip checklist
+Nima asked for plainer travel help. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Adding a pet is not the same on every airline. United lets you add a pet while booking on united.com, or later in My Trips. The United app cannot add a pet. Delta says to call after you have a ticket. Southwest says pet reservations cannot be booked online, so you call. American lets you add a carry-on pet to an existing trip on aa.com or in the app. On Delta, Southwest, and American, the pet fee is often paid at the airport counter. The call or the online add is what holds the spot. Waiting until travel day to ask is how people get turned away.
+2. A bulkhead seat is a seat with a wall in front of it, not another seat. There is nowhere to put the pet carrier. An exit row is the row by the emergency door. The carrier cannot block that exit, so airlines do not let a cabin pet sit there.
+3. The U.S. checks a dog's age from the birth date on the records, and a vet can check the teeth. Dogs lose their baby teeth by about 6 months. A dog under 6 months is refused entry to the U.S.
+4. Mexico's 5-day window is a screwworm inspection certificate from a vet, signed no more than 5 days before the dog arrives. It is not the rabies shot.
+5. The airline comparison already shows the fee. Carrier size sits next to it and gets in the way. For a service dog, the useful line is no airline pet fee. For a pet or an emotional support animal, the useful line is the fee.
+
+**What I want to change**
+Pages: trip check, Travel Pass, and the practice copy. Not the frozen homepage.
+1. After the person picks a place, show a short list: what this trip needs. Each item can be checked off when the record is already in Pet Vault, uploaded, or requested from the vet.
+2. Use the dog's saved records to fill what we already have, and name what is still missing.
+3. Say boarding place, not kennel. Before a boarding stay, show the shots that must last through pickup day.
+4. Airline comparison leads with the cost. Service dog: no airline pet fee. Pet or emotional support animal: the fee, cheapest first. Carrier size and seat notes stay behind a tap.
+5. For the chosen airline, say how to add the pet: during booking, on the website, or by phone. Do not say every airline works the same way.
+
+Ready for review.
+
+### 2026-12-30 (about 12:15pm PT): Nima's answers on Remove and the homepage passport
+Nima went back to the photo booth and passport plan. Nothing new is built yet. No prices, Stripe, database, or merge.
+
+**What he decided**
+1. Keep Remove. Move it somewhere that makes sense, not above Edit details. He does not see a common reason to delete a pet after creating it, but the option should still exist.
+2. Empty photo: a good stock photo for the animal they picked.
+3. Photo booth: keep Bev, make her feel alive, and have her react to the photo and the light.
+4. Passport cover: make it look better.
+
+**What the homepage question means**
+The homepage shows the same passport card customers keep. That homepage is frozen. If the card look changes, the homepage sample changes too, unless the new look is only in Pet Vault.
+
+**Still need Nima's call**
+Should the better passport card and cover show only in Pet Vault, or also on the frozen homepage sample?
+
+Ready for review.
+
+### 2026-12-30 (about 12:10pm PT): Plan after Nima's travel and everyday questions
+Nima went through the travel research and the scenarios. Nothing new is built yet. No prices, Stripe, database, or merge. Europe is on the Later list, not in this plan.
+
+**What I checked**
+1. The DOT form is filled from the passport. The owner adds anything missing, then downloads, prints, or emails the PDF. They check the boxes and sign it themselves. The relief form appears when the longest flight is 8 hours or more.
+2. Travel Pass papers beyond the DOT form include a health certificate, Hawaii's import form and rabies steps, Mexico's screwworm certificates, Canada's rabies certificate, and the CDC form for the trip home.
+3. There is no public Hawaii guide page yet. Hawaii steps live on the Travel Pass checklist.
+4. Travel day "counter" means the airline desk, where many pets are checked in and the fee is often paid. Security means the owner carries the pet through the scanner and the empty carrier goes through the X-ray. For LAX, the pass can list relief rooms, such as Terminal 1 near Gate 13.
+5. Share records can already send chosen files and a summary to a new vet. It is not one button that sends everything.
+6. Mexico and Canada public guides already cover the trip there and home, including the puppy age rule and the CDC form.
+
+**What I want to change**
+Pages: trip check, Travel Pass, Pet Vault, and the practice copy. Not the frozen homepage.
+1. Before booking, one clear check: rabies through the travel day, dog age on the way home, microchip, carrier size, and whether this trip can be done by the date. Hawaii says plainly that a ticket tomorrow does not skip the wait.
+2. After booking, the first step is add the pet to the reservation, with the airline's own way to do it, the fee, when the fee is paid, and seats that do not allow a cabin pet.
+3. Explain the trip home in plain words: a puppy can enter Canada or Mexico and still be refused back into the U.S. The CDC form is filled in online. The airline does not give it when you buy the ticket.
+4. Travel day: arrive earlier, because pet check-in is at the counter. Keep the relief-area list for the airport.
+5. A gate packet with only what this trip needs.
+6. Everyday: a short guide for a pet, an emotional support animal, and a service dog. A pet ride note: Uber Pet or Lyft Pet, fee shown in the app. A service dog can use any room, with no pet fee.
+7. New vet: one button that sends the records and a summary.
+8. Boarding ready check against the pickup date.
+
+Ready for review.
+
+### 2026-12-30 (about 11:55am PT): Everyday scenarios saved
+Nima asked to save real everyday situations, so later wording and features can meet people in the moment they are stuck. The scenarios are in SCENARIOS.md. Nothing on the site changed. No prices, Stripe, database, or merge.
+
+The file covers boarding turned away over vaccines, a groomer refusing a rabies tag, a new vet with no history, a sitter missing the care details, a store or driver asking a service dog handler for papers, a pet refused on a regular ride, and travel problems such as a missing pet reservation and the trip home.
+
+Ready for review.
+
+### 2026-12-30 (about 11:50am PT): Plan after Nima's notes on the photo booth, passport cover, and vault actions
+Nima agreed with the last plan and added notes. Nothing new is built yet. No prices, Stripe, database, or merge. The homepage stays frozen unless Nima says the passport look may change there too.
+
+**What I checked**
+1. The closed passport, before it opens, is a flat navy card with a gold line, the wordmark, and the pet's name. A real passport cover is a textured booklet with gold foil lettering, a centered emblem, and a small chip mark.
+2. Bev already blinks and types her line. The booth itself is a dark screen, a white photo box, and four tip rows. It does not feel like a booth.
+3. The site photos we already have are Benny, Milo, and Luna, the characters. Luna's photo also shows an emotional support harness. Those should not become the empty photo for every dog or cat.
+4. Remove deletes that pet's profile, photo, and uploaded files. It cannot be undone. Pet Vault stays on the account. The owner can make a new pet. It is there for a duplicate, a pet added by mistake, or a pet who has died. It does not need to sit above Edit details.
+5. The passport card is shared with the homepage sample. A new cover or card look on the homepage would change a frozen page.
+
+**What I want to change**
+Pages: Pet Vault, the practice copy, the photo booth, and the passport reveal. Not the homepage, unless Nima says yes.
+1. Empty photo: a good stock photo for the species they picked, dog, cat, or other. Not Milo, and not the old flat drawing. The photo is only a stand-in until they add their own.
+2. Photo booth: keep Bev, and make the booth feel alive. She reacts when a photo arrives, when the light is poor, and when she accepts it. The photo sits in a booth frame. After she accepts it, the photo drops in like a print and the stamp lands. The close button says Close. Same booth when the passport is first made, and later when the photo is changed.
+3. Passport cover, the closed front before it opens: navy texture, gold foil PET PASSPORT, a paw emblem, the pet's name, and a slow gold shine. It opens like a booklet. It does not copy a government seal, and it does not say official.
+4. Save basics becomes Save. The fields that just saved get a short gold highlight, then settle.
+5. Take Remove off the top of the pet. I recommend leaving it out of the main screen. If Nima still wants a way to delete a pet, it can sit at the bottom, and it still asks once.
+6. Download passport matches the passport on screen, same photo crop and same details. Print and download become one choice.
+7. Print, tags, and the lost flyer keep the practice copy when they open in a new tab.
+8. Remove Share page. Collar tag page and Collar tags become one Collar tags choice. Copy link becomes Share link. The remaining tiles get a soft color, and they still lift on hover.
+9. Under Role, one line for the choice: a pet flies under the airline's pet rules; a service animal is a dog trained to do tasks; an emotional support animal flies as a pet, and a housing letter is separate.
+10. Plan a trip follows the saved role. A service dog gets tasks and Sign statement. An emotional support animal and a regular pet do not get the service dog statement.
+11. Training headings stand out from the choices.
+
+**Need Nima's call**
+1. Should Remove stay at all, or only move?
+2. May the new passport cover and card look also show on the frozen homepage sample, or only in Pet Vault and the reveal?
+
+Ready for review.
+
+### 2026-12-30 (about 11:35am PT): Plan after Nima's third vault walkthrough
+Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. The sample portrait is Milo's dachshund photo. That photo is also the stand-in whenever a practice photo is missing. It should not be the stock photo for every animal. The passport already has a line portrait for a dog, a cat, or another pet when no photo is added. That is the right empty photo.
+2. The photo window is the same Bev booth used when a passport is first made. The X in the top right closes it.
+3. Save basics only shows a short Saved mark. The form stays open and looks the same.
+4. Remove Benny is how an owner deletes that pet's profile. It asks once before it deletes. It sits above Edit details, so it is easy to tap by mistake.
+5. Download passport is a separate drawing. It leaves out the handler, the issued stamp, rabies, and the passport layout. The photo is cropped differently, so it looks stretched.
+6. Print passport opens a new tab. The practice copy lives in the first tab only, so the new tab asks you to sign in.
+7. Share page and Copy link both point at the public collar tag page. Share records, on the Share tab, is a different thing: it sends chosen records to a person.
+8. Plan a trip still offers the service dog statement for every dog, including an emotional support animal. The task list shows only when the role is Service animal. Changing the role does nothing until Save.
+9. Who trained Benny, and the task groups, use the same small gray text as the helper lines, so they blend into the choices.
+
+**What the rules actually require**
+1. A service animal, for airlines and for public places, is a dog trained to do work or tasks for a person with a disability. Emotional support animals are not service animals. Airlines treat an ESA as a pet.
+2. No government registry makes a dog a service dog. Cards, certificates, and online registrations do not create that status. Airlines may ask for the DOT Service Animal form, and for a relief form on a flight of 8 hours or more. They may not require other service dog papers.
+3. For housing, a landlord may ask for reliable information that the person has a disability-related need for the animal. HUD has said internet registrations and certificates are not enough by themselves. A letter from a health care professional who knows the person is the usual document. PetPassGo stores that letter. It does not issue one.
+4. What we can offer, and registries usually do not: the pet's own records, vaccine dates, a collar tag page, trip steps, the DOT form filled from the passport, and a place to keep a housing letter. We do not call any of that official, certified, registered, or approved.
+
+**What I want to change**
+Pages: Pet Vault and the practice copy.
+1. Empty passport photo: use a clear dog, cat, or other-pet portrait for that species. Stop using Milo's photo as the stand-in. Sample Benny can keep a photo only if it is marked as the sample, or Benny can show the empty portrait until a photo is added.
+2. Photo booth: keep Bev, make the first line shorter, and make the close button easier to see. Same booth as the first passport photo.
+3. Save basics becomes Save. After a save, the fields that changed get a short gold highlight, then the form shows the saved details.
+4. Move Remove Benny to the bottom of the pet, under the other sections.
+5. Download passport draws the same front as the passport on screen, with the same photo crop. Print passport and Download passport become one choice: Print or download.
+6. Print, tags, and the lost flyer keep the practice copy even when they open in a new tab.
+7. Remove Share page. Put Collar tag page and Collar tags in one Collar tags choice. Copy link becomes Share link, with the line: copy the collar tag page link.
+8. Under Role, one line for the choice: a pet flies under the airline's pet rules; a service animal is a dog trained to do tasks; an emotional support animal flies as a pet, and a housing letter is separate.
+9. Plan a trip follows the saved role. Service dog: tasks and Sign statement. Emotional support animal: no service dog statement; point to the housing letter and the pet travel rules. Pet: no service dog statement.
+10. Training headings stand out: Who trained, What they are trained to do, and each task group, with larger type and a clear break from the choices.
+
+Ready for review.
+
+### 2026-12-30 (about 11:10am PT): Second vault walkthrough built
+Nima approved the plan, and asked to keep the missing-detail prompts, such as weight. The sample photo is now the dachshund park photo already on the site. No prices, Stripe, database, or merge. Homepage unchanged.
+
+**What changed**
+1. Share records is off the top. The Share tab still has it. The share sheet closes when the tab changes.
+2. If weight is missing, the prompt says Weight is missing.
+3. Edit details sits under the passport. Plan a trip is below that.
+4. Download passport saves a tall passport image. Collar tag page replaces Finder page.
+5. The passport back no longer shows the verification code. Travel stamps are round. Tag PDF and Travel mode stay in the practice copy.
+6. Add a record has common shot buttons, and the date field says Date of the shot.
+7. Housing letters and housing paperwork are in one Housing section. Link for a sitter is gone.
+8. Service dog tasks show before the statement. After Save training, Plan the trip appears.
+9. Save care keeps Saved on the card for a few seconds.
+
+**What to check**
+1. Open the practice copy. The prompt says Weight is missing. Share records is not under the photo.
+2. Download passport. The image is tall, like the passport.
+3. Open Share records, then tap Lost. The share sheet closes.
+4. Records: Add a record shows Rabies, DHPP, and Bordetella. Housing is one section.
+5. Plan a trip: the task list is visible before signing. Save training, then Plan the trip shows.
+
+Ready for testing.
+
+### 2026-12-30 (about 10:55am PT): Plan after Nima's second vault walkthrough
+Nima reviewed the practice copy again. Nothing new is built yet. No prices, Stripe, database, or merge. Homepage stays frozen.
+
+**What I checked**
+1. Add weight shows because sample Benny has no weight. Weight is not required to issue the passport. A real owner can add it later in Edit details.
+2. Save picture makes a wide image, 1200 by 760. The passport on screen is tall. That is why the download looks like a license.
+3. The share sheet stays open when you change tabs. That is a bug.
+4. Tag PDF and Travel mode call the real server, so the practice copy asks you to sign in.
+5. Save care shows a small Saved mark. The form itself does not change, so it does not feel saved.
+6. Vaccines and records, and Vet, allergies and care, are two different places. One stores shots and files. The other stores food, allergies, and the vet's name.
+
+**What I want to change**
+Pages: Pet Vault and the practice copy.
+1. Take Share records off the top. Sharing lives in the Share tab. Close the share sheet when the tab changes.
+2. After the passport is ready, stop the Add weight prompt. Keep weight in Edit details and the weight log.
+3. Passport tab: passport first, then Edit details. Move Plan a trip out of the passport stack. Rename Save picture to Download passport, and make the download the same tall shape as the passport.
+4. Rename Finder page to Collar tag page, with one line: this is what someone sees if they scan the tag.
+5. Passport back: keep the QR, the message, and collar tags. Make travel stamps look like ink stamps. Take the verification code off the card. The verify page stays.
+6. Records: one Add record flow, with a list of common shots such as Rabies, DHPP, and Bordetella. Date given becomes Date of the shot. Larger text. Housing letters and housing paperwork sit in one Housing section. One place to upload a file.
+7. Share: replace the small Send button with Share records. Remove Link for a sitter, because Share records already has Sitter.
+8. Training: show the service dog tasks on the same screen. After Save training, the next button is Plan the trip.
+9. Look: a real photo of Benny instead of the flat drawing, a cleaner service dog badge, a slower reveal with less empty space, and a saved state on the card that was just saved.
+10. The vet email stays a separate check. I will show the email wording in the plan before sending anything new.
+
+Ready for review.
+
+### 2026-12-30 (about 12:15am PT): Pet Vault motion built
+Nima approved the premium-look plan. Pet Vault only. No prices, Stripe, database, or merge. Homepage unchanged. Fonts unchanged.
+
+**What changed**
+1. Tapping the passport flips it and the card settles with a short spring.
+2. Switching Passport, Records, Share, and Lost uses one short fade.
+3. Saving About, housing notes, medical info, basics, or a weight shows a small Saved mark, then it goes away.
+4. The next-step button says Add weight, or the missing detail. Share records and Print passport stay as they are.
+5. If the phone asks for less motion, the flip and fade stay still.
+
+**What to check**
+1. Open the practice copy. Tap the passport. It flips to the QR side and settles.
+2. Tap Records, then Passport. The section fades in.
+3. Open About Benny, save a note. Saved appears, then goes away.
+4. Tap Add weight. The weight field opens.
+
+Ready for testing.
+
+### 2026-12-30 (about 12:10am PT): Plan for a more premium Pet Vault
+Nima sent a Short about design sites that make sites look less generic, and asked for a plan. Nothing is built yet. No prices, Stripe, database, or merge. The homepage stays frozen.
+
+**What I looked at**
+1. MotionSites: libraries of animated landing pages. Most of those are movie-style scroll pages. That does not fit a pet records page.
+2. CTA Gallery: real buttons and signup blocks. The useful part is one clear action, with words that say what happens.
+3. Fontshare: free fonts, including Satoshi and Clash Display. Pet Vault already uses Bricolage Grotesque and Inter. A new font would change the whole site, including the frozen homepage, so I would leave the fonts alone for now.
+4. Footer Design: footer galleries. Pet Vault is an app screen. I would not redesign the site footer in this pass.
+5. MotionSites Studio: a paid service that restyles a site. We do not need it. The useful part is keeping our own navy, gold, and orange.
+6. 60fps: short app animations. The useful ones are a card flip with a little weight, a tab change, and a small success after save. Mileways Passbook is the closest match to our passport flip.
+
+**What I want to change, on Pet Vault only**
+Pages: `/account?tab=vault` and the practice copy `/sandbox/pets?tab=vault`.
+1. Passport flip settles with a short spring, like a real card. Tap still flips it.
+2. Switching Passport, Records, Share, and Lost uses one short fade. No extra bounce.
+3. Saving a detail shows a small Saved mark, then it goes away. No extra confetti.
+4. The main buttons stay large and say the action: Share records, Add weight, Print passport.
+5. Motion stays off when the phone asks for less motion.
+
+**What I would leave out**
+Movie-style scrolling, 3D scenes, a new font, a new footer, and any paid design service.
+
+Ready for review.
+
+### 2026-12-29 (about 10:30pm PT): View passport needed two taps
+The practice copy opened two passport reveals, because About also started one. One tap now closes it. The passport stays in place, and View passport stays on screen. After View passport, the page opens at the top of the pet. Trips flown stamps show the arrival city. Records weight is labeled Weight log. Print, tags, and the lost flyer keep the practice copy, and the flyer uses Benny's sample photo.
+
+What to check: open the practice copy, tap View passport once, and you should see Benny at the top. Records says Weight log. The lost flyer page shows Benny's photo.
+
+Ready for testing.
+
+### 2026-12-29 (about 10:25pm PT): Practice-copy review fixes
+Nima reviewed the practice copy and pointed at broken links, repeated buttons, and unclear labels. No prices, Stripe, database, or merge.
+
+**What changed**
+1. After View passport, the page opens at the top of the pet, with the name and Passport ready.
+2. Show passport and Email records are gone. Share records in the header is the one share action.
+3. Next: add weight opens Edit details and puts the cursor in Weight.
+4. Trips and training is now Plan a trip. The trip card says papers and dates for that flight.
+5. Save picture includes the photo. Share, print, collar tags, and the finder page say what they do.
+6. The practice-copy share link opens Benny’s sample page. Print and Back to Pet Vault stay in the practice copy.
+7. What people see when they scan explains the collar tag. Color is Coat color. Paid trips is Trips taken.
+8. The faint government line is gone from the vault. In your words is no longer cut off.
+9. Vaccines & Records spells out DHPP. Request records sits in that card. The second lost-flyer link is gone. The flyer page has Print.
+10. Trips flown show a round stamp with the arrival airport and date.
+
+**What to check**
+1. Open the practice copy. Tap View passport. You should see Benny at the top.
+2. Tap Next: add weight. Edit details opens on Weight.
+3. Save picture. The photo is on the picture. Share page, then open the link. Benny’s sample page opens.
+4. Print passport stays in the practice copy. Lost flyer has Print, and Back to Pet Vault returns to the practice copy.
+5. Records says Vaccines & Records, and DHPP says distemper shot.
+
+Ready for testing.
+
+### 2026-12-29 (about 9:00pm PT): Pet Vault look
+Nima asked for a less boring vault, closer to the homepage animal cards. No prices, Stripe, database, or merge. Homepage was not changed.
+
+**What changed**
+1. Each pet now sits in a dark case, like a wallet. The passport, records, share, and lost cards sit on cream paper inside it.
+2. The shine on the pet header, tabs, passport stage, and section headers moves slowly. It stays still if the phone asks for less motion.
+3. Vaccine rows read like a pass: the shot name, then Current, Renew soon, or Expired, with the date large.
+4. Weight entries show a bar, and the newest log on the same day is first.
+5. A record a vet confirmed now says “Confirmed by your vet.”
+
+**What to check**
+1. Open Pet Vault. The pet sits in a dark case. Tap the passport. It still flips.
+2. Records: rabies shows Current and the date. Open Weight, log two numbers on the same day. The later one is on top, with a bar.
+3. Share and Lost still open. Send records still lets you pick each vaccine.
+4. The homepage animal cards look the same as before.
+
+Ready for testing.
+
+### 2026-12-30 (about 8:50pm PT): Reminder set for Monday
+Nima asked to be reminded Monday, January 4, 2027 at 3:30 PM Pacific, so Sisqo can do the private pet email setup in `SETUP-LATER.md`.
+
+### 2026-12-30 (about 4:50am PT): Setup left for next week
+Nima asked to save the steps Claude cannot do, and to remind him the week of January 6, 2027 so Sisqo can do them. The list is in `SETUP-LATER.md`. Claude cannot add Resend, DNS, or Vercel secrets. No secrets are written there.
+
+**Remind next week:** turn on the private pet email address. Steps are in `SETUP-LATER.md`.
+
+### 2026-12-30 (about 4:55am PT): Saved contacts on Send records
+Nima said yes. On Send records, after they pick Groomer, Daycare, Boarding, Vet, Sitter, or Trainer, they can tick “Save this groomer for next time.” Next time they tap that type, the name and email fill in. They can still change them. Saved through the server on the existing contacts table. No new table, prices, or Stripe.
+
+**What to check**
+1. Open Send records, tap Groomer, enter a name and email, leave “Save this groomer for next time” ticked, send.
+2. Open Send records again, tap Groomer. The name and email are already filled in.
+3. Change the email and send again. The new email is what gets saved.
+
+Ready for testing.
+
+### 2026-12-30 (about 4:45am PT): Plan to save groomer and other contacts
+Nima asked for this while reviewing Send records. Built after he said yes.
+
+**What I want to change**
+Page: the Send records sheet in Pet Vault.
+
+1. After they pick Groomer, Daycare, Boarding, Vet, Sitter, or Trainer and type the name and email, show a box: “Save this groomer for next time.”
+2. If they tick it, save that name and email on the pet, under that type.
+3. Next time they tap Groomer, fill in the saved name and email. They can still change them.
+4. Use the existing `pet_providers` table. Owners can read those rows, but the browser cannot write them, so the save goes through the server. No new table, no prices, no Stripe.
+
+Ready for review.
+
+### 2026-12-30 (about 4:40am PT): Pet Vault cleanup built
+Nima said yes to the vault cleanup, and asked that the passport be useful to show and send, not a paper that fails at the airline. No prices, Stripe, database, or merge.
+
+**What changed**
+1. Records is shorter and clearer. Carrier size is labeled as the carrier. Save shows a clear Saved mark. Weight dates read as Dec 30, 2026. Microchip copy is shorter, and the registry lookup is a button.
+2. Request records from my vet is the main vet action. The owner ticks an authorization box. The clinic email shows the owner’s name, email, pet, and the time they approved it. The owner is copied. The clinic can reply to the owner. Confirming typed dates stays as a smaller extra.
+3. Share lets the owner pick each vaccine record and file. “New vet” is now “Vet.”
+4. Lost starts with everyday last-seen details. Finder contact uses checkboxes. Name, photo, and message stay on. The printable flyer has Back to Pet Vault and fills in from the pet when opened from Lost.
+5. Under the passport: Show passport, and Email records.
+6. The vault page scrolls from the sides. Header, tabs, and the vet request card use the same color and shine as the homepage animal cards.
+
+**What to test**
+1. Open Pet Vault, Passport. Tap the passport to flip it. Email records opens the send sheet, and you can uncheck a vaccine.
+2. Records: Request records from my vet shows the authorization box. Save care shows Saved. Carrier fields say length, width, and height of the carrier.
+3. Lost: Create the flyer, last seen asks where. Printable flyer has Back to Pet Vault.
+4. Nothing here claims the passport is a government document or an airline approval.
+
+Ready for testing.
+
+### 2026-12-30 (about 4:20am PT): Plan for a cleaner Pet Vault
+Nima reviewed the new vault and said it is not ready. This plan is the cleanup. No prices, Stripe, or database changes. Nothing gets built until Nima says yes.
+
+**Vet records, and consent**
+A clinic should not send records to us unless the owner asked. We do not skip that. The owner ticks a consent box, then we email the clinic: this owner asked for these records. The clinic can send them, or ignore the email. If they send files, the owner still confirms before anything is saved. The current “ask the vet to confirm dates I typed” stays as a smaller extra, not the main path.
+
+**What I want to change**
+Pages: Pet Vault on `/account`, and the printable flyer on `/lost-flyer`.
+
+1. Records, top to bottom, fewer words.
+   - Vaccines and uploaded papers read as one shelf.
+   - “Show this on the public Pet ID / share card” becomes “Show this if someone scans the collar tag.”
+   - Coming up: “Add Benny’s next visit and we’ll keep reminders for you.”
+   - Request records from my vet is the main vet action, with the consent box.
+   - Care fields say what they are. Carrier length, width, and height, in inches, labeled as the carrier, not the animal.
+   - After Save, a clear Saved message, and the closed row shows the new allergy or food.
+   - Weight log looks like a short history, not a bare date list.
+   - Microchip: shorter. Save is obvious. Chip lookup is a real button. Cut the long “I checked it today” lecture.
+   - Upload copy: “Upload their records,” with examples, and that we can send them to a groomer, boarding stay, sitter, or vet.
+   - Letters say what they are: ESA housing letter, service dog housing letter, or service dog travel letter.
+   - Housing paperwork stays, with the cut-off “Keep” line fixed. Call the rental pet resume what it is, in plain words.
+2. Share.
+   - Pick which records and files to send.
+   - “New vet” becomes “Vet.”
+3. Lost.
+   - Name, photo, and message stay on, as Nima said.
+   - Phone and other finder details are checkboxes.
+   - Everyday lost comes first: last seen at home, park, or street. Travel is optional and secondary.
+   - One flyer flow, prefilled from the pet, with a preview that looks like a real flyer, and a Back button.
+4. The vault page scrolls from the sides, not only the middle.
+
+**What I will not do in this pass**
+No new prices. No database migration. No merge.
+
+Ready for review.
+
+### 2026-12-30 (about 3:30am PT): Housing paperwork restored in Records
+Clear bug from the Pet Vault regroup. The collapsed Housing paperwork area (pet resume, landlord forms, references, housing notes) was dropped when Docs became Records. It is back inside Records, still collapsed. The four sections are unchanged.
+
+**What to check**
+1. Sign in, open a pet, go to Records. Housing paperwork is there, collapsed.
+2. Open it. Housing notes, references, and the pet resume can still be viewed and saved.
+3. Passport, Records, Share, and Lost are still the four sections.
+
+Ready for testing.
+
+### 2026-12-30 (about 3:15am PT): Pet Vault first pass
+Nima asked for the vault to be easier, with fewer places to hunt, and a premium feel. No database or price changes.
+
+**Research, short version**
+People want one place for vaccines and papers, a reminder before something expires, and a fast way to send proof to a groomer, boarding stay, sitter, or vet. PetDesk and similar apps win when sharing is one tap. Service-dog products sell a passport, records, and a QR tag together. PetPassGo already has those pieces. The problem was finding them.
+
+**What changed**
+1. Each pet now has four places: Passport, Records, Share, Lost. Health and Docs are one Records shelf. Share is its own place, not buried in Docs.
+2. Phone bar is Home, Vault, Travel, Account. Passport and Health are no longer separate bottom tabs.
+3. The profile percent ring is gone from the pet header. The passport stays first.
+4. Find a vet is hidden. That lookup is not ready to show.
+5. Home shortcuts open Passport, Records, Share, or Lost.
+
+**Still missing, not built in this pass**
+- One combined records list is started by putting both shelves on Records, but vaccine rows and uploaded files are still two lists.
+- Household sharing is not built.
+- Wallet stays hidden until it is ready.
+
+**What to test**
+1. Sign in, open Pet Vault. A pet shows Passport, Records, Share, Lost.
+2. Records shows vaccines and uploaded papers. Share sends records.
+3. On a phone, the bottom bar opens Vault without a separate Health tab.
+4. Old links to Health or Docs still open Records.
+
+Ready for testing.
+
+### 2026-12-30 (about 3:05am PT): Travel Pass public wording
+Small fix after the public-page check. The sample Travel Pass no longer shows "Vets and pet stores". The trust line no longer says "official".
+
+What to check: /travel-pass has no "Vets and pet stores" and no "official".
+
+Ready for testing.
+
+### 2026-12-30 (about 3:00am PT): Public pages, after Nima's review
+Nima reviewed the first polish screenshots. Public pages only. Pet Vault itself is not being redesigned yet.
+
+**What changed**
+1. Homepage navy section no longer uses the small phone mock. It shows the full sample passport, with plainer copy. Sharing says records can go to a groomer, boarding stay, sitter, or anyone who needs them.
+2. Service dog airline list keeps the compare layout. It explains that a service dog has no airline pet fee, and why. The cards no longer show Open Doors, deadlines, or other form steps. Those stay in the trip tasks.
+3. Checkout preview no longer uses the phone mock.
+4. Public Travel Pass page no longer says switching airlines, and the sample no longer shows vets and pet stores.
+
+**What to test**
+1. Homepage navy section: full passport, no phone mock, no "sharp".
+2. Service dog, LAX to JFK, not booked: no-fee explanation, cards say "No airline fee" only.
+3. Regular dog, same route: dollar fees still show.
+4. /travel-pass: no switching airlines, no vets and pet stores.
+
+Ready for testing.
+
+### 2026-12-30 (about 2:25am PT): Homepage, trip check and passport polish
+Nima approved this polish pass. No prices, Stripe, or database changes.
+
+**What changed**
+1. **Check your trip, service dog, not booked yet.** Heading is now "Pick your airline". Every airline shows "No airline fee". Each card shows that airline's DOT form timing and how they take the form (48 hours ahead, check-in, Open Doors portal, Trip details, and so on). Regular pet and ESA fee comparison is unchanged.
+2. **Service dog trip preview.** Carrier line: "No carrier needed — flies at your feet on a harness or leash." Locked steps lead with the DOT form and deadline, airline submission, vaccines and age, then check-in and seating. Relief areas is no longer one of the first steps. The "+ more" line no longer says "official". The Pet Vault card says "Your DOT form, prefilled and ready" with "Unlock your DOT form · $6.99/mo".
+3. **Passport maker.** Regular pets and ESAs already had an optional owner-name field on the last step. It is now its own required step, so every passport shows the owner or handler. Checkout replaces the "See everything in Pet Vault" list with a phone preview of passport, records, sharing and trip readiness. Claims about vet verification, Apple Wallet and Connect My Vet are gone from that screen and the passport email.
+4. **Homepage.** Hero, the 3-step section, the three animal cards, and the animal landing pages are unchanged. The navy section now shows what Pet Vault looks like on a phone. The three cards below it are rewritten except "New vet, groomer or boarding?", which stays. Pricing bullets are shorter. The Travel Pass card no longer says "switching airlines". Prices stay $6.99 and $14.99.
+
+**What to test (Sisqo)**
+1. Homepage: hero, 3 steps and animal cards look the same. Navy section shows the phone preview and the three cards. Pricing has no "switching airlines". No "free", "official", "certified", "registered" or "approved" added.
+2. Check your trip, service dog, LAX to JFK, not booked: "Pick your airline", "No airline fee" on every card, and different DOT-form lines (Southwest at check-in; Alaska 48 hours and Open Doors).
+3. Same trip, pick Alaska: carrier line is the new harness/leash sentence. First locked steps are DOT form, airline submission, vaccines and age, check-in and seating. No "official". Button "Unlock your DOT form · $6.99/mo".
+4. Check your trip, regular dog, same route: still "Compare pet fees by airline" with dollar fees.
+5. Make a regular pet passport: "What's your name?" is required, and the passport shows OWNER. After the passport is made, the keep screen shows the phone preview, with no vet-verified or Wallet claims.
+6. ESA passport: same owner-name step.
+
+Ready for testing.
+
 ### 2026-12-04 (about 2:25am PT): Mexico signature wording, Nima's decision (small fix)
 **Nima's decision (Dec 4, 2:17am):** use "blue ink". The government form asks for ink in a different color from the printout; printouts are black, so blue is the simple, true instruction. Sisqo's two additions are in.
 
@@ -6172,6 +6792,7 @@ Nima asked Sisqo to give its thoughts on these. Nima makes the final call.
 
 ## Later (ideas, not approved; Nima decides when)
 Newest at the top. Nothing here gets built until Nima says yes to that item.
+- 2026-12-30 (Nima): Expand trip help beyond the U.S., Mexico, and Canada, starting with Europe and the UK. A U.S. DOT form does not replace those countries' dog-entry rules. Not now.
 - 2026-11-30 (from Sisqo f9131a4):
   - "Check your trip" on every other page: header menu, /travel-pass, /service-dog, /esa-passport, sign-in page, FAQ, airline pages and account pages.
   - Member buy button "Unlock my Travel Pass · $14.99 USD" → "Get my Travel Pass".

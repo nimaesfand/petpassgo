@@ -72,7 +72,7 @@ const TILES = [
         <Row emoji="💉" title="Rabies" sub="Given May 1, 2025 · Sample Vet Clinic" badge={<Badge tone="ok">Good to May 2028</Badge>} />
         <Row emoji="💉" title="DHPP" sub="Given Dec 1, 2025" badge={<Badge tone="soon">Expires in 23 days</Badge>} />
         <Row emoji="💉" title="Bordetella" sub="Given Oct 3, 2025" badge={<Badge tone="late">Expired</Badge>} />
-        <p style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink }} className="mt-1">We email you before anything expires, so you're never caught out at the airport or the groomer.</p>
+        <p style={{ fontFamily: font.body, fontSize: 14.5, color: tokens.ink }} className="mt-1">We email you before anything expires, so the airport and the groomer stay easy.</p>
       </div>
     ),
   },
