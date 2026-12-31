@@ -24,6 +24,15 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (Assignment 004, next steps): F-7 founding offer, publication candidate 5 (local, independent of the Vault branch)
+Builds on candidate 4 `0f7147c`, which is left as it was. Prices, the March 31, 2027 Pacific deadline and founding commitments are unchanged. No billing, business records or database.
+- **Corrected:** the offer printed in the page used to get a fresh minute when the page's code started, however old the page was. It now keeps its real age: a page that loads slowly gets only what is left of its minute, and a copy the browser kept shows $149 until the server confirms the offer.
+- **Run in a sealed browser:** the public page, the real route and the dashboard, phone and desktop; no answer, failure, offline, a page left open, the Back button, a kept copy, and code starting 65 seconds late.
+- **Known limit:** until the page's code runs (a slow connection, or JavaScript turned off) the browser shows what the server wrote. No exact cutoff is promised for that.
+- **Not tested in a browser:** the server itself writing the page after the close (its date is never moved). That is covered by pure tests only.
+- Small fix: the squashed checkmark on the dashboard's Featured card.
+Ready for review. Publication needs Nima's separate decision.
+
 ### 2026-12-31 (Assignment 004): F-7 founding offer, publication candidate 4 (source only, independent of the Vault branch)
 Builds on candidate 3 `333d16a`, which is left as it was. Prices, dates, plan bullets and founding commitments are unchanged. **No billing, no business records, no database.**
 - **Problem found in candidate 3:** the dashboard's check had no time limit. A request that never answered also stopped the next check, so an ended offer could stay on screen. The public page never changed at all once open.

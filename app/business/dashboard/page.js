@@ -89,7 +89,7 @@ export default function BusinessDashboard() {
                 <div className="flex items-baseline justify-between gap-2"><span style={{ fontFamily: font.display, fontSize: 20, fontWeight: 800 }}>{p.name}</span><span style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, color: tokens.gold }}>{p.price}<span style={{ fontSize: 14, opacity: 0.75 }}>{p.per}</span></span></div>
                 {p.standard && <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-0.5">Standard price {p.standard}/mo</div>}
                 {p.note && <div style={{ fontFamily: font.body, fontSize: 13.5, opacity: 0.75 }} className="mt-1">{p.note}</div>}
-                <ul className="mt-3 flex flex-col gap-1.5">{p.points.slice(1, 4).map((x) => <li key={x} className="flex gap-2" style={{ fontFamily: font.body, fontSize: 14.5 }}><span style={{ color: tokens.gold }}><Icon name="check" size={15} /></span>{x}</li>)}</ul>
+                <ul className="mt-3 flex flex-col gap-1.5">{p.points.slice(1, 4).map((x) => <li key={x} className="flex gap-2" style={{ fontFamily: font.body, fontSize: 14.5 }}><span className="flex-shrink-0" style={{ color: tokens.gold }}><Icon name="check" size={15} /></span>{x}</li>)}</ul>
               </div>
             ))}
           </div>
