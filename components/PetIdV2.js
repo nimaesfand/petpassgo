@@ -1,4 +1,5 @@
 "use client";
+import { Presence, Row } from "./Motion";
 import { useEffect, useMemo, useState } from "react";
 import EmptyState from "./EmptyState";
 import Icon from "./Icon";
@@ -200,7 +201,7 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
         <label className="flex gap-2 items-center sm:col-span-2" style={{ fontFamily: font.body, fontSize: 14 }}><input type="checkbox" checked={f.show_to_finder} onChange={(e) => setF({ ...f, show_to_finder: e.target.checked })} /> Show this if someone scans the collar tag</label>
         <button className="ppg-btn ppg-btn-primary">Save record</button>
       </form>}
-      {loading ? <div style={{ fontFamily: font.body, color: tokens.muted }} className="mt-2">Loading…</div> : rows.length === 0 ? <div className="mt-3"><EmptyState icon="stethoscope" color="#0F766E" soft="#E6F4F1" title={`Add ${pet.name}'s rabies shot first`} text="Groomers, daycare and boarding ask for it first. Add it once and we'll remind you before it's due." action={show ? null : "Add a record"} onClick={() => setShow(true)} /></div> : <div className="mt-3 grid gap-2">{rows.map((r) => { const ex = expiryState(r.expires_on); const look = KIND_LOOK[r.kind] || KIND_LOOK.note; const tone = ex?.tone === "bad" ? tokens.primary : ex?.tone === "warn" ? "#8A5A00" : tokens.green; return <div key={r.id} className="ppg-pass-row ppg-lift min-w-0" style={{ borderLeft: `4px solid ${look.color}` }}>
+      {loading ? <div style={{ fontFamily: font.body, color: tokens.muted }} className="mt-2">Loading…</div> : rows.length === 0 ? <div className="mt-3"><EmptyState icon="stethoscope" color="#0F766E" soft="#E6F4F1" title={`Add ${pet.name}'s rabies shot first`} text="Groomers, daycare and boarding ask for it first. Add it once and we'll remind you before it's due." action={show ? null : "Add a record"} onClick={() => setShow(true)} /></div> : <div className="mt-3 grid gap-2"><Presence>{rows.map((r) => { const ex = expiryState(r.expires_on); const look = KIND_LOOK[r.kind] || KIND_LOOK.note; const tone = ex?.tone === "bad" ? tokens.primary : ex?.tone === "warn" ? "#8A5A00" : tokens.green; return <Row key={r.id} className="ppg-pass-row ppg-lift min-w-0" style={{ borderLeft: `4px solid ${look.color}` }}>
         <span className="flex items-center justify-center rounded-xl flex-shrink-0" style={{ width: 42, height: 42, background: look.soft, color: look.color, fontSize: 19 }} aria-hidden="true">{look.emoji}</span>
         <div className="min-w-0">
           <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: tokens.muted }}>{(KIND.find(([k]) => k === r.kind)?.[1] || "Record").toUpperCase()}</div>
@@ -213,7 +214,7 @@ export function HealthPassport({ pet, userId, refreshKey = 0, bare = false, onRo
         <div className="ppg-pass-status">
           {ex ? <><div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: tone }}>{ex.word.toUpperCase()}</div><div className="ppg-pass-date" style={{ fontFamily: font.display, fontSize: 16, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>{ex.date}</div></> : <DueBadge>No date</DueBadge>}
         </div>
-      </div>; })}</div>}
+      </Row>; })}</Presence></div>}
       {bare && (rows.length > 0 || show) ? <button onClick={() => setShow((v) => !v)} className="ppg-btn ppg-btn-secondary mt-3" style={{ order: 4, alignSelf: "flex-start" }}>{show ? "Cancel" : "+ Add a record"}</button> : null}
       {rows.some((r) => (r.kind === "vaccine" || r.kind === "medication") && !r.verified_at) ? <VetVerifyAsk pet={pet} /> : null}
     </section>

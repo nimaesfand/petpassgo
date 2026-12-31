@@ -24,6 +24,24 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-30 (about 7:45pm PT): Built from the plan: trip date check, Send proof line, motion
+Practice copy only. Nothing pushed or deployed. Nima said go ahead after the plan above, including adding Framer Motion.
+
+**What changed**
+1. Records tab has a status line at the top: "All vaccines are current", "Due within 30 days: ...", or "N expired: ...", with the rabies date under it and a "Send proof" button that opens the Share sheet (every record is already ticked there). Per-record labels are unchanged and owner-typed dates still say "Not confirmed by a vet yet".
+2. Trip date check: if a vaccine runs out before a saved trip ends (return date, or travel date for one-way), a note appears under the status line: "DHPP expired Dec 1, 2026, before your return on Jan 28, 2027. Check with your vet before you go." Rabies is listed first. A date on the last day of the trip is not flagged. The wording never says approved or valid for entry. All date logic is in lib/recordStatus.js (17 checks pass). No email was added for this, so no new reminder kind or SQL.
+3. The same note is wired into the trip card in the profile component for owners. I could not get that card to show in the practice copy, so treat it as untested.
+4. Framer Motion 11 added (package.json and lockfile). It loads lazily and every helper (components/Motion.js) falls back to a plain element when "reduce motion" is on. Used for: the status line and trip notes easing in, vaccine rows easing in and folding away when removed, and a small spring on the photo-booth clerk's speech bubble. Tab panels already fade with CSS, so those are unchanged.
+5. Page weight: first load of /account went from 333 kB to 344 kB.
+
+**What to check**
+- /sandbox/pets?tab=vault, Records: status line, trip note, Send proof opens Share. Remove DHPP: the status turns green, the trip note goes away, the row folds away.
+- Open the photo booth (Change photo): the bubble springs in with each new line.
+- Turn on "reduce motion" in the device settings: everything still works, with no movement.
+- Not tested: the trip card note, a screen reader, a real device, the live app.
+
+Ready for testing.
+
 ### 2026-12-30 (about 7:15pm PT): Plan: trip date check, needs-attention strip, motion, breed portraits
 Plan only. Nothing here is built. No prices, Stripe, database change, merge, or frozen page (homepage, /service-dog-passport, /esa-passport, /pet-passport). Nima approves each part before it is built.
 

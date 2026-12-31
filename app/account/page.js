@@ -37,6 +37,7 @@ import PetCareCard from "../../components/PetCareCard";
 import PetDocumentsCard from "../../components/PetDocumentsCard";
 import PetLettersCard from "../../components/PetLettersCard";
 import ShareRecordsSheet, { RecentShares, WHO } from "../../components/ShareRecordsSheet";
+import RecordsStatus from "../../components/pets/RecordsStatus";
 import ComingUpCard, { LeaseRenewalCard } from "../../components/ComingUpCard";
 import PetNotices from "../../components/PetNotices";
 import VetConnectCard from "../../components/VetConnectCard";
@@ -384,6 +385,8 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
   const [shareKey, setShareKey] = useState(0);
   const [healthRows, setHealthRows] = useState([]);
   const [healthKey, setHealthKey] = useState(0);
+  const [petTrips, setPetTrips] = useState([]);
+  useEffect(() => { supabase.from("trips").select("id,destination,travel_date,return_date,pet_id").eq("pet_id", pet.id).then(({ data }) => setPetTrips(data || [])); }, [pet.id]);
   useEffect(() => { supabase.from("pet_health_records").select("kind,name,expires_on").eq("pet_id", pet.id).then(({ data }) => setHealthRows(data || [])); }, [pet.id, healthKey]);
   const card = cardFromPet(pet, healthRows);
   const rab = rabiesLine(card.rabiesExpires);
@@ -458,6 +461,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
               {rab?.text ? <div className="relative mt-1" style={{ fontFamily: font.body, fontSize: 15, color: "rgba(255,255,255,.86)" }}>{rab.text}</div> : null}
             </div>
             <div className="p-4 sm:p-5">
+              <RecordsStatus pet={pet} rows={healthRows} trips={petTrips} today={localISODate()} onShare={() => { setShareWho(""); setShareOpen(true); }} />
               <HealthPassport pet={pet} userId={userId} bare refreshKey={healthKey} onRows={setHealthRows} />
               <div className="mt-4"><VetRecordsRequest pet={pet} /></div>
             </div>

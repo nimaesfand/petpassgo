@@ -22,6 +22,7 @@ import { documentFileError } from "../lib/petDocuments";
 import { todayPT } from "../lib/travelDates";
 import { SignedImg, BUCKET, getSignedUrl, toStoragePath } from "../lib/storage";
 import { stockPhoto } from "../lib/stockPhoto";
+import { tripConflicts, conflictText } from "../lib/recordStatus";
 import { supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import {
@@ -165,6 +166,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const [tab, setTab] = useState("travel");
   const [docs, setDocs] = useState([]);
   const [trips, setTrips] = useState([]);
+  const [vaxRows, setVaxRows] = useState([]);
   const [steps, setSteps] = useState({});
   const [health, setHealth] = useState([]);
   const [healthKey, setHealthKey] = useState(0);
@@ -208,6 +210,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     if (!pet?.id) return;
     if (owner) {
       supabase.from("documents").select("*").eq("pet_id", pet.id).order("uploaded_at", { ascending: false }).then(({ data }) => setDocs(data || []));
+      supabase.from("pet_health_records").select("kind,name,expires_on").eq("pet_id", pet.id).then(({ data }) => setVaxRows(data || []));
       supabase.from("trips").select("id,origin,destination,airline,travel_date,return_date,paid,pet_id").eq("pet_id", pet.id).order("travel_date", { ascending: false }).then(async ({ data }) => {
         const rows = data || [];
         setTrips(rows);
@@ -438,6 +441,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
                       </div>
                       {route ? <div style={text}>{route}</div> : null}
                       {when ? <div style={text}>{when}</div> : null}
+                      {owner && !past ? tripConflicts(vaxRows, t, today).slice(0, 2).map((c) => <div key={c.name} role="note" style={{ ...text, color: "#8A5A00", fontWeight: 700 }}>{conflictText(c, t)}</div>) : null}
                       {paid && !past ? (
                         <div style={text}>{steps[t.id] ? `${steps[t.id]} checklist steps marked done.` : "Checklist is in the Travel Pass."}</div>
                       ) : null}

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { m, MotionScope } from "../Motion";
+import { useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import Icon from "../Icon";
 import { tokens, font } from "../../lib/theme";
@@ -117,6 +119,17 @@ function useTyped(text, speed = 34, delay = 900) {
   return text.slice(0, n);
 }
 
+// The bubble gives a small spring each time Bev says something new. Plain div if motion is reduced.
+function PopBubble({ k, className, style, children }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className} style={style}>{children}</div>;
+  return (
+    <MotionScope>
+      <m.div key={k} className={className} style={{ ...style, originX: 0, originY: 1 }} initial={{ scale: 0.96, y: 4 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 500, damping: 22 }}>{children}</m.div>
+    </MotionScope>
+  );
+}
+
 function Clerk({ text, mood }) {
   const first = useRef(true);
   const shown = useTyped(text, 34, first.current ? 1300 : 350);
@@ -125,7 +138,7 @@ function Clerk({ text, mood }) {
   return (
     <div className="flex items-end gap-3">
       <div className="flex-shrink-0 ppg-bev"><BevFace size={92} mood={mood} /></div>
-      <div className="ppg-bev-bubble relative flex-1 rounded-3xl rounded-bl-md px-4 py-3.5" style={{ background: "#FFFDF8", boxShadow: "0 10px 26px rgba(0,0,0,.22), 0 0 0 3px rgba(242,184,75,.55)" }}>
+      <PopBubble k={text} className="ppg-bev-bubble relative flex-1 rounded-3xl rounded-bl-md px-4 py-3.5" style={{ background: "#FFFDF8", boxShadow: "0 10px 26px rgba(0,0,0,.22), 0 0 0 3px rgba(242,184,75,.55)" }}>
         <div className="flex items-center gap-2 mb-1">
           <span style={{ fontFamily: font.display, fontWeight: 800, fontSize: 16, color: tokens.navy }}>Bev</span>
           <span className="rounded-full px-2 py-0.5" style={{ background: tokens.gold, color: tokens.navy, fontFamily: font.body, fontWeight: 800, fontSize: 10.5, letterSpacing: ".1em" }}>WINDOW 3</span>
@@ -134,7 +147,7 @@ function Clerk({ text, mood }) {
           <span className="sr-only">{text}</span>
           <span aria-hidden="true">{shown}{typing ? <span className="ppg-caret" /> : null}</span>
         </p>
-      </div>
+      </PopBubble>
     </div>
   );
 }
