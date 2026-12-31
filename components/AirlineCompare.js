@@ -15,14 +15,6 @@ const LOOK = {
 };
 const CARGO = { yes: "Cargo option for big pets", no: "Cabin only", restricted: "Cabin only for most pets" };
 
-// "$125 each way ($35 between Hawaiian Islands)" -> "$125 each way"; long notes -> a short line.
-function shortFee(f) {
-  let x = String(f || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/^(cabin pet fee|pet on board|in-cabin pet fee|international in-cabin pet fee|pet fare):\s*/i, "").trim();
-  if (!x) return "";
-  x = x.split(/\s*(?:,|;| — | - charged)\s*/)[0];
-  return x.length > 34 || !/\$|usd|cad/i.test(x) ? "Fee: confirm when booking" : x;
-}
-
 function city(label) { return findAirport(label)?.city || String(label || "").split(",")[0]; }
 
 const SEARCH_NAMES = ["Alaska Airlines", "American Airlines", "Delta", "United", "Southwest", "JetBlue", "Hawaiian Airlines", "Frontier", "Spirit", "Allegiant", "Sun Country"];
@@ -69,7 +61,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const minWait = new Promise((r) => setTimeout(r, reduce ? 300 : 2000));
     const load = fetch("/api/compare-airlines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers) })
-      .then((r) => r.json()).then((j) => { if (alive) { setList(Array.isArray(j.airlines) ? j.airlines : []); setMeta({ checkedAt: j.checkedAt, rules: j.rulesChecked }); } })
+      .then((r) => r.json()).then((j) => { if (alive) { setList(Array.isArray(j.airlines) ? j.airlines : []); setMeta({ checkedAt: j.checkedAt, rules: j.rulesChecked, order: j.order }); } })
       .catch(() => { if (alive) setList([]); });
     Promise.all([minWait, load]).then(() => { if (alive) setShown(true); });
     return () => { alive = false; };
@@ -85,7 +77,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
   return (
     <div>
       <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.45 }}>
-        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow. Easiest and cheapest at the top. Not every airline flies this route, so check flights too. Pick one to get your checklist.
+        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow.{meta.order ? ` ${meta.order}` : ""} Not every airline flies this route, so check flights too. Pick one to get your checklist.
       </p>
       {meta.checkedAt ? <p className="mb-3 -mt-1 flex items-center gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.green, fontWeight: 700 }}><span aria-hidden="true">●</span>Rules checked against each airline&apos;s own pages, most recently {new Date(`${String(meta.checkedAt).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p> : null}
       <div className="flex flex-col gap-2">
@@ -101,7 +93,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink }}>
                 {blocked ? <span>{a.title}</span> : <>
-                  {a.fee ? <span><b>{shortFee(a.fee)}</b></span> : null}
+                  {a.fee ? <span><b>{a.feeState === "unknown" ? "Fee: confirm when booking" : a.fee}</b></span> : null}
                   {a.carrier ? <span style={{ color: tokens.muted }}>{a.carrier}</span> : null}
                   {a.cargo && pet !== "service dog" ? <span style={{ color: tokens.muted }}>{CARGO[a.cargo]}</span> : null}
                   {!a.fee && !a.carrier && a.key === "check" ? <span style={{ color: tokens.muted }}>{a.title}</span> : null}

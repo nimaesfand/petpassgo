@@ -9,6 +9,7 @@ import { tripVerdict, tripFacts } from "../lib/verdict";
 import { matchesDestination } from "../lib/passCards";
 import TripFitCard from "./TripFitCard";
 import { tripFitWarnings } from "../lib/tripFit";
+import { dotFormOnlyTrip } from "../lib/serviceTrip";
 
 // The free answer on the last question before payment: one verdict, the fee
 // and carrier, and the step names for this exact trip. The step count comes
@@ -52,8 +53,9 @@ export default function RequirementsPreview({ answers, onVerdict }) {
   }, [answers.airline, answers.second_airline, answers.connecting, answers.stop, answers.animal, answers.role, answers.esa, answers.origin, answers.destination, answers.pet_travel, answers.second_mode, answers.pet_count]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = rows && plan;
-  // Step names appear one by one so the plan visibly builds for this trip.
-  const peek = plan?.easy ? 12 : PEEK;
+  const dotOnly = dotFormOnlyTrip(answers); // the same answer the button below uses
+  // Step names appear one by one so the plan visibly builds for this trip. All of them when no Travel Pass is needed.
+  const peek = plan?.easy || dotOnly ? 12 : PEEK;
   const peekLen = ready ? Math.min(plan.steps.length, peek) : 0;
   useEffect(() => {
     if (!ready || shown >= peekLen) return;
@@ -67,12 +69,13 @@ export default function RequirementsPreview({ answers, onVerdict }) {
   const airline = answers.connecting && answers.second_airline && answers.second_airline !== answers.airline ? `${first} + ${answers.second_airline}` : first;
   const petWord = answers.role === "Service animal" ? "your service dog" : `your ${pet}`;
 
-  const verdict = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy }) : null;
+  const verdict = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly }) : null;
   const vKey = verdict?.key || null;
   const easy = !!verdict?.easy;
   useEffect(() => { onVerdict?.(vKey, easy); }, [vKey, easy]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocked = vKey === "no";
   const facts = ready ? tripFacts(rows, answers) : null;
+  const inside = dotOnly ? "Check with the airline" : easy ? "In your checklist" : "In your pass";
   const count = plan?.count;
   const more = ready ? Math.max(count || 0, plan.steps.length) - Math.min(plan.steps.length, peek) : 0;
 
@@ -104,9 +107,9 @@ export default function RequirementsPreview({ answers, onVerdict }) {
           <div className="px-5 pt-4 pb-5">
             <div className="grid grid-cols-2 gap-2 mb-4">
               {[
-                ["Pet fee", facts?.fee || "In your pass"],
-                ["Steps", Number.isFinite(count) ? String(count) : "In your pass"],
-                ["Carrier", facts?.carrier || "In your pass"],
+                ["Pet fee", (facts?.feeState === "known" ? facts.fee : facts?.feeLabel) || inside],
+                ["Steps", Number.isFinite(count) ? String(count) : inside],
+                ["Carrier", facts?.carrier || inside],
               ].map(([k, v]) => (
                 <div key={k} className={`rounded-xl px-2.5 py-2.5 min-w-0${k === "Carrier" ? " col-span-2" : ""}`} style={{ background: tokens.sky }}>
                   <div style={{ fontFamily: font.body, fontSize: 11, fontWeight: 800, letterSpacing: ".06em", color: tokens.muted }}>{k.toUpperCase()}</div>
@@ -123,12 +126,13 @@ export default function RequirementsPreview({ answers, onVerdict }) {
                     <li key={name} className="flex items-center gap-3 rounded-lg px-3 py-2.5 ppg-rise" style={{ background: tokens.sky }}>
                       <span className="shrink-0 rounded-full flex items-center justify-center" style={{ width: 24, height: 24, background: "#fff", border: `2px solid ${i === 0 ? tokens.primary : tokens.line}`, fontFamily: font.body, fontSize: 12, fontWeight: 800, color: tokens.navy }}>{i + 1}</span>
                       <span className="flex-1 min-w-0" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>{name}</span>
-                      <span aria-label={easy ? "Details in your checklist" : "Details in your Travel Pass"} style={{ color: tokens.muted }}><Icon name="lock" size={15} /></span>
+                      {/* On a trip Pet Vault covers, only the DOT form waits behind it. Nothing for sale opens the other steps, so they carry no lock. */}
+                      {!dotOnly || /\bDOT\b/i.test(name) ? <span role="img" aria-label={dotOnly ? "Comes with Pet Vault" : easy ? "Details in your checklist" : "Details in your Travel Pass"} style={{ color: tokens.muted }}><Icon name="lock" size={15} /></span> : null}
                     </li>
                   ))}
                 </ul>
                 <p style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted, lineHeight: 1.45 }} className="mt-3">
-                  {more > 0 ? `+ ${more} more. ` : ""}{easy ? "Your checklist shows exactly how to do each one, with the airline's official page." : "Your Travel Pass shows how to do each one, when it's due, and the official source."}
+                  {more > 0 ? `+ ${more} more. ` : ""}{dotOnly ? "Pet Vault fills in the DOT form. Check the other steps before you fly." : easy ? "Your checklist shows exactly how to do each one, with the airline's official page." : "Your Travel Pass shows how to do each one, when it's due, and the official source."}
                 </p>
               </>
             ) : null}

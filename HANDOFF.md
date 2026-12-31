@@ -24,6 +24,16 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2026-12-31 (afternoon): trip check fee and wording fix, a small update for the live site (local, waiting for Nima's decision)
+F-7 candidate 7 `3007873` went live at 2:00 p.m. Pacific as `dpl_583vpk4Cqcsn1BUKXv5rKv1EHRob`. Nima checked the site in Safari on his iPhone and found two places where the trip check disagrees with itself. This branch starts from the live commit and has nothing from the Vault branch.
+- **Airline fee.** The server already said "No charge" for a service dog, but the comparison threw away any fee without a dollar sign and showed "Fee: confirm when booking". Both screens now use one reading (`lib/petFee.js`): no fee, a known amount, or not known. The no-fee answer is for U.S. airlines, which is what our Department of Transportation source covers. Air Canada used to say "No charge" too; it now says to confirm.
+- **Order line.** "Easiest and cheapest at the top" was printed whatever the list showed. It now says only what the list shows, such as "Lowest fee first.", or nothing when the airlines are equal. A phone number in a fee note is no longer read as a price.
+- **Pet Vault or Travel Pass.** On a service-dog trip Pet Vault covers, the notice, step list and button now all name Pet Vault, from one rule (`lib/serviceTrip.js`). The rule itself didn't change. All step names show, and only the DOT form keeps its lock, because nothing we sell opens the other steps on these trips. Hawaii, trips abroad and airline changes still say Travel Pass.
+- **Button.** The words on the DOT form button ran past its edge on a phone.
+- **Not changed:** prices, checkout, access, database. **Open question:** Pet Vault gives these trips the DOT form but not the step-by-step instructions, because the server unlocks a checklist only for ordinary pets.
+- **What to check once live:** Dog, service dog, not booked, Los Angeles to New York, one way, any date. Every airline says "No airline pet fee". Pick United: same fee, "This trip doesn't need a Travel Pass", Pet Vault button. Then Honolulu instead of New York: Travel Pass. Don't pay.
+Ready for review. Publication needs Nima's separate decision.
+
 ### 2026-12-31 (next actions after Post-004): F-7 founding offer, publication candidate 7 (local, independent of the Vault branch)
 Candidate 6 `ec265c2` plus one change: `package.json` now names Node **22.x**, the version it was tested on, so the host can't pick a different one. No page, price, deadline or package version changed.
 - **Corrections to the candidate 6 entry below.** The page-by-page comparison was with the local `main` code, using made-up services, not with the website itself. In the deadline check an already-open public page changed about 0.4 seconds after the simulated close; that is what was seen, not a promise. The dashboard was opened after the close in that check.

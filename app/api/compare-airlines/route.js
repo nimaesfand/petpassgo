@@ -7,6 +7,7 @@ import { rulesRole } from "../../../lib/segments";
 import { planFromRows, isEasyTrip } from "../../../lib/easyTrip";
 import { tripVerdict, tripFacts } from "../../../lib/verdict";
 import { tripFitWarnings, holdInfo } from "../../../lib/tripFit";
+import { sortAirlines, orderNote } from "../../../lib/petFee";
 
 export const dynamic = "force-dynamic";
 
@@ -59,12 +60,10 @@ export async function POST(req) {
     const shown = rows.filter((r) => matchesDestination(r, trip));
     const v = tripVerdict({ rows: shown, trip: { ...trip, petName: "your pet" }, fitWarnings: tripFitWarnings(trip), stepCount: plan.open.length, easy });
     const facts = tripFacts(shown, { ...trip, airline: name });
-    return { name, key: v.key, title: v.title, easy, steps: plan.open.length, fee: facts.fee, carrier: facts.carrier, cargo: holdInfo(name)?.state || null };
+    return { name, key: v.key, title: v.title, easy, steps: plan.open.length, fee: facts.feeLabel, feeState: facts.feeState, feeUsd: facts.feeUsd, carrier: facts.carrier, cargo: holdInfo(name)?.state || null };
   });
-  const rank = (x) => (x.key === "no" ? 4 : x.key === "check" ? 3 : x.easy ? 0 : x.key === "go" ? 1 : 2);
-  const price = (x) => { const m = String(x.fee || "").match(/(\d+(?:\.\d+)?)/); return m ? Number(m[1]) : 9999; };
-  out.sort((x, y) => rank(x) - rank(y) || price(x) - price(y) || (x.steps || 99) - (y.steps || 99) || x.name.localeCompare(y.name));
+  const airlines = sortAirlines(out);
   // The most recent date we checked any of these rules against the airlines' own pages.
   const checkedAt = all.map((r) => r.verified_at).filter(Boolean).sort().pop() || null;
-  return NextResponse.json({ airlines: out, domestic, checkedAt, rulesChecked: all.length }, { headers: { "Cache-Control": "private, max-age=120" } });
+  return NextResponse.json({ airlines, order: orderNote(airlines), domestic, checkedAt, rulesChecked: all.length }, { headers: { "Cache-Control": "private, max-age=120" } });
 }
