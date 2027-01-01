@@ -13,7 +13,7 @@ export default function VerdictCard({ verdict, compact = false }) {
         <Icon name={v.icon} size={compact ? 20 : 24} />
       </span>
       <div className="min-w-0">
-        <span className="inline-block rounded-full px-2.5 py-0.5 mb-1" style={{ background: v.color, color: "#fff", fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase" }}>{v.label}</span>
+        <span className="inline-block rounded-full px-2.5 py-0.5 mb-1" style={{ background: v.color, color: "#fff", fontFamily: font.body, fontSize: 12, fontWeight: 800, letterSpacing: ".06em", textTransform: "uppercase" }}>{verdict.label || v.label}</span>
         <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: compact ? 19 : 22, color: tokens.navy, lineHeight: 1.2 }}>{verdict.title}</div>
         {verdict.text ? <div className="mt-1" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>{verdict.text}</div> : null}
       </div>

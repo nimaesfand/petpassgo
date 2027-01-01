@@ -29,7 +29,8 @@ function cityOf(label) {
 
 const PEEK = 4;
 
-export default function RequirementsPreview({ answers, onVerdict }) {
+// held: a hold the server gave later, when the trip was saved or bought. It is shown here, in place of any "can fly" answer.
+export default function RequirementsPreview({ answers, onVerdict, held: heldLater = null }) {
   const [rows, setRows] = useState(null);
   const [plan, setPlan] = useState(null);
   const [shown, setShown] = useState(0);
@@ -47,10 +48,10 @@ export default function RequirementsPreview({ answers, onVerdict }) {
       });
     fetch("/api/trip-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers) })
       .then((r) => r.json())
-      .then((d) => { if (alive) setPlan({ count: Number(d?.count) || 0, steps: Array.isArray(d?.steps) ? d.steps : [], easy: d?.easy === true }); })
+      .then((d) => { if (alive) setPlan({ count: Number(d?.count) || 0, steps: Array.isArray(d?.steps) ? d.steps : [], easy: d?.easy === true, held: d?.held?.message ? d.held : null }); })
       .catch(() => { if (alive) setPlan({ count: null, steps: [], easy: false }); });
     return () => { alive = false; };
-  }, [answers.airline, answers.second_airline, answers.connecting, answers.stop, answers.animal, answers.role, answers.esa, answers.origin, answers.destination, answers.pet_travel, answers.second_mode, answers.pet_count]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [answers.airline, answers.second_airline, answers.connecting, answers.stop, answers.animal, answers.role, answers.esa, answers.origin, answers.destination, answers.pet_travel, answers.second_mode, answers.pet_count, answers.date, answers.round_trip, answers.return_date]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = rows && plan;
   const dotOnly = dotFormOnlyTrip(answers); // the same answer the button below uses
@@ -69,13 +70,18 @@ export default function RequirementsPreview({ answers, onVerdict }) {
   const airline = answers.connecting && answers.second_airline && answers.second_airline !== answers.airline ? `${first} + ${answers.second_airline}` : first;
   const petWord = answers.role === "Service animal" ? "your service dog" : `your ${pet}`;
 
-  const verdict = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly }) : null;
+  const held = ready ? plan.held || heldLater : null;
+  const checked = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly }) : null;
+  // While the server holds the trip, that is the answer: never a green "can fly" above a trip we can't stand behind. An airline's own
+  // "not allowed" is firmer than a hold and stays. A service dog's mainland trip keeps its own answer: nothing is sold or opened for that trip, only the DOT form in Pet Vault.
+  const onHold = !!held && checked?.key !== "no" && !dotOnly;
+  const verdict = onHold ? { key: "check", label: "Needs a check", title: "We can't confirm this trip yet", text: held.message } : checked;
   const vKey = verdict?.key || null;
   const easy = !!verdict?.easy;
-  useEffect(() => { onVerdict?.(vKey, easy); }, [vKey, easy]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onVerdict?.(vKey, easy, onHold ? held : null); }, [vKey, easy, onHold, held?.message]); // eslint-disable-line react-hooks/exhaustive-deps
   const blocked = vKey === "no";
   const facts = ready ? tripFacts(rows, answers) : null;
-  const inside = dotOnly ? "Check with the airline" : easy ? "In your checklist" : "In your pass";
+  const inside = dotOnly || onHold ? "Check with the airline" : easy ? "In your checklist" : "In your pass";
   const count = plan?.count;
   const more = ready ? Math.max(count || 0, plan.steps.length) - Math.min(plan.steps.length, peek) : 0;
 
@@ -87,7 +93,7 @@ export default function RequirementsPreview({ answers, onVerdict }) {
           <div className="h-4 w-full rounded-lg ppg-shimmer" />
           <div className="h-4 w-5/6 rounded-lg ppg-shimmer" />
         </div>
-      ) : <VerdictCard verdict={verdict} />}
+      ) : <div data-testid={onHold ? "trip-held" : undefined}><VerdictCard verdict={verdict} /></div>}
       <TripFitCard answers={answers} />
 
       {ready && !blocked && rows.length > 0 ? (
@@ -127,12 +133,12 @@ export default function RequirementsPreview({ answers, onVerdict }) {
                       <span className="shrink-0 rounded-full flex items-center justify-center" style={{ width: 24, height: 24, background: "#fff", border: `2px solid ${i === 0 ? tokens.primary : tokens.line}`, fontFamily: font.body, fontSize: 12, fontWeight: 800, color: tokens.navy }}>{i + 1}</span>
                       <span className="flex-1 min-w-0" style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy }}>{name}</span>
                       {/* On a trip Pet Vault covers, only the DOT form waits behind it. Nothing for sale opens the other steps, so they carry no lock. */}
-                      {!dotOnly || /\bDOT\b/i.test(name) ? <span role="img" aria-label={dotOnly ? "Comes with Pet Vault" : easy ? "Details in your checklist" : "Details in your Travel Pass"} style={{ color: tokens.muted }}><Icon name="lock" size={15} /></span> : null}
+                      {!dotOnly || /\bDOT\b/i.test(name) ? <span role="img" aria-label={dotOnly ? "Comes with Pet Vault" : onHold ? "Not open yet" : easy ? "Details in your checklist" : "Details in your Travel Pass"} style={{ color: tokens.muted }}><Icon name="lock" size={15} /></span> : null}
                     </li>
                   ))}
                 </ul>
                 <p style={{ fontFamily: font.body, fontSize: 14, color: tokens.muted, lineHeight: 1.45 }} className="mt-3">
-                  {more > 0 ? `+ ${more} more. ` : ""}{dotOnly ? "Pet Vault fills in the DOT form. Check the other steps before you fly." : easy ? "Your checklist shows exactly how to do each one, with the airline's official page." : "Your Travel Pass shows how to do each one, when it's due, and the official source."}
+                  {more > 0 ? `+ ${more} more. ` : ""}{dotOnly ? "Pet Vault fills in the DOT form. Check the other steps before you fly." : onHold ? "These steps open once we can check every flight." : easy ? "Your checklist shows exactly how to do each one, with the airline's official page." : "Your Travel Pass shows how to do each one, when it's due, and the official source."}
                 </p>
               </>
             ) : null}

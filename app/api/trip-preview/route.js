@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "../../../lib/serverEmail";
 import { rulesRole, segmentsToStore } from "../../../lib/segments";
+import { liveTripHold } from "../../../lib/liveTripCheck";
+import { cleanTrip } from "../../../lib/guestCheckout";
+import { checkoutKeyFromAnswers } from "../../../lib/checkoutKey";
 import { loadTripPlan, isEasyTrip } from "../../../lib/easyTrip";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +22,12 @@ export async function POST(req) {
   };
   if (!answers.airline || /not sure/i.test(answers.airline) || !answers.origin || !answers.destination) return NextResponse.json({ count: 0, steps: [] });
   const trip = { ...answers, role: rulesRole(answers.role, answers.esa), animal_type: answers.animal, travel_date: answers.date, segments: segmentsToStore(answers) };
+  // The same answer checkout will give, shown before anyone is offered anything. Checkout decides again from the saved trip.
+  const clean = cleanTrip(a), hold = clean ? await liveTripHold(serviceClient(), clean, checkoutKeyFromAnswers(a)) : null;
+  const held = hold && !hold.included ? { reason: hold.reason, message: hold.message } : null;
   const plan = await loadTripPlan(serviceClient(), trip);
-  if (!plan) return NextResponse.json({ count: 0, steps: [] });
+  if (!plan) return NextResponse.json({ count: 0, steps: [], held });
   const open = plan.open;
   const names = [...new Set(open.map((c) => c.shortTitle).filter(Boolean))];
-  return NextResponse.json({ count: open.length, steps: names.slice(0, 12), dot: open.some((c) => c.dot), easy: isEasyTrip(trip, plan) }, { headers: { "Cache-Control": "private, max-age=60" } });
+  return NextResponse.json({ count: open.length, steps: names.slice(0, 12), dot: open.some((c) => c.dot), easy: !held && isEasyTrip(trip, plan), held }, { headers: { "Cache-Control": "private, max-age=60" } });
 }

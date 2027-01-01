@@ -4,6 +4,8 @@ import { cleanTrip, userIdByEmail } from "@/lib/guestCheckout";
 import { routeAllowed } from "@/lib/airports";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
+import { liveTripHold } from "@/lib/liveTripCheck";
+import { checkoutKeyFromAnswers } from "@/lib/checkoutKey";
 import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +58,9 @@ async function handle(req) {
   // Already has an account? Log in instead (members get the member price; no second membership).
   const uid = await userIdByEmail(sb, email);
   if (uid) return NextResponse.json({ action: "login", member: await isMember(sb, uid) });
+
+  const held = trip ? await liveTripHold(sb, trip, checkoutKeyFromAnswers(body.trip)) : null;
+  if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
 
   const { data: row, error } = await sb.from("guest_checkouts").insert({ plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true }).select("id").single();
   if (error) throw error;
