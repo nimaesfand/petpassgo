@@ -1062,7 +1062,7 @@ function CurrentFlightTab({ userId }) {
       </div>
       {roster.upcoming.length + roster.past.length > 1 ? <TripList title="Upcoming" rows={roster.upcoming} total={roster.upTotal} onMore={() => setLimits((n) => ({ ...n, up: n.up + TRIP_PAGE }))} /> : null}
       <TripList title="Past" rows={roster.past} total={roster.pastTotal} onMore={() => setLimits((n) => ({ ...n, past: n.past + TRIP_PAGE }))} />
-      {roster.petsFailed && trip && !trip.pet_id ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your pets, so you can&apos;t choose one for this trip right now. <button type="button" onClick={() => setAgain((n) => n + 1)} style={{ fontFamily: font.body, fontSize: 16, fontWeight: 800, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Try again</button></p> : null}
+      {roster.petsFailed && trip && !trip.pet_id ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your pets, so you can&apos;t choose one for this trip right now. <button type="button" onClick={() => setAgain((n) => n + 1)} style={{ fontFamily: font.body, fontSize: 16, fontWeight: 800, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Try again</button></p> : null}
       {detail}
     </div>
   );
@@ -1102,7 +1102,7 @@ function BillingTab({ userId, email }) {
         <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mt-3">Receipts open in Stripe.</p>
       </div>
       <div className="pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
-      {unread ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" ? <>
+      {unread ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and Pet Vault opens again. Your pets and records are safe.</p>
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-primary">Update my card</button>
           <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">You can also cancel there, so no more payments are tried.</p>
