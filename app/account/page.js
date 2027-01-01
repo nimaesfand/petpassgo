@@ -905,6 +905,7 @@ function CurrentFlightTab({ userId }) {
   const [loading, setLoading] = useState(true);
   const [isMember, setIsMember] = useState(false);
   const [petNote, setPetNote] = useState(null);
+  const [again, setAgain] = useState(0);
   const petForTrip = useTripPet(trip);
   const { choices: petChoices, excluded: petExcluded } = tripPetChoices(roster.pets, trip, roster.petsFailed ? "failed" : "ok");
   // The server checks that the trip and the pet are this owner's, that the pet matches the trip, and that nobody chose another pet
@@ -936,7 +937,7 @@ function CurrentFlightTab({ userId }) {
       setLoading(false);
     })();
     return () => { cancel = true; };
-  }, [limits.up, limits.past]);
+  }, [limits.up, limits.past, again]);
 
   useEffect(() => {
     if (!trip?.id) { setResults([]); setStatusMap({}); return; }
@@ -996,7 +997,7 @@ function CurrentFlightTab({ userId }) {
     return <div style={{ fontFamily: font.body, opacity: 0.6, fontSize: 15.5 }}>Loading your trip…</div>;
   }
 
-  const petName = (row) => roster.pets.find((pet) => pet.id === row.pet_id)?.name || "No pet linked yet";
+  const petName = (row) => roster.pets.find((pet) => pet.id === row.pet_id)?.name || (row.pet_id ? (roster.petsFailed ? "Pet linked" : "Pet") : "No pet linked yet");
   const openTrip = (row) => setTrip(row);
   function TripList({ title, rows, total, onMore }) {
     if (!rows.length && total === 0) return null;
@@ -1061,6 +1062,7 @@ function CurrentFlightTab({ userId }) {
       </div>
       {roster.upcoming.length + roster.past.length > 1 ? <TripList title="Upcoming" rows={roster.upcoming} total={roster.upTotal} onMore={() => setLimits((n) => ({ ...n, up: n.up + TRIP_PAGE }))} /> : null}
       <TripList title="Past" rows={roster.past} total={roster.pastTotal} onMore={() => setLimits((n) => ({ ...n, past: n.past + TRIP_PAGE }))} />
+      {roster.petsFailed && trip && !trip.pet_id ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your pets, so you can&apos;t choose one for this trip right now. <button type="button" onClick={() => setAgain((n) => n + 1)} style={{ fontFamily: font.body, fontSize: 16, fontWeight: 800, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Try again</button></p> : null}
       {detail}
     </div>
   );
