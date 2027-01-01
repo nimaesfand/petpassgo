@@ -88,7 +88,7 @@ export async function GET(req) {
   for (const v of open || []) {
     const expired = v.expires_at < nowIso;
     if (!expired && !v.reminded_at && Date.now() - new Date(v.created_at).getTime() > 3 * 864e5) {
-      const { data: pet } = await sb.from("pets").select("name,animal_type,breed,role,passport_no,photo_url,handler_name").eq("id", v.pet_id).maybeSingle();
+      const { data: pet } = await sb.from("pets").select("name,animal_type,breed,role,passport_no,photo_url,handler_name").eq("id", v.pet_id).eq("user_id", v.user_id).maybeSingle();
       if (!pet) continue;
       const token = newToken();
       const { error: upErr } = await sb.from("vet_verifications").update({ token_hash: hashToken(token), reminded_at: nowIso }).eq("id", v.id).is("reminded_at", null);
@@ -173,7 +173,7 @@ async function letterReminders(sb, today, in30, optedOut) {
     const { data: u } = await sb.auth.admin.getUserById(l.user_id);
     const to = u?.user?.email;
     if (!to) continue;
-    const { data: pet } = await sb.from("pets").select("name").eq("id", l.pet_id).maybeSingle();
+    const { data: pet } = await sb.from("pets").select("name").eq("id", l.pet_id).eq("user_id", l.user_id).maybeSingle();
     const what = l.kind === "esa_housing" ? "housing letter" : l.kind === "service_travel" ? "travel letter" : "housing letter";
     const r = await sendResendEmail({
       to,
@@ -205,7 +205,7 @@ async function lifeReminders(sb, today, addDays) {
   const petsById = new Map();
   const petOf = async (id) => {
     if (!petsById.has(id)) {
-      const { data } = await sb.from("pets").select("id,name,breed,animal_type,role,passport_no").eq("id", id).maybeSingle();
+      const { data } = await sb.from("pets").select("id,user_id,name,breed,animal_type,role,passport_no").eq("id", id).maybeSingle();
       petsById.set(id, data);
     }
     return petsById.get(id);
@@ -217,11 +217,12 @@ async function lifeReminders(sb, today, addDays) {
   const { data: recs } = await sb.from("pet_health_records").select("id,user_id,pet_id,kind,name,expires_on").in("kind", ["vaccine", "medication"]).is("reminder_sent_at", null).gte("expires_on", today).lte("expires_on", in30);
   for (const r of recs || []) {
     if (await optedOutUser(r.user_id)) continue;
+    const pet = await petOf(r.pet_id);
+    if (!pet || pet.user_id !== r.user_id) continue; // never another person's pet by name
     const { data: claimed } = await sb.from("pet_health_records").update({ reminder_sent_at: new Date().toISOString() }).eq("id", r.id).is("reminder_sent_at", null).select("id");
     if (!claimed?.length) continue;
     const to = await ownerEmail(r.user_id);
-    const pet = await petOf(r.pet_id);
-    if (!to || !pet) continue;
+    if (!to) continue;
     const res = await sendResendEmail({
       to, kind: "vaccine_reminder",
       subject: `${pet.name}'s ${r.name} is due ${fmt(r.expires_on)}`,
@@ -261,7 +262,7 @@ async function lifeReminders(sb, today, addDays) {
     if (!claimed?.length) continue;
     const to = await ownerEmail(p.user_id);
     if (!to) continue;
-    const { data: letter } = await sb.from("pet_letters").select("expires_on,provider_name").eq("pet_id", p.id).order("expires_on", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+    const { data: letter } = await sb.from("pet_letters").select("expires_on,provider_name").eq("pet_id", p.id).eq("user_id", p.user_id).order("expires_on", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
     const letterLine = letter?.expires_on ? ` Your housing letter is valid until ${fmt(letter.expires_on)}.` : "";
     const res = await sendResendEmail({
       to, kind: "lease_reminder",

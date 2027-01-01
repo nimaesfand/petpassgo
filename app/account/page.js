@@ -48,7 +48,7 @@ import { KEEP_TOKEN_KEY } from "../../lib/passportDraft";
 import MarketingOptIn from "../../components/MarketingOptIn";
 import MarketingSettings from "../../components/MarketingSettings";
 import { buildPassCards, dueChip, groupCards, matchesDestination, passProgress } from "../../lib/passCards";
-import { pickTripPet } from "../../lib/tripPet";
+import { tripPetChoices } from "../../lib/tripPet";
 import { todayPT } from "../../lib/travelDates";
 import { fmtTripDate } from "../../lib/tripAccess";
 import { BUCKET, SignedImg, getSignedUrl, toStoragePath } from "../../lib/storage";
@@ -172,7 +172,6 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     trained: pet.trained == null ? "" : pet.trained ? "yes" : "no",
   });
   const [savingEdit, setSavingEdit] = useState(false);
-  const [deleting, setDeleting] = useState(false);
 
   async function handleSaveEdit(e) {
     e.preventDefault();
@@ -200,13 +199,6 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
       .eq("id", pet.id);
     setSavingEdit(false);
     setShowEditForm(false);
-    onPhotoUpdated();
-  }
-
-  async function handleDeletePet() {
-    if (!window.confirm(`Remove ${pet.name}'s profile? This can't be undone.`)) return;
-    setDeleting(true);
-    await supabase.from("pets").delete().eq("id", pet.id);
     onPhotoUpdated();
   }
 
@@ -892,16 +884,16 @@ async function loadTripRoster(upLimit, pastLimit) {
   const [up, past, pets] = await Promise.all([
     supabase.from("trips").select("*", { count: "exact" }).or(`travel_date.is.null,travel_date.gte.${today},return_date.gte.${today}`).order("travel_date", { ascending: true, nullsFirst: true }).range(0, upLimit - 1),
     supabase.from("trips").select("*", { count: "exact" }).lt("travel_date", today).or(`return_date.is.null,return_date.lt.${today}`).order("travel_date", { ascending: false }).range(0, pastLimit - 1),
-    supabase.from("pets").select("id,name,animal_type"),
+    supabase.from("pets").select("id,name,animal_type,role"),
   ]);
   if (up.error || past.error) {
     const all = await supabase.from("trips").select("*").order("travel_date", { ascending: true }).limit(upLimit + pastLimit);
     const rows = all.data || [];
     const upcoming = rows.filter((trip) => !tripIsPast(trip));
     const pastRows = rows.filter(tripIsPast).sort((a, b) => String(b.travel_date || "").localeCompare(String(a.travel_date || "")));
-    return { upcoming: upcoming.slice(0, upLimit), past: pastRows.slice(0, pastLimit), upTotal: upcoming.length, pastTotal: pastRows.length, pets: pets.data || [] };
+    return { upcoming: upcoming.slice(0, upLimit), past: pastRows.slice(0, pastLimit), upTotal: upcoming.length, pastTotal: pastRows.length, pets: pets.data || [], petsFailed: !!pets.error };
   }
-  return { upcoming: up.data || [], past: past.data || [], upTotal: up.count || 0, pastTotal: past.count || 0, pets: pets.data || [] };
+  return { upcoming: up.data || [], past: past.data || [], upTotal: up.count || 0, pastTotal: past.count || 0, pets: pets.data || [], petsFailed: !!pets.error };
 }
 
 function CurrentFlightTab({ userId }) {
@@ -912,19 +904,25 @@ function CurrentFlightTab({ userId }) {
   const [statusMap, setStatusMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [isMember, setIsMember] = useState(false);
-  const [petChoices, setPetChoices] = useState([]);
+  const [petNote, setPetNote] = useState(null);
   const petForTrip = useTripPet(trip);
-  useEffect(() => {
-    if (!trip?.id || trip.pet_id) { setPetChoices([]); return; }
-    supabase.from("pets").select("id,name,animal_type").then(async ({ data }) => {
-      const pets = data || [];
-      const pick = pickTripPet(pets, trip);
-      if (pick) {
-        const { error } = await supabase.from("trips").update({ pet_id: pick.id }).eq("id", trip.id);
-        if (!error) setTrip((t) => (t ? { ...t, pet_id: pick.id } : t));
-      } else setPetChoices(pets);
-    });
-  }, [trip?.id, trip?.pet_id]);
+  const { choices: petChoices, excluded: petExcluded } = tripPetChoices(roster.pets, trip, roster.petsFailed ? "failed" : "ok");
+  // The server checks that the trip and the pet are this owner's, that the pet matches the trip, and that nobody chose another pet
+  // after this screen was opened. A newer choice made elsewhere is kept and shown.
+  async function pickPet(petId) {
+    const tripId = trip.id;
+    const { data: s } = await supabase.auth.getSession();
+    const r = await fetch("/api/trips/link-pet", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ trip_id: tripId, pet_id: petId, expected_pet_id: trip.pet_id || null }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    const ok = !!(r?.ok && j.ok), now = ok ? petId : j.reason === "changed" ? j.pet_id : null;
+    if (now) {
+      const put = (row) => (row && row.id === tripId ? { ...row, pet_id: now } : row);
+      setTrip((t) => put(t));
+      setRoster((x) => ({ ...x, upcoming: x.upcoming.map(put), past: x.past.map(put) }));
+      setPetNote(ok ? null : { tripId, text: j.error });
+    }
+    return { ok, message: j.error || "" };
+  }
   useEffect(() => { supabase.rpc("my_membership").then(({ data }) => setIsMember(!!data)); }, []);
 
   useEffect(() => {
@@ -1040,17 +1038,9 @@ function CurrentFlightTab({ userId }) {
       trip={trip}
       pet={petForTrip}
       petChoices={petChoices}
-      onPickPet={async (id) => {
-        const { error } = await supabase.from("trips").update({ pet_id: id }).eq("id", trip.id);
-        if (!error) {
-          setTrip((t) => ({ ...t, pet_id: id }));
-          setRoster((r) => ({
-            ...r,
-            upcoming: r.upcoming.map((row) => row.id === trip.id ? { ...row, pet_id: id } : row),
-            past: r.past.map((row) => row.id === trip.id ? { ...row, pet_id: id } : row),
-          }));
-        }
-      }}
+      petExcluded={petExcluded}
+      petNote={petNote?.tripId === trip.id ? petNote.text : ""}
+      onPickPet={pickPet}
       onSetRolePet={async () => {
         await supabase.from("trips").update({ role: "Pet", service_kind: null }).eq("id", trip.id);
         setTrip((t) => ({ ...t, role: "Pet", service_kind: null }));

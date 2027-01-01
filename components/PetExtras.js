@@ -13,12 +13,6 @@ const btn = { fontFamily: font.body, fontWeight: 700, fontSize: 14.5, borderRadi
 const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens.line}`, borderRadius: 10, padding: "9px 12px", width: "100%", background: "#fff" };
 const fmtDate = (v) => (v ? new Date(`${v}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "");
 
-function useFirstPetId() {
-  const [firstId, setFirstId] = useState(null);
-  useEffect(() => { supabase.from("pets").select("id").order("created_at", { ascending: true }).limit(1).then(({ data }) => setFirstId(data?.[0]?.id || null)); }, []);
-  return firstId;
-}
-
 // Clearly fictional sample. Client-side only — never written to any table.
 export function SampleDogPreview({ petId, compact = false }) {
   const key = `ppg_sample_dismissed_${petId || "none"}`;
@@ -43,7 +37,6 @@ export function SampleDogPreview({ petId, compact = false }) {
 
 // One compact card: overdue (red) -> expiring soon (amber) -> expires before the next trip ends.
 export function WhatsNeededNext({ pet }) {
-  const firstId = useFirstPetId();
   const [state, setState] = useState(null);
   useEffect(() => { (async () => {
     const today = todayPT();
@@ -52,11 +45,11 @@ export function WhatsNeededNext({ pet }) {
       supabase.from("documents").select("id,document_type,expires_on").eq("pet_id", pet.id),
       supabase.from("trips").select("id,origin,destination,travel_date,return_date,paid,pet_id").eq("paid", true).gte("travel_date", today).order("travel_date", { ascending: true }),
     ]);
-    const nextTrip = (trips || []).find((t) => tripBelongsToPet(t, pet.id, firstId)) || null;
+    const nextTrip = (trips || []).find((t) => tripBelongsToPet(t, pet.id)) || null;
     const items = buildUrgencyItems({ healthRecords: health || [], documents: docs || [], nextTrip, today })
       .map((it) => it.source === "document" ? { ...it, href: `#documents-${pet.id}` } : it);
     setState({ items, hasData: (health || []).length + (docs || []).length > 0, nextTrip });
-  })(); }, [pet.id, firstId]);
+  })(); }, [pet.id]);
   // Only shown when something is actually due; no empty card, no sample in the vault.
   if (!state || state.items.length === 0) return null;
   return (
@@ -79,13 +72,12 @@ export function WhatsNeededNext({ pet }) {
 
 // Private by default. Earned only from paid trips already flown; share is an opt-in image download.
 export function TravelStamps({ pet }) {
-  const firstId = useFirstPetId();
   const [stamps, setStamps] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { (async () => {
     const { data } = await supabase.from("trips").select("id,origin,destination,airline,travel_date,return_date,paid,pet_id").eq("paid", true).order("travel_date", { ascending: false });
-    setStamps(deriveStamps((data || []).filter((t) => tripBelongsToPet(t, pet.id, firstId)), todayPT()));
-  })(); }, [pet.id, firstId]);
+    setStamps(deriveStamps((data || []).filter((t) => tripBelongsToPet(t, pet.id)), todayPT()));
+  })(); }, [pet.id]);
   async function shareImage() {
     if (!stamps?.length) return; setBusy(true);
     try {

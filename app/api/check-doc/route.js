@@ -24,11 +24,12 @@ export async function POST(req) {
   const docId = String(body.doc || "");
   if (!/^[0-9a-f-]{36}$/i.test(docId)) return NextResponse.json({ error: "Missing document." }, { status: 400 });
   const sb = serviceClient();
+  const { data: pet } = await sb.from("pets").select("user_id,checkin_epoch").eq("id", c.petId).maybeSingle();
+  if (!pet?.user_id) return NextResponse.json({ error: "Document not found." }, { status: 404 });
   if (c.share) {
-    const { data: pet } = await sb.from("pets").select("checkin_epoch").eq("id", c.petId).maybeSingle();
-    if (!pet || (pet.checkin_epoch || 0) !== c.epoch) return NextResponse.json({ error: "The owner stopped sharing this page." }, { status: 403 });
+    if ((pet.checkin_epoch || 0) !== c.epoch) return NextResponse.json({ error: "The owner stopped sharing this page." }, { status: 403 });
   }
-  const { data: doc } = await sb.from("documents").select("id,document_type,file_url").eq("id", docId).eq("pet_id", c.petId).maybeSingle();
+  const { data: doc } = await sb.from("documents").select("id,document_type,file_url").eq("id", docId).eq("pet_id", c.petId).eq("user_id", pet.user_id).maybeSingle();
   if (!doc || !GATE_DOC.test(doc.document_type || "")) return NextResponse.json({ error: "Document not found." }, { status: 404 });
   const path = storagePath(doc.file_url);
   if (!path) return NextResponse.json({ error: "Document not found." }, { status: 404 });

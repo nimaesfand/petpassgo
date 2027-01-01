@@ -18,11 +18,11 @@ export async function GET(req, { params }) {
     const admin = serviceClient();
     const { data: card } = await admin.from("pet_share_cards").select("*").eq("token_hash", tokenHash).maybeSingle();
     if (!card || card.revoked_at || new Date(card.expires_at) <= new Date()) return unavailable("It may have expired or been turned off by the owner. Please ask them for a new link.");
-    const [{ data: pet }, { data: records }] = await Promise.all([
-      admin.from("pets").select("*").eq("id", card.pet_id).maybeSingle(),
-      admin.from("pet_health_records").select("*").eq("pet_id", card.pet_id).order("expires_on", { ascending: true, nullsFirst: false }),
-    ]);
-    if (!pet) return unavailable("This pet profile could not be found.");
+    const { data: pet } = await admin.from("pets").select("*").eq("id", card.pet_id).maybeSingle();
+    // A card opens only the pet of the person who made it, with that person's records for it.
+    const own = !!pet && !!card.user_id && pet.user_id === card.user_id;
+    const { data: records } = own ? await admin.from("pet_health_records").select("*").eq("pet_id", pet.id).eq("user_id", pet.user_id).order("expires_on", { ascending: true, nullsFirst: false }) : { data: [] };
+    if (!own) return unavailable("This pet profile could not be found.");
     await admin.from("pet_share_cards").update({ last_viewed_at: new Date().toISOString(), view_count: (card.view_count || 0) + 1 }).eq("id", card.id);
 
     const emergency = card.preset === "emergency";

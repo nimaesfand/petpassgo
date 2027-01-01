@@ -33,7 +33,7 @@ export default function WelcomeBack() {
       if (!alive) return;
       const trip = trips?.[0] || null;
       const list = pets || [];
-      const pet = (trip && list.find((p) => p.id === trip.pet_id)) || list[0] || null;
+      const pet = trip ? list.find((p) => p.id === trip.pet_id) || null : list[0] || null; // a trip with no pet never borrows one
       setData({ first: String(u.user_metadata?.first_name || "").trim(), trip, pets: list, pet });
     })().catch(() => {});
     return () => { alive = false; };

@@ -5,7 +5,6 @@ import { PRICES as P, usd } from "../../lib/pricing";
 import { supabase } from "../../lib/supabaseClient";
 import { OTHER_AIRLINE, airlineGroupsForRegion } from "../../lib/airlines";
 import { TRAVEL_METHODS } from "../../lib/tripFit";
-import { pickTripPet } from "../../lib/tripPet";
 import { routeAllowed, tripTypeForRoute, findAirport } from "../../lib/airports";
 import { connectionReady, rulesRole, segmentsToStore } from "../../lib/segments";
 import { saveCheckoutTrip } from "../../lib/tripCheckout";
@@ -256,9 +255,7 @@ export default function PetPassGoQuiz() {
       role: rulesRole(answers.role, answers.esa),
       status: answers.connecting ? "checking" : "ready",
     };
-    const { data: pets } = await supabase.from("pets").select("id,animal_type").eq("user_id", user.id);
-    const linked = pickTripPet(pets, { animal_type: answers.animal });
-    if (linked) baseTrip.pet_id = linked.id;
+    // No pet is put on a new trip here, even when only one matches: the owner chooses in My Trips.
     const extras = {};
     if (answers.round_trip && answers.return_date) {
       extras.return_date = answers.return_date;

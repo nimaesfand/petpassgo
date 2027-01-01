@@ -284,17 +284,6 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
     onChanged?.();
   }
 
-  async function removePet() {
-    const { data: docs } = await supabase.from("documents").select("file_url").eq("pet_id", pet.id).eq("user_id", userId);
-    const paths = (docs || []).map((d) => toStoragePath(d.file_url)).filter(Boolean);
-    const photoPath = toStoragePath(pet.photo_url);
-    if (photoPath) paths.push(photoPath);
-    if (paths.length) await supabase.storage.from(BUCKET).remove(paths);
-    await supabase.from("documents").delete().eq("pet_id", pet.id).eq("user_id", userId);
-    await supabase.from("pets").delete().eq("id", pet.id).eq("user_id", userId);
-    onChanged?.();
-  }
-
   async function uploadDoc(chosen, type) {
     if (!chosen || !owner) return;
     const problem = documentFileError(chosen);
@@ -525,7 +514,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
       </section>}
 
       {owner && (!v || v === "id" || v === "passport") ? (
-        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} onRemove={removePet} />
+        <PetIdStudio pet={pet} userId={userId} toolsOnly={v === "id" || v === "passport"} photo={photo || <PetIllustration type={pet.animal_type} size={72} />} card={<DigitalIdCard pet={pet} photo={photo} />} onChanged={onChanged} />
       ) : null}
     </div>
   );

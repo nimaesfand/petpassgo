@@ -1,6 +1,7 @@
 "use client";
 
 import VerdictCard from "./VerdictCard";
+import TripPetPicker from "./TripPetPicker";
 import { tripVerdict, tripFacts } from "../lib/verdict";
 import PassHome from "./pass/PassHome";
 import StepsTools from "./pass/StepsTools";
@@ -89,7 +90,7 @@ function CheckDot({ on }) {
   );
 }
 
-export default function TravelPassDashboard({ trip, pet, petChoices = [], onPickPet, onSetRolePet, results = [], statusMap = {}, onSetDone, onSaveReturn, isMember }) {
+export default function TravelPassDashboard({ trip, pet, petChoices = [], petExcluded = [], petNote = "", onPickPet, onSetRolePet, results = [], statusMap = {}, onSetDone, onSaveReturn, isMember }) {
   const [section, setSection] = useState("overview");
   const [focusStep, setFocusStep] = useState(null);
   const [docs, setDocs] = useState(null);
@@ -203,15 +204,8 @@ export default function TravelPassDashboard({ trip, pet, petChoices = [], onPick
             ) : null}
           </div>
         </div>
-        {!trip.pet_id && petChoices.length > 1 && (
-          <label className="block mt-4" style={{ fontFamily: font.body, fontSize: 16, color: "#fff" }}>
-            Which pet is flying?
-            <select className="mt-1 w-full rounded-xl px-3 py-3" style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, background: "#fff", border: `2px solid ${tokens.line}` }} defaultValue="" onChange={(e) => e.target.value && onPickPet?.(e.target.value)}>
-              <option value="">Choose a pet</option>
-              {petChoices.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </label>
-        )}
+        {!trip.pet_id && <TripPetPicker key={trip.id} choices={petChoices} excluded={petExcluded} onPick={onPickPet} onDark />}
+        {petNote ? <p role="status" className="mt-3" style={{ fontFamily: font.body, fontSize: 14.5, color: "#fff" }}>{petNote}</p> : null}
         <div className="mt-4">
           <div className="flex items-center justify-between gap-3 mb-1.5">
             <span style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.sky }}>Trip readiness</span>

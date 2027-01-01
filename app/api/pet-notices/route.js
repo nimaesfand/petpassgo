@@ -40,6 +40,9 @@ export async function POST(req) {
   const files = n.items?.files || [];
   const from = String(n.from_name || "").slice(0, 80) || null;
 
+  const { data: pet } = await sb.from("pets").select("id").eq("id", n.pet_id).eq("user_id", user.id).maybeSingle();
+  if (!pet) return NextResponse.json({ error: "Pet not found." }, { status: 404 });
+
   if (vaccines.length) {
     const { error } = await sb.from("pet_health_records").insert(vaccines.map((v) => ({
       pet_id: n.pet_id, user_id: user.id, kind: "vaccine", name: v.name, date_given: v.date_given || null, expires_on: v.due_date || null, clinic: from,

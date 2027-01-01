@@ -80,11 +80,14 @@ export default async function CheckPage({ params, searchParams }) {
     return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24, textAlign: "center" }}><h1 style={{ fontSize: 22, fontWeight: 800, color: NAVY }}>{travel ? (c.reason === "expired" ? "Travel mode has closed" : "This link isn't valid") : (c.reason === "expired" ? "This check-in link has expired" : "This check-in link isn't valid")}</h1><p style={{ color: INK, marginTop: 8 }}>{travel ? "Open travel mode again from your pet's passport." : "Ask the traveler to open a fresh code from their PetPassGo passport. Shared codes last 24 hours, or until the owner stops sharing."}</p></div></Shell>;
   }
   const sb = serviceClient();
-  const [{ data: pet }, { data: records }, { data: docs }, tripRes] = await Promise.all([
-    sb.from("pets").select("*").eq("id", c.petId).maybeSingle(),
-    sb.from("pet_health_records").select("*").eq("pet_id", c.petId).in("kind", ["vaccine"]).order("expires_on", { ascending: false, nullsFirst: false }),
-    sb.from("documents").select("id,document_type,file_url,issued_on,expires_on,uploaded_at").eq("pet_id", c.petId).order("uploaded_at", { ascending: false }),
-    c.tripId ? sb.from("trips").select("*").eq("id", c.tripId).maybeSingle() : Promise.resolve({ data: null }),
+  // The pet first, then only what its own owner saved for it. The link was made earlier, so its trip must STILL be this pet's: if the
+  // owner has since unlinked it or put another pet on it, no trip is shown.
+  const { data: pet } = await sb.from("pets").select("*").eq("id", c.petId).maybeSingle();
+  const owner = pet?.user_id || null;
+  const [{ data: records }, { data: docs }, tripRes] = !owner ? [{}, {}, {}] : await Promise.all([
+    sb.from("pet_health_records").select("*").eq("pet_id", c.petId).eq("user_id", owner).in("kind", ["vaccine"]).order("expires_on", { ascending: false, nullsFirst: false }),
+    sb.from("documents").select("id,document_type,file_url,issued_on,expires_on,uploaded_at").eq("pet_id", c.petId).eq("user_id", owner).order("uploaded_at", { ascending: false }),
+    c.tripId ? sb.from("trips").select("*").eq("id", c.tripId).eq("user_id", owner).eq("pet_id", c.petId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   if (!pet) return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24 }}>This pet profile is no longer available.</div></Shell>;
   if (c.share && (pet.checkin_epoch || 0) !== c.epoch) return <Shell label={label}><div style={{ background: "#fff", borderRadius: 20, padding: 24, textAlign: "center" }}><h1 style={{ fontSize: 22, fontWeight: 800, color: NAVY }}>The owner stopped sharing this page</h1><p style={{ marginTop: 8, color: INK }}>Ask them for a new link if you still need it.</p></div></Shell>;

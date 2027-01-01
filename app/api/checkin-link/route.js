@@ -23,12 +23,12 @@ export async function POST(req) {
     if (error) return NextResponse.json({ error: "Couldn't stop sharing. Please try again." }, { status: 500 });
     return NextResponse.json({ ok: true });
   }
-  // The trip: the next paid or free trip for this pet (or for this account if
-  // the trip has no pet linked). "Today" starts a day early so U.S. evenings,
+  // The trip: the next paid or free trip linked to this pet. A trip with no pet
+  // is never shown as this one's: the owner says who is flying in My Trips. "Today" starts a day early so U.S. evenings,
   // which are already tomorrow in UTC, still find today's flight.
   const today = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const { data: trips } = await sb.from("trips").select("id,pet_id,travel_date,return_date").eq("user_id", user.id).or("paid.eq.true,free_trip.eq.true").or(`travel_date.gte.${today},return_date.gte.${today}`).order("travel_date", { ascending: true }).limit(10);
-  const trip = (trips || []).find((t) => t.pet_id === petId) || (trips || []).find((t) => !t.pet_id) || null;
+  const trip = (trips || []).find((t) => t.pet_id === petId) || null;
   const travel = body.mode === "travel";
   // Travel mode stays open through the trip: until 2 days after the last flight
   // (covers delays), at least 24 hours, at most 30 days. Shared links stay short.

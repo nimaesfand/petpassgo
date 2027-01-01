@@ -73,7 +73,7 @@ export async function POST(req) {
   }
   const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" });
   if (includeSummary) {
-    const { data: recs } = await sb.from("pet_health_records").select("kind,name,date_given,expires_on,verified_at,verified_by_name,verified_by_clinic").eq("pet_id", pet.id).order("expires_on", { ascending: true, nullsFirst: false });
+    const { data: recs } = await sb.from("pet_health_records").select("kind,name,date_given,expires_on,verified_at,verified_by_name,verified_by_clinic").eq("pet_id", pet.id).eq("user_id", user.id).order("expires_on", { ascending: true, nullsFirst: false });
     const bytes = await buildRecordsPdf({ pet, owner, records: recs || [], sharedOn: today });
     attachments.push({ filename: `${pet.name}-records-summary.pdf`.replace(/[^\w.\- ]+/g, "").replace(/\s+/g, "-"), content: Buffer.from(bytes).toString("base64") });
     const vax = (recs || []).filter((r) => r.kind === "vaccine");

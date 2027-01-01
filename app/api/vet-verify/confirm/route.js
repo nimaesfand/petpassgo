@@ -15,7 +15,12 @@ async function load(sb, token) {
   if (!v) return { error: "This link isn't valid.", status: 404 };
   if (v.used_at) return { error: "These records were already confirmed. Thank you!", status: 410 };
   if (new Date(v.expires_at) < new Date()) return { error: "This link has expired. The owner can send a new one.", status: 410 };
-  return { v };
+  // The request is for one owner's pet. If the pet is gone or belongs to someone else now, there is nothing to confirm, and only that
+  // owner's own records for that pet are ever shown or written.
+  const { data: pet, error: petError } = await sb.from("pets").select("user_id,name,animal_type,breed,sex,color,date_of_birth,microchip_number,handler_name").eq("id", v.pet_id).maybeSingle();
+  if (petError) return { error: "We couldn't open this. Please try again.", status: 503 };
+  if (!pet || !v.user_id || pet.user_id !== v.user_id) return { error: "This pet's profile was removed.", status: 404 };
+  return { v, pet };
 }
 
 // GET: what the vet sees. POST: the vet confirms some or all records.
@@ -24,11 +29,8 @@ export async function GET(req) {
   const sb = serviceClient();
   const r = await load(sb, token);
   if (r.error) return NextResponse.json({ error: r.error }, { status: r.status });
-  const [{ data: pet }, { data: records }] = await Promise.all([
-    sb.from("pets").select("name,animal_type,breed,sex,color,date_of_birth,microchip_number,handler_name").eq("id", r.v.pet_id).maybeSingle(),
-    sb.from("pet_health_records").select("id,kind,name,date_given,expires_on,clinic").eq("pet_id", r.v.pet_id).in("kind", ["vaccine", "medication"]).order("expires_on", { ascending: true, nullsFirst: false }),
-  ]);
-  if (!pet) return NextResponse.json({ error: "This pet's profile was removed." }, { status: 404 });
+  const { pet } = r;
+  const { data: records } = await sb.from("pet_health_records").select("id,kind,name,date_given,expires_on,clinic").eq("pet_id", r.v.pet_id).eq("user_id", r.v.user_id).in("kind", ["vaccine", "medication"]).order("expires_on", { ascending: true, nullsFirst: false });
   const chip = String(pet.microchip_number || "").replace(/[^0-9A-Za-z]/g, "");
   return NextResponse.json({
     pet: { name: pet.name, species: pet.animal_type, breed: pet.breed, sex: pet.sex, color: pet.color, born: pet.date_of_birth, chipLast4: chip ? chip.slice(-4) : "", owner: pet.handler_name },
@@ -47,13 +49,16 @@ export async function POST(req) {
   const license = clip(body.license, 40);
   if (!vetName || !clinic) return NextResponse.json({ error: "Add your name and clinic." }, { status: 400 });
   if (body.attest !== true) return NextResponse.json({ error: "Please confirm the statement." }, { status: 400 });
-  const ids = Array.isArray(body.record_ids) ? body.record_ids.filter((x) => /^[0-9a-f-]{36}$/i.test(String(x))).slice(0, 50) : [];
+  let ids = Array.isArray(body.record_ids) ? body.record_ids.filter((x) => /^[0-9a-f-]{36}$/i.test(String(x))).slice(0, 50) : [];
   const now = new Date().toISOString();
   if (ids.length) {
-    const { error } = await sb.from("pet_health_records")
+    const { data: saved, error } = await sb.from("pet_health_records")
       .update({ verified_at: now, verified_source: "vet", verified_by_name: vetName, verified_by_clinic: clinic, verified_by_license: license || null })
-      .eq("pet_id", r.v.pet_id).in("id", ids);
-    if (error) return NextResponse.json({ error: "Couldn't save. Try again." }, { status: 500 });
+      .eq("pet_id", r.v.pet_id).eq("user_id", r.v.user_id).in("id", ids).select("id");
+    if (error || !Array.isArray(saved)) return NextResponse.json({ error: "Couldn't save. Try again." }, { status: 500 });
+    // Nothing matched: the records were removed or changed hands. The link stays usable and the owner isn't told "not confirmed".
+    if (!saved.length) return NextResponse.json({ error: "Those records have changed. Refresh this page and try again." }, { status: 409 });
+    ids = saved.map((x) => x.id); // what was really confirmed, not what was asked for
   }
   await sb.from("vet_verifications").update({ used_at: now, vet_name: vetName, clinic, license: license || null, record_ids: ids, owner_notified_at: now }).eq("id", r.v.id);
   // Tell the owner either way. A failed email doesn't undo the confirmation.

@@ -13,6 +13,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { tokens, font } from "../../lib/theme";
 import { fmtDob, weightLabel, profileUrl, profileLabel, filled } from "../../lib/petProfile";
 import { SECTION_THEME } from "../../lib/petSections";
+import RemovePetPaused from "../RemovePetPaused";
 
 const T = SECTION_THEME.id;
 
@@ -89,12 +90,11 @@ function CardFront({ pet, photo }) {
 
 // The Pet ID tab: the card itself first (tap to flip to the QR), quick actions,
 // then a live "what a stranger sees" preview with simple switches.
-export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRemove, toolsOnly = false }) {
+export default function PetIdStudio({ pet, userId, photo, card, onChanged, toolsOnly = false }) {
   const [flipped, setFlipped] = useState(false);
   const [local, setLocal] = useState({});
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState("");
-  const [askRemove, setAskRemove] = useState(false);
 
   useEffect(() => { setLocal({}); }, [pet.id, pet.updated_at]);
 
@@ -217,17 +217,7 @@ export default function PetIdStudio({ pet, userId, photo, card, onChanged, onRem
 
       <div className="flex items-center justify-between gap-3 flex-wrap pt-1">
         <p style={{ fontFamily: font.body, fontSize: 12.5, color: tokens.muted }}>A PetPassGo pet passport, not a government document.</p>
-        {askRemove ? (
-          <div role="dialog" aria-label="Remove pet" className="rounded-2xl p-4" style={{ border: `2px solid ${tokens.navy}`, background: "#fff" }}>
-            <div style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mb-3">Remove {pet.name}'s profile? This can't be undone.</div>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={onRemove} className="ppg-btn ppg-btn-primary">Remove pet</button>
-              <button type="button" onClick={() => setAskRemove(false)} className="ppg-btn ppg-btn-secondary">Cancel</button>
-            </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setAskRemove(true)} style={{ fontFamily: font.body, fontSize: 13, fontWeight: 700, color: tokens.muted, background: "none", border: "none", cursor: "pointer", textDecoration: "underline", padding: "6px 0" }}>Remove {pet.name}</button>
-        )}
+        <RemovePetPaused name={pet.name} />
       </div>
     </div>
   );
