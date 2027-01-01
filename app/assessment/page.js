@@ -154,6 +154,7 @@ export default function PetPassGoQuiz() {
   const [consent, setConsent] = useState(false);
   const [verdictKey, setVerdictKey] = useState(null);
   const [easyTrip, setEasyTrip] = useState(false);
+  const [held, setHeld] = useState(null); // why this trip can't be sold or unlocked yet, from the server
   const [freeOpen, setFreeOpen] = useState(false);
   const [tips, setTips] = useState(false);
   const [consentErr, setConsentErr] = useState("");
@@ -231,6 +232,8 @@ export default function PetPassGoQuiz() {
     }
   }, []);
 
+  useEffect(() => { if (step !== 6) setHeld(null); }, [step]); // other answers, other trip
+
   const next = () => setStep((s) => {
     if (s === 0 && answers.esa && answers.role === "Pet") return 2;
     return Math.min(s + 1, TOTAL_STEPS);
@@ -306,6 +309,7 @@ export default function PetPassGoQuiz() {
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) { trackEvent("free_trip_unlocked", { content_type: "assessment" }); if (data.user.user_metadata?.pending_trip) await supabase.auth.updateUser({ data: { pending_trip: null } }).catch(() => {}); window.location.href = "/account?free_trip=1"; return; }
     setBuying(false);
+    if (j.held) { setHeld({ reason: j.reason, message: j.error }); return; }
     if (j.easy === false) { setEasyTrip(false); alert(j.error); return; }
     alert(j.error || "Something went wrong. Please try again.");
   }
@@ -344,6 +348,7 @@ export default function PetPassGoQuiz() {
       body: JSON.stringify({ plan: stripePlan, trip_id: trip.id, attribution: getAttribution(), immediate_access_consent: true, marketing_opt_in: tips }),
     });
     const j = await r.json().catch(() => ({}));
+    if (j.held) { setBuying(false); setHeld({ reason: j.reason, message: j.error }); return; }
     if (!r.ok || !j.url) { setBuying(false); alert(j.error || "Checkout isn't available right now. Please try again."); return; }
     localStorage.setItem("petpassgo_open_flight_tab", "1");
     window.location.href = j.url;
@@ -603,7 +608,7 @@ export default function PetPassGoQuiz() {
 
           {step === 6 && (
             <>
-              <RequirementsPreview answers={answers} onVerdict={(v, e) => { setVerdictKey(v); setEasyTrip(!!e); if (v) trackPreviewOnce(e ? "easy" : v); }} />
+              <RequirementsPreview answers={answers} held={held} onVerdict={(v, e, h) => { setVerdictKey(v); setEasyTrip(!!e); setHeld(h || null); if (v) trackPreviewOnce(e ? "easy" : v); }} />
               {!verdictKey ? null : verdictKey === "no" ? (
                 <div className="flex flex-col gap-2 mt-2">
                   <button type="button" onClick={() => setStep(4)} className="w-full rounded-full py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 700, fontSize: 16, border: "none", cursor: "pointer" }}>Try a different airline</button>
@@ -617,7 +622,7 @@ export default function PetPassGoQuiz() {
                   <a href={isMember ? "/account?tab=vault" : "/passport/create?for=service"} className="w-full inline-flex items-center justify-center text-center rounded-full px-5 py-3.5" style={{ background: tokens.primary, color: "#fff", fontFamily: font.body, fontWeight: 800, fontSize: 16, textDecoration: "none" }}>{isMember ? "Open my dog's DOT form" : `Get it filled in with Pet Vault · ${P.member}/mo`}</a>
                   {!isMember ? <p className="mt-2 text-center" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.muted }}>Make your dog&apos;s passport first. Cancel anytime.</p> : null}
                 </div>
-              ) : easyTrip ? (
+              ) : held ? null /* the notice above says so; nothing is offered */ : easyTrip ? (
                 <div className="rounded-2xl p-5 ppg-rise" style={{ border: `2px solid ${tokens.green}`, background: "#F3FBF6" }}>
                   <div style={{ fontFamily: font.display, fontWeight: 800, fontSize: 21, color: tokens.navy, lineHeight: 1.15 }}>Good news: no Travel Pass needed</div>
                   <p className="mt-1.5 mb-3" style={{ fontFamily: font.body, fontSize: 15.5, color: tokens.ink, lineHeight: 1.45 }}>{isMember ? "Your step-by-step checklist comes with Pet Vault. We'll save it to your account with how to do each step." : <>This trip&apos;s step-by-step checklist comes with Pet Vault, {usd(P.member)} a month. You also get {answers.role === "Service animal" ? "your dog" : "your pet"}&apos;s passport, records and reminders.</>}</p>

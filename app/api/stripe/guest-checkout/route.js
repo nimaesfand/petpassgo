@@ -6,6 +6,8 @@ import { SITE_URL } from "@/lib/site";
 import { routeAllowed } from "@/lib/airports";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
+import { liveTripHold } from "@/lib/liveTripCheck";
+import { checkoutKeyFromAnswers } from "@/lib/checkoutKey";
 import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +70,9 @@ async function handle(req) {
     }) : null;
     return NextResponse.json({ error: sent?.ok ? "You've already paid with this email. We just sent you a link to finish setting up your account." : "You've already paid with this email. Create your account with the same email and your purchase will be there, or email support@petpassgo.com.", state: "paid" }, { status: 409 });
   }
+
+  const held = trip ? await liveTripHold(sb, trip, checkoutKeyFromAnswers(body.trip)) : null;
+  if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
 
   const { data: row, error } = await sb.from("guest_checkouts").insert({ plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true }).select("id").single();
   if (error) throw error;

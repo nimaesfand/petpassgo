@@ -3,6 +3,7 @@ import { stripe, priceId, userFromReq, membershipRow, subscriptionsFor, syncSubs
 import { bestSubscription, earlierPages, rowIsActive, vaultState } from "@/lib/billingRules";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
+import { liveTripHold } from "@/lib/liveTripCheck";
 import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 import { saveMarketingConsent } from "@/lib/marketingServer";
 import { marketingSourceForPlan } from "@/lib/marketing";
@@ -58,10 +59,13 @@ async function handle(req) {
 
   if (effPlan !== "membership") {
     if (!tripId) return NextResponse.json({ error: "Missing trip" }, { status: 400 });
-    const { data: trip, error: tripErr } = await sb.from("trips").select("id,user_id,paid").eq("id", tripId).eq("user_id", user.id).maybeSingle();
+    const { data: trip, error: tripErr } = await sb.from("trips").select("*").eq("id", tripId).eq("user_id", user.id).maybeSingle();
     if (tripErr) throw tripErr;
     if (!trip || trip.user_id !== user.id) return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     if (trip.paid) return NextResponse.json({ error: "This trip is already unlocked." }, { status: 409 });
+    // The saved trip is judged, not what the page says about it. A trip we can't stand behind is never sold.
+    const held = await liveTripHold(sb, trip, trip.checkout_key);
+    if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
   }
 
   const customer = await customerFor(sb, user);
