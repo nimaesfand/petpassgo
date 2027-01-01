@@ -8,6 +8,7 @@ import { hashToken, newToken } from "../../../../lib/ppgSign";
 import { SITE_URL } from "../../../../lib/site";
 import { brandedEmail, petPhotoAttachment } from "../../../../lib/emailHtml";
 import { syncAllWalletPasses } from "../../../../lib/walletSync";
+import { paymentCheck } from "../../../../lib/paymentCheck";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,11 @@ export async function GET(req) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   // Wallet passes that changed (shots, statement, photo) get their update push, even if emails are off.
   if (process.env.SUPABASE_SERVICE_ROLE_KEY) await syncAllWalletPasses(createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } })).catch(() => 0);
+  // Payments are checked first, and whether or not reminder emails are on.
+  const payments = process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.STRIPE_SECRET_KEY ? await paymentCheck(createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } })).catch((e) => { console.error("payment check", e?.message); return null; }) : null;
   const needed = ["SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "REMINDER_FROM_EMAIL"].filter((k) => !process.env[k]);
   if (process.env.REMINDER_EMAILS_ENABLED !== "true" || needed.length)
-    return NextResponse.json({ skipped: true, reason: "Reminder emails are disabled or not configured.", missing: needed });
+    return NextResponse.json({ skipped: true, reason: "Reminder emails are disabled or not configured.", missing: needed, payments });
 
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
@@ -107,7 +110,7 @@ export async function GET(req) {
   const letters = await letterReminders(sb, today, targets["30d"], optedOut);
   const life = await lifeReminders(sb, today, addDays);
   const renewals = await membershipNotices(sb, today);
-  return NextResponse.json({ sent, docSent, vetReminded, vetExpired, letters, life, renewals });
+  return NextResponse.json({ sent, docSent, vetReminded, vetExpired, letters, life, renewals, payments });
 }
 
 // Pet Vault renewal reminders: 3 days before the first renewal, then once a year.

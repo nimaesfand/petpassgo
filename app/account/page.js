@@ -1069,14 +1069,15 @@ function CurrentFlightTab({ userId }) {
 function BillingTab({ userId, email }) {
   const [memberRow, setMemberRow] = useState(null); const [isMember, setIsMember] = useState(null);
   const [purchases, setPurchases] = useState([]); const [legacyTrips, setLegacyTrips] = useState([]);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false); const [unread, setUnread] = useState(false);
   useEffect(() => { if (!userId) return; (async () => {
-    const [{ data: m }, { data: buys }, { data: trips }] = await Promise.all([
+    const [{ data: m, error: mErr }, { data: buys }, { data: trips }] = await Promise.all([
       supabase.from("memberships").select("status,current_period_end").eq("user_id", userId).maybeSingle(),
       supabase.from("purchases").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
       supabase.from("trips").select("id,origin,destination,airline,travel_date,paid_at").eq("paid", true).eq("free_trip", false).order("paid_at", { ascending: false }).limit(20),
     ]);
-    setMemberRow(m || null); setIsMember(!!m && m.status === "active" && (!m.current_period_end || new Date(m.current_period_end) > new Date()));
+    if (mErr) setUnread(true); // never offer Pet Vault for sale when we couldn't see whether they have it
+    else setMemberRow(m || null), setIsMember(!!m && m.status === "active" && (!m.current_period_end || new Date(m.current_period_end) > new Date()));
     setPurchases(buys || []); if (!buys?.length) setLegacyTrips(trips || []);
   })(); }, [userId]);
   async function go(path, body) { setBusy(true); setErr(""); const { data: s } = await supabase.auth.getSession(); const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); if (r.ok && j.url) window.location.href = j.url; else { setErr(j.error || "Something went wrong. Please try again."); setBusy(false); } }
@@ -1099,7 +1100,12 @@ function BillingTab({ userId, email }) {
         <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mt-3">Receipts open in Stripe.</p>
       </div>
       <div className="pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
-      {isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : isMember ? <>
+      {unread ? <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" ? <>
+          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and Pet Vault opens again. Your pets and records are safe.</p>
+          <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-primary">Update my card</button>
+          <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">You can also cancel there, so no more payments are tried.</p>
+          {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
+        </> : isMember ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mb-1">You're a PetPassGo member ({usd(P.member)}{P.memberUnit}).</p>
           {memberRow?.current_period_end && <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mb-3">Current period ends {new Date(memberRow.current_period_end).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p>}
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Receipts and payment method</button>
@@ -1176,6 +1182,34 @@ function FreeTripWelcome({ onClose }) {
   );
 }
 
+// Is the purchase really on this account? Asked of the server, several times if need be. "You're all set" is only ever shown for a yes.
+// Without a payment number (after /welcome or a sign-in) an open membership or an unlocked trip is the answer.
+async function confirmPurchase(sid) {
+  const { data: before } = await supabase.rpc("my_membership");
+  for (let i = 0; i < 6; i++) {
+    try {
+      if (sid) {
+        const { data: s } = await supabase.auth.getSession();
+        const r = await fetch("/api/stripe/confirm", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ session_id: sid }) });
+        const j = await r.json().catch(() => ({}));
+        if (j.state === "ready") {
+          // The page may have loaded before the purchase was on the account: load it once more, now that it is.
+          const mark = `ppg_opened_${sid}`;
+          let first = false; try { first = !sessionStorage.getItem(mark); sessionStorage.setItem(mark, "1"); } catch {}
+          if (first && (!before || i > 0 || j.pets)) { const q = new URLSearchParams(window.location.search); q.set("checkout", "success"); q.set("session_id", sid); window.location.replace(`${window.location.pathname}?${q}`); return new Promise(() => {}); }
+          return true;
+        }
+        if (j.state === "unknown" || j.state === "unpaid") return false;
+      } else {
+        const { data: now } = await supabase.rpc("my_membership"); if (now) return true;
+        const { data: trips } = await supabase.from("trips").select("id").eq("paid", true).limit(1); if (trips?.length) return true;
+      }
+    } catch {}
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return false;
+}
+
 function CheckoutBanner() {
   const [msg, setMsg] = useState(null); const [sessionId, setSessionId] = useState(null);
   useEffect(() => {
@@ -1183,8 +1217,9 @@ function CheckoutBanner() {
     if (q === "success") {
       // Started Pet Vault for an easy trip: go back and unlock its checklist.
       try { if (localStorage.getItem("petpassgo_pending_trip") && localStorage.getItem("petpassgo_purchase_intent") === "free") { window.location.href = "/assessment"; return; } } catch {}
-      setMsg("paid");
-      const sid = u.get("session_id"); setSessionId(sid);
+      setMsg("checking");
+      const sid = u.get("session_id");
+      confirmPurchase(sid).then((ok) => { setMsg(ok ? "paid" : "waiting"); if (ok) setSessionId(sid); });
       // Fire Purchase (and MembershipStart for membership kinds) once, with the
       // real amount/kind from the purchases row written by the Stripe webhook.
       if (sid) (async () => {
@@ -1202,7 +1237,7 @@ function CheckoutBanner() {
   }, []);
   if (!msg) return null;
   if (msg === "free") return <FreeTripWelcome onClose={() => setMsg(null)} />;
-  return <><div role="status" className="rounded-2xl p-4 mb-6 flex items-start gap-3 ppg-rise" style={{ background: "#fff", border: `1px solid ${msg === "paid" ? tokens.green : tokens.line}`, fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}><span className="flex-1">{msg === "paid" ? <><b>You&apos;re all set.</b> Everything is unlocked below. If something still looks locked, give it a few seconds and refresh.</> : msg}</span><button type="button" aria-label="Dismiss" onClick={() => setMsg(null)} style={{ background: "none", border: "none", cursor: "pointer", color: tokens.muted, padding: 2 }}><Icon name="x" size={18} /></button></div>
+  return <><div role="status" className="rounded-2xl p-4 mb-6 flex items-start gap-3 ppg-rise" style={{ background: "#fff", border: `1px solid ${msg === "paid" ? tokens.green : tokens.line}`, fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}><span className="flex-1">{msg === "paid" ? <><b>You&apos;re all set.</b> Everything is unlocked below.</> : msg === "checking" ? "Opening your purchase…" : msg === "waiting" ? <><b>We&apos;re still opening your purchase.</b> You don&apos;t need to pay again. Refresh in a minute. If it stays locked, email <a href="mailto:support@petpassgo.com" style={{ color: tokens.navy, fontWeight: 700 }}>support@petpassgo.com</a> and we&apos;ll fix it.</> : msg}</span><button type="button" aria-label="Dismiss" onClick={() => setMsg(null)} style={{ background: "none", border: "none", cursor: "pointer", color: tokens.muted, padding: 2 }}><Icon name="x" size={18} /></button></div>
   {sessionId && <FeedbackPrompt kind="purchase" refKey={sessionId} title="How did that feel?" blurb="A quick rating helps us make PetPassGo better." />}</>;
 }
 

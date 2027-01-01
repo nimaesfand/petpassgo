@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/stripeServer";
-import { loadPaidGuestSession, userIdByEmail, claimGuestCheckout } from "@/lib/guestCheckout";
+import { loadPaidGuestSession, resumeClaim, userIdByEmail, claimGuestCheckout } from "@/lib/guestCheckout";
 import { saveMarketingConsent } from "@/lib/marketingServer";
+import { claimDraftsByEmail } from "@/lib/passportClaim";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export async function POST(req) {
     const got = await loadPaidGuestSession(sb, body?.session_id);
     if (!got) return NextResponse.json({ error: "We couldn't find that payment." }, { status: 404 });
     const { session, row } = got;
+    if (row.claimed_at) await resumeClaim(sb, row.id, session); // finishes one that was cut off
     if (row.claimed_at) return NextResponse.json({ state: "claimed", email: row.email }, { status: 409 });
     if (!row.email) return NextResponse.json({ error: "We couldn't read the email from your payment." }, { status: 400 });
     const existing = await userIdByEmail(sb, row.email);
@@ -40,6 +42,8 @@ export async function POST(req) {
     }
     const r = await claimGuestCheckout(sb, row, data.user.id, session);
     if (body.marketing_opt_in === true) await saveMarketingConsent(sb, data.user.id, { optIn: true, source: "signup" });
+    // The passport they paid to keep is in the account before they get there. The account page tries again if this fails.
+    await claimDraftsByEmail(sb, { id: data.user.id, email: row.email }).catch((e) => console.error("welcome passport", e?.message));
     return NextResponse.json({ state: "created", email: row.email, plan: row.plan, trip_id: r.tripId || null });
   } catch (e) {
     console.error("welcome claim", e?.message);

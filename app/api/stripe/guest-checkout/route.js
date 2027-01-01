@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { stripe, priceId, siteUrl, serviceClient, isMember } from "@/lib/stripeServer";
-import { cleanTrip, userIdByEmail } from "@/lib/guestCheckout";
+import { cleanTrip, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
+import { sendResendEmail } from "@/lib/serverEmail";
+import { SITE_URL } from "@/lib/site";
 import { routeAllowed } from "@/lib/airports";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
@@ -56,6 +58,16 @@ async function handle(req) {
   // Already has an account? Log in instead (members get the member price; no second membership).
   const uid = await userIdByEmail(sb, email);
   if (uid) return NextResponse.json({ action: "login", member: await isMember(sb, uid) });
+
+  // Paid already, but no password yet: never a second payment. The link to finish goes to that inbox only, never to this page.
+  const waiting = await paidAndWaiting(sb, email);
+  if (waiting) {
+    const sent = process.env.RESEND_API_KEY && process.env.REMINDER_FROM_EMAIL ? await sendResendEmail({
+      to: email, kind: "finish_purchase", idempotencyKey: `finish-${waiting.id}-${new Date().toISOString().slice(0, 13)}`, subject: "Finish setting up your PetPassGo account",
+      text: ["Hi,", "", "Your payment went through. All that's left is a password:", `${SITE_URL}/welcome?session_id=${waiting.stripe_checkout_session_id}`, "", "Questions? Just reply to this email.", "", "PetPassGo"].join("\n"),
+    }) : null;
+    return NextResponse.json({ error: sent?.ok ? "You've already paid with this email. We just sent you a link to finish setting up your account." : "You've already paid with this email. Create your account with the same email and your purchase will be there, or email support@petpassgo.com.", state: "paid" }, { status: 409 });
+  }
 
   const { data: row, error } = await sb.from("guest_checkouts").insert({ plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true }).select("id").single();
   if (error) throw error;

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { serviceClient } from "@/lib/stripeServer";
-import { loadPaidGuestSession, userIdByEmail, claimGuestCheckout } from "@/lib/guestCheckout";
+import { loadPaidGuestSession, resumeClaim, userIdByEmail, claimGuestCheckout } from "@/lib/guestCheckout";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,7 @@ export async function POST(req) {
     if (!got) return NextResponse.json({ state: "invalid" }, { status: 404 });
     const { session, row } = got;
     const out = { email: row.email, first_name: row.first_name || "", plan: row.plan, amount_cents: session?.amount_total ?? null, currency: session?.currency || "usd" };
+    if (row.claimed_at) await resumeClaim(sb, row.id, session); // finishes one that was cut off
     if (row.claimed_at) return NextResponse.json({ ...out, state: "claimed" });
     const uid = await userIdByEmail(sb, row.email);
     if (uid) { await claimGuestCheckout(sb, row, uid, session); return NextResponse.json({ ...out, state: "exists" }); }

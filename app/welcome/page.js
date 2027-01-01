@@ -79,6 +79,12 @@ export default function WelcomePage() {
               <p style={p} className="mb-5">{s === "exists" ? <>You already have an account with <strong>{info.email}</strong>. Your purchase is on it. Log in to continue.</> : <>Your purchase is saved to <strong>{info.email}</strong>. Log in to continue.</>}</p>
               <a href="/login" style={btn} className="btn-primary block text-center rounded-full py-3.5 text-[16px]">Log in</a>
             </>
+          ) : s === "error" ? (
+            <>
+              <h1 style={h} className="mb-1">We couldn&apos;t finish just now</h1>
+              <p style={p} className="mb-5">If you paid, your payment is safe and you don&apos;t need to pay again. Try once more in a minute, or email support@petpassgo.com and we&apos;ll finish it for you.</p>
+              <button type="button" onClick={() => window.location.reload()} style={btn} className="btn-primary w-full rounded-full py-3.5 text-[16px]">Try again</button>
+            </>
           ) : (
             <>
               <h1 style={h} className="mb-1">We couldn't find that payment</h1>
