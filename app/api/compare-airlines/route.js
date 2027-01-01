@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { entryRules } from "../../../lib/ruleScope";
 import { serviceClient } from "../../../lib/serverEmail";
 import { airlineGroupsForRegion, airlineCountry, requirementAirline } from "../../../lib/airlines";
 import { findAirport, routeAllowed, tripTypeForRoute } from "../../../lib/airports";
@@ -55,6 +56,7 @@ export async function POST(req) {
     if (!domestic && !own.some((r) => r.trip_type === "international")) return { name, key: "check", title: "We haven't checked this airline's international pet rules", easy: false, fee: null, cargo: null };
     if (!own.length) return { name, key: "check", title: "We haven't checked this airline yet", easy: false, fee: null, cargo: holdInfo(name)?.state || null };
     if (hawaii && !hasHawaiiRule(own)) return { name, key: "check", title: "We haven't checked this airline's Hawaii pet rules", easy: false, fee: null, cargo: null };
+    if (domestic && !hawaii && entryRules(rows, { origin: base.origin, destination: base.destination, mode: "cabin" }, trip).state === "unknown") return { name, key: "check", title: "We haven't checked the pet rules for this destination yet", easy: false, fee: null, cargo: null };
     const plan = planFromRows(rows, trip);
     const easy = isEasyTrip(trip, plan);
     const shown = rows.filter((r) => matchesDestination(r, trip));

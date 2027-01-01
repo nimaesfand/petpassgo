@@ -1,4 +1,5 @@
 "use client";
+import { isHealthRule, outcomeOf } from "../lib/ruleScope";
 import { tokens, font } from "../lib/theme";
 import { isShownRule } from "../lib/passCards";
 import Icon from "./Icon";
@@ -10,19 +11,19 @@ const HEALTH_CATS = /HEALTH DOCUMENTATION|VACCINATION/i;
 function isService(role = "") { return /service|psychiatric/i.test(role); }
 
 function explicitNoHealthCert(requirements) {
-  return (requirements || []).find((r) => /does not require a health certificate/i.test(`${r.title} ${r.description}`));
+  return (requirements || []).find((r) => isHealthRule(r) && outcomeOf(r) === "not_required" && !/encourag/i.test(`${r.title} ${r.description}`));
 }
 
 function healthRows(requirements) {
   return (requirements || []).filter((r) => {
     const text = `${r.title} ${r.description}`;
-    if (/does not require a health certificate|not required|encouraged/i.test(text)) return false;
+    if (outcomeOf(r) === "not_required") return false;
     return HEALTH_CATS.test(r.category || "") || /health certificate|APHIS|FAVN|screwworm|rabies|microchip|CDC Dog Import/i.test(text);
   });
 }
 
 function encouragedHealth(requirements) {
-  return (requirements || []).find((r) => /health/i.test(`${r.category} ${r.title}`) && /encourag/i.test(`${r.title} ${r.description}`) && /not required/i.test(`${r.title} ${r.description}`));
+  return (requirements || []).find((r) => isHealthRule(r) && outcomeOf(r) === "not_required" && /encourag/i.test(`${r.title} ${r.description}`)); // only picks which sentence to show
 }
 
 function LockedTeaser() {
