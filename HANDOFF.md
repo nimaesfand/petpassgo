@@ -24,6 +24,11 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: bank confirmation, exact cancel time, 14 days (candidate, not published)
+- **"Confirm your payment" under Billing** when the bank asks for it. It opens Stripe's own page for that one invoice. The server finds the invoice from the signed-in person, never from the request. Only a paid invoice opens Pet Vault. `lib/renewalView.js`, `app/api/stripe/renewal`.
+- **Billing names the end of the month with time and zone,** in the reader's own time zone, and says that the charge can come a little later. After canceling it says until when Pet Vault stays open. Without a certain answer from Stripe it shows the day, as before.
+- **Terms 14:** material changes at least 14 full days after the member was told. Version `purchase-terms-3`. Needs legal review. Earlier purchases keep their version.
+Ready for review. Not published.
 ### 2027-01-02: the right pet, and an honest tag sheet (from the customer test QA 03; prepared, not published)
 - "Back to Maple" on the QR tags page, and the page after a passport is issued, open that pet. Before, an account with more than one pet always showed the newest one.
 - The pet somebody chose stays chosen: through the header's Passport and My Pets, a refresh, a print page and Back. The address follows the open tab. Logging out forgets the choice.

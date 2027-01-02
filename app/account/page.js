@@ -53,6 +53,7 @@ import { todayPT } from "../../lib/travelDates";
 import { fmtTripDate } from "../../lib/tripAccess";
 import { BUCKET, SignedImg, getSignedUrl, toStoragePath } from "../../lib/storage";
 import { tokens, font } from "../../lib/theme";
+import { exactly } from "../../lib/renewalView";
 import SavedToast from "../../components/SavedToast";
 import { Greeting, SectionTitle, UnpaidTripCard, PlanTripCard, PetsStrip, QuickActions, HomeNotices } from "../../components/account/HomeParts";
 
@@ -1076,8 +1077,9 @@ function CurrentFlightTab({ userId }) {
 function BillingTab({ userId, email }) {
   const [memberRow, setMemberRow] = useState(null); const [isMember, setIsMember] = useState(null);
   const [purchases, setPurchases] = useState([]); const [legacyTrips, setLegacyTrips] = useState([]);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false); const [unread, setUnread] = useState(false); const [renewing, setRenewing] = useState(false);
-  useEffect(() => { if (!userId) return; (async () => {
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false); const [unread, setUnread] = useState(false); const [renewing, setRenewing] = useState(false); const [next, setNext] = useState(null); const [look, setLook] = useState(0);
+  const token = async () => (await supabase.auth.getSession()).data?.session?.access_token || "";
+  useEffect(() => { if (!userId) return; let on = true; (async () => {
     const [{ data: m, error: mErr }, { data: buys }, { data: trips }] = await Promise.all([
       supabase.from("memberships").select("status,current_period_end").eq("user_id", userId).maybeSingle(),
       supabase.from("purchases").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
@@ -1088,7 +1090,12 @@ function BillingTab({ userId, email }) {
     setPurchases(buys || []); if (!buys?.length) setLegacyTrips(trips || []);
     // The paid month is over and nothing has failed: the renewal may be on its way. Never offered for sale a second time then.
     if (!mErr && m?.status === "active" && m.current_period_end && new Date(m.current_period_end) <= new Date()) { const { data: s } = await supabase.auth.getSession(); const r = await fetch("/api/vault-state", { headers: { "x-sb-token": s?.session?.access_token || "" } }).then((x) => (x.ok ? x.json() : null)).catch(() => null); if (!r) setUnread(true); else setRenewing(r.state === "renewing"); }
-  })(); }, [userId]);
+    // When the next month begins, and whether the bank wants a yes: from Stripe, now. Unreadable = we say less, never something else.
+    if (!mErr && m) { const r = await fetch("/api/stripe/renewal", { headers: { "x-sb-token": await token() } }).then((x) => (x.ok ? x.json() : null)).catch(() => null); if (on) { setNext(r); if (r?.changed) setLook((n) => n + 1); } }
+  })(); return () => { on = false; }; }, [userId, look]);
+  // Back from the bank's or Stripe's page: look again, so that a confirmed payment shows without a refresh.
+  const owes = memberRow?.status === "past_due";
+  useEffect(() => { if (!owes) return; const again = () => { if (document.visibilityState === "visible") { setBusy(false); setLook((n) => n + 1); } }; window.addEventListener("pageshow", again); document.addEventListener("visibilitychange", again); return () => { window.removeEventListener("pageshow", again); document.removeEventListener("visibilitychange", again); }; }, [owes]);
   async function go(path, body) { setBusy(true); setErr(""); const { data: s } = await supabase.auth.getSession(); const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); if (r.ok && j.url) window.location.href = j.url; else { setErr(j.error || "Something went wrong. Please try again."); setBusy(false); } }
   const money = (c, cur) => c == null ? "" : `$${(c / 100).toFixed(2)} ${(cur || "usd").toUpperCase()}`;
   const kindLabel = { pass: "Travel Pass", member_pass: "Travel Pass · member price", join: "Membership + Travel Pass", membership: "Membership", membership_renewal: "Membership renewal" };
@@ -1109,7 +1116,12 @@ function BillingTab({ userId, email }) {
         <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mt-3">Receipts open in Stripe.</p>
       </div>
       <div className="pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
-      {unread ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" ? <>
+      {unread ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" && next?.state === "confirm" ? <>
+          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your bank asks you to confirm this month&apos;s Pet Vault payment of {usd(P.member)}.</b> You do that on Stripe&apos;s secure page. Pet Vault opens once the payment goes through. Your pets and records are safe.</p>
+          <button disabled={busy} onClick={() => go("/api/stripe/renewal")} className="ppg-btn ppg-btn-primary">Confirm your payment</button>
+          <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">Don&apos;t want to continue? <button disabled={busy} onClick={() => go("/api/stripe/portal")} style={{ fontFamily: font.body, fontSize: 14.5, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Cancel membership</button></p>
+          {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
+        </> : memberRow?.status === "past_due" ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and we&apos;ll try the payment again. Pet Vault opens as soon as it goes through, which can take a few days. Your pets and records are safe.</p>
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-primary">Update my card</button>
           <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">You can also cancel there, so no more payments are tried.</p>
@@ -1120,12 +1132,14 @@ function BillingTab({ userId, email }) {
           {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
         </> : isMember ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mb-1">You're a PetPassGo member ({usd(P.member)}{P.memberUnit}).</p>
-          {memberRow?.current_period_end && <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mb-3">Current period ends {new Date(memberRow.current_period_end).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p>}
+          {next?.state === "renews" ? <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-3"><b>Your next month begins {exactly(next.at)}.</b> To stop that renewal, cancel before then. The charge itself can come a little later.</p>
+            : next?.state === "ends" ? <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-3"><b>You&apos;ve canceled.</b> Pet Vault stays open until {exactly(next.at)} and doesn&apos;t renew.</p>
+            : memberRow?.current_period_end && <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mb-3">Current period ends {new Date(memberRow.current_period_end).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</p>}
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Receipts and payment method</button>
-          <div className="mt-5 pt-4" style={{ borderTop: `1px dashed ${tokens.line}` }}>
+          {next?.state === "ends" ? null : <div className="mt-5 pt-4" style={{ borderTop: `1px dashed ${tokens.line}` }}>
             <button disabled={busy} onClick={() => go("/api/stripe/portal")} style={{ fontFamily: font.body, fontSize: 15.5, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", padding: 0, cursor: "pointer" }}>Cancel membership</button>
             <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-1">Cancel online here. No phone call. You keep access through the period you&apos;ve paid, and you won&apos;t be charged again.</p>
-          </div>
+          </div>}
           {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
         </> : <>
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mb-4">{memberRow?.status === "canceled" ? "Your membership has ended. " : ""}<b>{VAULT_NAME}</b> · {usd(P.member)}{P.memberUnit}. {VAULT_SUB} Plus {usd(P.memberPass)} Travel Passes. {MEMBERSHIP_TERMS}</p>
