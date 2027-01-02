@@ -104,8 +104,8 @@ function SectionBanner({ k, title, text }) {
   );
 }
 
-function PetSwitcher({ pets, value, onChange }) {
-  const cur = pets.some((p) => p.id === value) ? value : pets[0].id;
+function PetSwitcher({ pets, value, none, onChange }) {
+  const cur = none ? null : pets.some((p) => p.id === value) ? value : pets[0].id;
   return (
     <div className="flex gap-2 overflow-x-auto ppg-noscrollbar mb-4" role="tablist" aria-label="Your pets">
       {pets.map((p) => {
@@ -557,7 +557,7 @@ const PET_KEY = "ppg_selected_pet", PET_ID = /^[0-9a-f-]{36}$/i;
 const chosenPet = () => { try { const v = sessionStorage.getItem(PET_KEY); return PET_ID.test(v || "") ? v : null; } catch { return null; } };
 function keepPet(id) {
   try { sessionStorage.setItem(PET_KEY, id); } catch {}
-  if (window.__ppgPetSection) window.__ppgPetSection.petId = id; // a link that opened this page earlier has done its job
+  if (window.__ppgPetSection) { window.__ppgPetSection.petId = id; window.__ppgPetSection.asked = null; } // a link that opened this page earlier has done its job
   const u = new URL(window.location.href); if (u.pathname !== "/account" || u.searchParams.get("pet") === id) return;
   u.searchParams.set("tab", "vault"); u.searchParams.set("pet", id); window.history.replaceState(null, "", u.pathname + u.search + u.hash);
 }
@@ -566,13 +566,17 @@ function PetProfileTab({ userId }) {
   // With more than one pet, show one at a time (switcher on top) instead of stacking them.
   const [selPet, setSelPet] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.petId) || chosenPet());
   useEffect(() => {
-    const go = (e) => { if (e.detail?.petId) setSelPet(e.detail.petId); };
+    const go = (e) => { if (e.detail?.petId) { setAsked(null); setSelPet(e.detail.petId); } };
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
   }, []);
   const [pets, setPets] = useState([]);
+  // A link that names a pet opens that pet or says that it can't. It never shows another pet's passport, ready to print or share, in its place.
+  const [asked, setAsked] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.asked) || null);
+  const notHere = !!asked && !pets.some((p) => p.id === asked);
+  const choose = (id) => { setAsked(null); setSelPet(id); keepPet(id); };
   // The pet that was asked for; else the one chosen before; else the newest.
-  const shownPet = [selPet, chosenPet()].find((id) => pets.some((p) => p.id === id)) || pets[0]?.id || null;
+  const shownPet = notHere ? null : [selPet, chosenPet()].find((id) => pets.some((p) => p.id === id)) || pets[0]?.id || null;
   useEffect(() => { if (selPet && pets.length > 1 && shownPet === selPet) keepPet(selPet); }, [selPet, shownPet, pets.length]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -698,8 +702,14 @@ function PetProfileTab({ userId }) {
         </div>
       ) : (
         <>
-          {pets.length > 1 ? <PetSwitcher pets={pets} value={shownPet} onChange={setSelPet} /> : null}
-          {pets.filter((p) => pets.length < 2 || p.id === shownPet).map((pet) => (
+          {notHere ? (
+            <div role="alert" className="rounded-3xl p-6 mb-4" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+              <h2 style={{ fontFamily: font.display, fontSize: 22, fontWeight: 800, color: tokens.navy }}>This pet isn&apos;t on your account</h2>
+              <p className="mt-1" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>The link may be old, or the pet may have been removed. Choose one of your pets.</p>
+            </div>
+          ) : null}
+          {pets.length > 1 || notHere ? <PetSwitcher pets={pets} value={shownPet} none={notHere} onChange={choose} /> : null}
+          {pets.filter((p) => !notHere && (pets.length < 2 || p.id === shownPet)).map((pet) => (
             <PetCard key={pet.id} pet={pet} userId={userId} onPhotoUpdated={loadPets} />
           ))}
           {!showForm && (isMember ? (
@@ -1326,10 +1336,10 @@ export default function AccountPage() {
     if (want) setActiveTab({ vault: "vault", profile: "vault", trips: "trips", flight: "trips", history: "trips", billing: "billing", dashboard: "dashboard" }[want] || "dashboard");
     // ?pet=… opens that pet, not the first one. It only chooses among the pets this account can read.
     const which = new URLSearchParams(window.location.search).get("pet"), focusId = new URLSearchParams(window.location.search).get("focus") === "id";
-    if (/^[0-9a-f-]{36}$/i.test(which || "") && (!want || want === "vault")) { window.__ppgPetSection = { petId: which, section: "passport" }; setActiveTab("vault"); }
+    if (which && (!want || want === "vault")) { window.__ppgPetSection = { petId: PET_ID.test(which) ? which : null, asked: which, section: "passport" }; setActiveTab("vault"); }
     // ?focus=id (header "Pet ID" link): open Pet Vault and scroll to the pet's ID card once it has loaded.
     if (focusId) {
-      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || chosenPet(), section: "id" };
+      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || chosenPet(), asked: which || null, section: "id" };
       setActiveTab("vault");
     }
     else if (localStorage.getItem("petpassgo_open_flight_tab")) {
