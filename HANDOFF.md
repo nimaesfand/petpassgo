@@ -25,7 +25,7 @@ Newest entries go at the top of each section.
 ## Claude updates
 
 ### 2027-01-01 (late night): the payment page at launch (candidate, not published)
-- **Cards only, and no field for a promotion code.** Stripe turns other ways to pay on by itself (Link, Klarna, Cash App, Amazon Pay). The site now uses a payment method configuration of its own, `PetPassGo checkout`, made the first time it is needed. `lib/paymentMethods.js`. Apple Pay and Google Pay are added there, one at a time, after their own check.
+- **Cards only, and no field for a promotion code.** Stripe turns other ways to pay on by itself (Link, Klarna, Cash App, Amazon Pay). The site now uses a payment method configuration of its own, `PetPassGo checkout`, made the first time it is needed. `lib/paymentMethods.js`. Apple Pay and Google Pay are added there, one at a time, after their own check. Stripe's own currency conversion is off: prices are in US dollars, as the Terms say.
 - **Terms 14:** a purchase keeps the refund and cancellation terms it was made under; better newer terms apply too. Version `purchase-terms-2`. Set `TERMS_UPDATED` to the real day of publication.
 Ready for review. Not published.
 

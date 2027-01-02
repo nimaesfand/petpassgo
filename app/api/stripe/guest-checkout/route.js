@@ -98,6 +98,7 @@ async function handle(req) {
     success_url: `${base}/welcome?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}${cancelPath}`,
     ...(await paymentMethods(stripe())),
+    adaptive_pricing: { enabled: false }, // the price and the renewal text say US dollars, so that is what is charged
   };
   if (plan === "pass") {
     Object.assign(params, {
