@@ -1,4 +1,4 @@
-import { PASS_REFUNDS, TERMS_UPDATED, VAULT_REFUNDS, VAULT_RENEWS } from "../../lib/purchasePolicy";
+import { PASS_REFUNDS, TERMS_CHANGES, TERMS_UPDATED, VAULT_REFUNDS, VAULT_RENEWS } from "../../lib/purchasePolicy";
 import { LegalPage, H, P, UL, Email } from "../../components/LegalPage";
 
 export const metadata = {
@@ -90,7 +90,7 @@ export default function TermsPage() {
       <P>You can stop using the Service and ask us to delete your account at any time by emailing <Email />. We may suspend or end accounts that break these Terms.</P>
 
       <H>14. Changes to these Terms</H>
-      <P>We may update these Terms. If a change is material, we will notify you by email or in the app before it takes effect. If you keep using the Service after that, you accept the updated Terms.</P>
+      <P>{TERMS_CHANGES}</P>
 
       <H>15. Governing law</H>
       <P>These Terms are governed by the laws of the State of California, without regard to its conflict-of-law rules.</P>

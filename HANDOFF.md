@@ -24,6 +24,11 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (late night): the payment page at launch (candidate, not published)
+- **Cards only, and no field for a promotion code.** Stripe turns other ways to pay on by itself (Link, Klarna, Cash App, Amazon Pay). The site now uses a payment method configuration of its own, `PetPassGo checkout`, made the first time it is needed. `lib/paymentMethods.js`. Apple Pay and Google Pay are added there, one at a time, after their own check.
+- **Terms 14:** a purchase keeps the refund and cancellation terms it was made under; better newer terms apply too. Version `purchase-terms-2`. Set `TERMS_UPDATED` to the real day of publication.
+Ready for review. Not published.
+
 ### 2027-01-01 (late night): fixes after the independent customer test, QA 02 (candidate, not published)
 - **Logging out forgets a finished passport** on that browser, by every way of signing out and in other open tabs. A passport that isn't paid for yet stays, without the owner's name and email. `lib/savedDraft.js`.
 - **A birthday is kept only as precisely as the owner knows it:** year, month and year, or nothing. No invented day. Future months are refused on the page and on the server. Needs `PROPOSED_008_birthday_known.sql` (one empty column, after 003) to keep a partial birthday; without it everything else works. Pets already saved with an invented "15" are not changed.
