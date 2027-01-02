@@ -48,7 +48,7 @@ export default function RequirementsPreview({ answers, onVerdict, held: heldLate
       });
     fetch("/api/trip-preview", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers) })
       .then((r) => r.json())
-      .then((d) => { if (alive) setPlan({ count: Number(d?.count) || 0, steps: Array.isArray(d?.steps) ? d.steps : [], easy: d?.easy === true, held: d?.held?.message ? d.held : null }); })
+      .then((d) => { if (alive) setPlan({ count: Number(d?.count) || 0, steps: Array.isArray(d?.steps) ? d.steps : [], easy: d?.easy === true, sure: d?.sure === true, held: d?.held?.message ? d.held : null }); })
       .catch(() => { if (alive) setPlan({ count: null, steps: [], easy: false }); });
     return () => { alive = false; };
   }, [answers.airline, answers.second_airline, answers.connecting, answers.stop, answers.animal, answers.role, answers.esa, answers.origin, answers.destination, answers.pet_travel, answers.second_mode, answers.pet_count, answers.date, answers.round_trip, answers.return_date]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,7 +71,7 @@ export default function RequirementsPreview({ answers, onVerdict, held: heldLate
   const petWord = answers.role === "Service animal" ? "your service dog" : `your ${pet}`;
 
   const held = ready ? plan.held || heldLater : null;
-  const checked = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly }) : null;
+  const checked = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly, sure: plan.sure === true }) : null;
   // While the server holds the trip, that is the answer: never a green "can fly" above a trip we can't stand behind. An airline's own
   // "not allowed" is firmer than a hold and stays. A service dog's trip is held just as plainly; the DOT form in Pet Vault is a separate thing and stays on offer below.
   const onHold = !!held && checked?.key !== "no";
