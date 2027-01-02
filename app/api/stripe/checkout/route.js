@@ -8,7 +8,7 @@ import { POLICY_VERSION } from "@/lib/purchasePolicy";
 import { tripPrint } from "@/lib/tripPrint";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
-import { liveTripHold } from "@/lib/liveTripCheck";
+import { tripHold } from "@/lib/tripHold";
 import { consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 import { saveMarketingConsent } from "@/lib/marketingServer";
 import { marketingSourceForPlan } from "@/lib/marketing";
@@ -70,7 +70,7 @@ async function handle(req) {
     if (!trip) return { refused: no(404, { error: "Trip not found" }) };
     if (trip.paid) return { refused: no(409, { error: "This trip is already unlocked." }) };
     // The saved trip is judged, not what the page says about it. A trip we can't stand behind is never sold.
-    const held = await liveTripHold(sb, trip, trip.checkout_key);
+    const held = await tripHold(sb, trip, trip.checkout_key);
     if (held) return { refused: no(409, { error: held.message, reason: held.reason, held: true }) };
     return { effPlan, itinerary: tripPrint(trip) };
   };
