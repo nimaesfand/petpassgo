@@ -26,6 +26,7 @@ Newest entries go at the top of each section.
 
 ### 2027-01-02: bank confirmation, exact cancel time, 14 days (candidate, not published)
 - **"Confirm your payment" under Billing** when the bank asks for it. It opens Stripe's own page for that one invoice. The server finds the invoice from the signed-in person, never from the request. Only a paid invoice opens Pet Vault. `lib/renewalView.js`, `app/api/stripe/renewal`.
+- **Renewals stay on cards.** Stripe's invoice page follows the subscription, not our checkout settings, and offered bank debit, Klarna and others. A subscription paid by card is now set to cards only. Members who pay another way are left as they are. Stripe still adds its Link button there: that is an account setting. An open payment now stands above the purchase history.
 - **Billing names the end of the month with time and zone,** in the reader's own time zone, and says that the charge can come a little later. After canceling it says until when Pet Vault stays open. Without a certain answer from Stripe it shows the day, as before.
 - **Terms 14:** material changes at least 14 full days after the member was told. Version `purchase-terms-3`. Needs legal review. Earlier purchases keep their version.
 Ready for review. Not published.

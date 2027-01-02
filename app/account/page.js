@@ -1100,10 +1100,10 @@ function BillingTab({ userId, email }) {
   const money = (c, cur) => c == null ? "" : `$${(c / 100).toFixed(2)} ${(cur || "usd").toUpperCase()}`;
   const kindLabel = { pass: "Travel Pass", member_pass: "Travel Pass · member price", join: "Membership + Travel Pass", membership: "Membership", membership_renewal: "Membership renewal" };
   return (
-    <div className="rounded-xl p-6 sm:p-8" style={{ background: "#fff", border: `1px solid ${tokens.line}` }}>
+    <div className="rounded-xl p-6 sm:p-8" style={{ background: "#fff", border: `1px solid ${tokens.line}`, ...(owes ? { display: "flex", flexDirection: "column", alignItems: "stretch" } : {}) }}>
       <div style={{ fontFamily: font.display, fontSize: 22, color: tokens.navy }} className="mb-2">Account</div>
       {email ? <p className="mb-6" style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink, overflowWrap: "anywhere" }}>{email}</p> : null}
-      <div className="mb-6">
+      <div className="mb-6" style={owes ? { order: 2 } : undefined}>
         <div style={{ fontFamily: font.display, fontSize: 18, fontWeight: 700, color: tokens.navy }} className="mb-2">Purchase history</div>
         {purchases.length === 0 && legacyTrips.length === 0 && <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }}>No purchases yet. Stripe also emails a receipt for every payment.</p>}
         <div className="space-y-2">{purchases.map((x) => <div key={x.id} className="flex items-center justify-between gap-3 rounded-xl px-4 py-3" style={{ background: tokens.paper }}>
@@ -1115,7 +1115,7 @@ function BillingTab({ userId, email }) {
         </div>)}</div>
         <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mt-3">Receipts open in Stripe.</p>
       </div>
-      <div className="pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
+      <div className={owes ? "pt-5 mb-6" : "pt-5"} style={{ borderTop: `1px solid ${tokens.line}`, ...(owes ? { order: 1 } : {}) }}>
       {unread ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" && next?.state === "confirm" ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your bank asks you to confirm this month&apos;s Pet Vault payment of {usd(P.member)}.</b> You do that on Stripe&apos;s secure page. Pet Vault opens once the payment goes through. Your pets and records are safe.</p>
           <button disabled={busy} onClick={() => go("/api/stripe/renewal")} className="ppg-btn ppg-btn-primary">Confirm your payment</button>
@@ -1147,7 +1147,7 @@ function BillingTab({ userId, email }) {
           <div className="flex flex-wrap gap-3"><button disabled={busy} onClick={() => { if (!consent) { setErr(WITHDRAWAL_BLOCKED); return; } trackBeginCheckout("membership"); go("/api/stripe/checkout", { plan: "membership", immediate_access_consent: true, marketing_opt_in: tips }); }} className="ppg-btn ppg-btn-primary">{JOIN_CTA}</button><button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Receipts and cards</button></div>
         </>}
       </div>
-      <MarketingSettings onMarketingChange={setTips} />
+      <div style={owes ? { order: 3 } : undefined}><MarketingSettings onMarketingChange={setTips} /></div>
     </div>
   );
 }
