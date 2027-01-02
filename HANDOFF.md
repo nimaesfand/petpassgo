@@ -24,6 +24,16 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (late night): payments after the second review (candidate, not published)
+- **Needs the revised `PROPOSED_006` first.** It no longer marks older purchases or passports as finished: a date, a purchase row or a pet doesn't prove delivery. New server-only columns: `finished_at` and `progress` on guest_checkouts and passport_drafts, `granted_until` on memberships. What was ordered, asked of Stripe and promised can't be changed afterwards, not even by the server.
+- **A reservation isn't a payment page.** Nobody gets a page until the request that made the reservation has finished its last check. A guest's order is saved with the reservation, and only that order is delivered.
+- **Cut-off claims finish by themselves** in the hourly check, however old the payment is. Older ones are judged by what is there. Nothing an owner deleted comes back, and no money moves for an older purchase.
+- **Only paid time is open.** The two extra hours around a renewal are gone. Between the end of a paid month and Stripe's first try, Pet Vault is closed for a short time and the account says the renewal is being processed. It isn't called a failed card.
+- **Refunds are judged first,** and only refunds that went through count. Two more webhook events: `refund.updated`, `refund.failed` (12 in all).
+- **Terms 7.3:** full refund of a Pet Vault charge within seven days. The wording lives in `lib/purchasePolicy.js`; every purchase keeps its text. Set `TERMS_UPDATED` to the real day of publication.
+- **Clinic page:** a confirmation is saved only while the record reads as the clinic saw it. No database change needed for this.
+- **Time on a membership that no payment explains is never taken away by the check.** A person gets a case.
+
 ### 2027-01-01 (night): destination rules, test email, combined Vault (nothing published)
 - A destination whose own rule nobody has reviewed holds the trip: no Travel Pass, no checklist unlock, no "can fly". For the 48 states that means the STATE's rule. No state has one yet, so every new trip sale is held. Paid trips stay open. `lib/ruleScope.js`, `lib/verdict.js`, `lib/saleGuard.js`.
 - A rule label in the code belongs to the exact words, source page, status and places that were reviewed. Any change takes the label away. A place or mode that can't be read makes the whole rule answer nothing.
