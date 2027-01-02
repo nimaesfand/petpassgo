@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (late night): a shared device forgets the last customer (candidate, not published, no database change)
+- Logging out clears everything this browser remembers about a customer: a finished or unfinished pet, its photo, trip answers, emails. Every open tab starts over, so refresh, Back and opening the site again find nothing. The privacy choice and which ad brought the visitor stay.
+- Nothing bought or finished is lost. Purchases are in the account. A finished passport waits seven days on the server: the emailed link or joining with the same email brings it back. An unfinished one that was never sent is gone after logging out, on purpose.
+- The link of a passport that is already in an account, or has expired, says only that. The page after a payment no longer repeats the buyer's email once the purchase is in an account.
+- Google, Meta and TikTok no longer get addresses that open with a secret: saved passports, shared records, a clinic's reply, the page after a payment, the email on the login page. Ad campaigns and page views are still measured. TikTok and Meta no longer get the purchase event of a guest checkout, because they read the address themselves; Google still does.
+- Undo: publish the version before it.
+
 ### 2027-01-01 (night): trips we can't stand behind are held (candidate, not published, no database change)
 - The live trip check says "This is a simple flight" on routes whose destination wants papers, such as Houston to Los Angeles. This release stops that.
 - A trip is sold or unlocked only when every rule is reviewed, the destination state's own included. No state has one yet, so every new trip sale and unlock is held. Nothing says "can fly" for a held trip. The airline comparison stays.

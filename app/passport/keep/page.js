@@ -27,7 +27,8 @@ export default function KeepPassport() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get("t") || "";
+    // The link leaves the address bar once this browser remembers it: after logging out, Back doesn't open it again.
+    let token = new URLSearchParams(window.location.search).get("t") || ""; try { token = token || localStorage.getItem(KEEP_TOKEN_KEY) || ""; } catch {}
     setT(token);
     (async () => {
       const r = await fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`);
@@ -38,7 +39,7 @@ export default function KeepPassport() {
         if (!me?.session) { forgetDraft(token); setState("taken"); return; }
       } else if (!j.expired) setD(j);
       if (j.expired) { setState("expired"); return; }
-      try { localStorage.setItem(KEEP_TOKEN_KEY, token); } catch {}
+      try { localStorage.setItem(KEEP_TOKEN_KEY, token); window.history.replaceState(null, "", window.location.pathname); } catch {}
       const { data } = await supabase.auth.getSession();
       if (!data?.session) { setState("guest"); return; }
       setState("moving");

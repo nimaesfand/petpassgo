@@ -76,7 +76,7 @@ export default function WelcomePage() {
           ) : s === "exists" || s === "claimed" ? (
             <>
               <h1 style={h} className="mb-1">You're all set</h1>
-              <p style={p} className="mb-5">{s === "exists" ? <>You already have an account with <strong>{info.email}</strong>. Your purchase is on it. Log in to continue.</> : <>Your purchase is saved to <strong>{info.email}</strong>. Log in to continue.</>}</p>
+              <p style={p} className="mb-5">{s === "exists" ? <>You already have an account with <strong>{info.email}</strong>. Your purchase is on it. Log in to continue.</> : info.email ? <>Your purchase is saved to <strong>{info.email}</strong>. Log in to continue.</> : <>Your purchase is saved in your account. Log in with the email you paid with.</>}</p>
               <a href="/login" style={btn} className="btn-primary block text-center rounded-full py-3.5 text-[16px]">Log in</a>
             </>
           ) : (
