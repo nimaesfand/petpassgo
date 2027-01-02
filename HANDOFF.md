@@ -24,6 +24,12 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: bank confirmation, exact cancel time, 14 days (candidate, not published)
+- **"Confirm your payment" under Billing** when the bank asks for it. It opens Stripe's own page for that one invoice. The server finds the invoice from the signed-in person, never from the request. Only a paid invoice opens Pet Vault. `lib/renewalView.js`, `app/api/stripe/renewal`.
+- **Billing names the end of the month with time and zone,** in the reader's own time zone, and says that the charge can come a little later. After canceling it says until when Pet Vault stays open. Without a certain answer from Stripe it shows the day, as before.
+- **Terms 14:** material changes at least 14 full days after the member was told. Version `purchase-terms-3`. Needs legal review. Earlier purchases keep their version.
+Ready for review. Not published.
+
 ### 2027-01-01 (late night): a shared device forgets the last customer (candidate, not published, no database change)
 - Logging out clears everything this browser remembers about a customer: a finished or unfinished pet, its photo, trip answers, emails. Every open tab starts over, so refresh, Back and opening the site again find nothing. The privacy choice and which ad brought the visitor stay.
 - Nothing bought or finished is lost. Purchases are in the account. A finished passport waits seven days on the server: the emailed link or joining with the same email brings it back. An unfinished one that was never sent is gone after logging out, on purpose.
