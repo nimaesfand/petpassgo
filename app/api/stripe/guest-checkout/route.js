@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { stripe, priceId, siteUrl, serviceClient, isMember } from "@/lib/stripeServer";
-import { cleanTrip, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
+import { priceId, siteUrl, serviceClient, isMember } from "@/lib/stripeServer";
+import { cleanTrip, isPaid, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
 import { sendResendEmail } from "@/lib/serverEmail";
 import { SITE_URL } from "@/lib/site";
 import { routeAllowed } from "@/lib/airports";
@@ -8,7 +8,11 @@ import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
 import { liveTripHold } from "@/lib/liveTripCheck";
 import { checkoutKeyFromAnswers } from "@/lib/checkoutKey";
-import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
+import { consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
+import { openPaymentPage } from "@/lib/paymentPage";
+import { fulfilSession } from "@/lib/fulfil";
+import { POLICY_VERSION } from "@/lib/purchasePolicy";
+import { tripPrint } from "@/lib/tripPrint";
 
 export const dynamic = "force-dynamic";
 
@@ -57,32 +61,36 @@ async function handle(req) {
   if (rlErr) throw rlErr;
   if (!allowed) return NextResponse.json({ error: "Too many tries. Please wait a few minutes and try again." }, { status: 429 });
 
-  // Already has an account? Log in instead (members get the member price; no second membership).
-  const uid = await userIdByEmail(sb, email);
-  if (uid) return NextResponse.json({ action: "login", member: await isMember(sb, uid) });
-
-  // Paid already, but no password yet: never a second payment. The link to finish goes to that inbox only, never to this page.
-  const waiting = await paidAndWaiting(sb, email);
-  if (waiting) {
+  // Asked now, and again once this email's one payment page is reserved.
+  const key = trip ? checkoutKeyFromAnswers(body.trip) : null;
+  const look = async () => {
+    // Already has an account? Log in instead (members get the member price; no second membership).
+    const uid = await userIdByEmail(sb, email);
+    if (uid) return { status: 200, body: { action: "login", member: await isMember(sb, uid) } };
+    // Paid already, but no password yet: never a second payment. The link to finish goes to that inbox only, never to this page.
+    const waiting = await paidAndWaiting(sb, email);
+    if (waiting) return paidAlready(waiting);
+    const held = trip ? await liveTripHold(sb, trip, key) : null;
+    return held ? { status: 409, body: { error: held.message, reason: held.reason, held: true } } : null;
+  };
+  const paidAlready = async (waiting) => {
     const sent = process.env.RESEND_API_KEY && process.env.REMINDER_FROM_EMAIL ? await sendResendEmail({
       to: email, kind: "finish_purchase", idempotencyKey: `finish-${waiting.id}-${new Date().toISOString().slice(0, 13)}`, subject: "Finish setting up your PetPassGo account",
       text: ["Hi,", "", "Your payment went through. All that's left is a password:", `${SITE_URL}/welcome?session_id=${waiting.stripe_checkout_session_id}`, "", "Questions? Just reply to this email.", "", "PetPassGo"].join("\n"),
     }) : null;
-    return NextResponse.json({ error: sent?.ok ? "You've already paid with this email. We just sent you a link to finish setting up your account." : "You've already paid with this email. Create your account with the same email and your purchase will be there, or email support@petpassgo.com.", state: "paid" }, { status: 409 });
-  }
+    return { status: 409, body: { error: sent?.ok ? "You've already paid with this email. We just sent you a link to finish setting up your account." : "You've already paid with this email. Create your account with the same email and your purchase will be there, or email support@petpassgo.com.", state: "paid" } };
+  };
+  const first = await look();
+  if (first) return NextResponse.json(first.body, { status: first.status });
 
-  const held = trip ? await liveTripHold(sb, trip, checkoutKeyFromAnswers(body.trip)) : null;
-  if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
-
-  const { data: row, error } = await sb.from("guest_checkouts").insert({ plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true }).select("id").single();
-  if (error) throw error;
-
-  const consent = euUk ? await recordWithdrawalConsent(sb, { email, plan, guestCheckoutId: row.id }) : null;
+  const consent = euUk ? await recordWithdrawalConsent(sb, { email, plan, guestCheckoutId: null }) : null;
   const base = siteUrl(req);
-  const meta = { guest: "1", guest_checkout_id: row.id, plan, ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) };
+  const itinerary = trip ? tripPrint({ ...trip, checkout_key: key }) : null;
+  // The guest purchase carries the reservation's own number, so it is made once however often this is asked.
+  const meta = { guest: "1", guest_checkout_id: "{ATTEMPT}", attempt_id: "{ATTEMPT}", policy: POLICY_VERSION, plan, ...(itinerary ? { itinerary } : {}), ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) };
   const params = {
     metadata: meta,
-    client_reference_id: row.id,
+    client_reference_id: "{ATTEMPT}",
     customer_email: email,
     custom_fields: NAME_FIELDS,
     success_url: `${base}/welcome?session_id={CHECKOUT_SESSION_ID}`,
@@ -103,13 +111,24 @@ async function handle(req) {
     Object.assign(params, {
       mode: "subscription",
       line_items: items,
-      subscription_data: { metadata: { guest_checkout_id: row.id, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
+      subscription_data: { metadata: { guest_checkout_id: "{ATTEMPT}", policy: POLICY_VERSION, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
       custom_text: { submit: { message: "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime in your PetPassGo account." } },
       payment_method_data: { allow_redisplay: "always" },
     });
   }
-  const session = await stripe().checkout.sessions.create(params);
-  await sb.from("guest_checkouts").update({ stripe_checkout_session_id: session.id }).eq("id", row.id);
-  if (consent) await attachConsentSession(sb, consent.id, session.id);
-  return NextResponse.json({ action: "checkout", url: session.url });
+  const r = await openPaymentPage(sb, {
+    who: { email }, want: { plan, itinerary }, build: params, check: look,
+    onReserved: async (a) => {
+      const { error } = await sb.from("guest_checkouts").insert({ id: a.id, plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true });
+      if (error && error.code !== "23505") throw error;
+      if (consent) { const { error: link } = await sb.from("withdrawal_consents").update({ guest_checkout_id: a.id }).eq("id", consent.id); if (link) throw link; }
+    },
+  });
+  if (r.refused) return NextResponse.json(r.refused.body, { status: r.refused.status });
+  if (r.finished) {
+    if (isPaid(r.finished)) await fulfilSession(sb, r.finished).catch((e) => console.error("guest finish", e?.message));
+    const done = await look();
+    return NextResponse.json(done?.body || { error: "Your payment is still going through. You don't need to pay again. Questions: support@petpassgo.com.", state: "pending" }, { status: done?.status || 409 });
+  }
+  return NextResponse.json({ action: "checkout", url: r.url });
 }

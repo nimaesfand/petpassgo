@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireUser, vaultIsOpen } from "../../../lib/paidUser";
 import { loadTripPlan, isEasyTrip } from "../../../lib/easyTrip";
 import { liveTripHold } from "../../../lib/liveTripCheck";
+import { whileUnchanged } from "../../../lib/tripPrint";
 import { allowRequest, clientIp } from "../../../lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,9 @@ export async function POST(req) {
   if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
   const plan = await loadTripPlan(sb, trip);
   if (!isEasyTrip(trip, plan)) return NextResponse.json({ error: "This trip has a few harder steps, so it needs a Travel Pass.", easy: false }, { status: 409 });
-  const { error } = await sb.from("trips").update({ paid: true, paid_at: new Date().toISOString(), free_trip: true, status: "ready" }).eq("id", trip.id).eq("user_id", user.id).eq("paid", false);
+  // Opened only if it is still exactly the trip that was checked.
+  const { data: done, error } = await whileUnchanged(sb.from("trips").update({ paid: true, paid_at: new Date().toISOString(), free_trip: true, status: "ready" }).eq("id", trip.id).eq("user_id", user.id).eq("paid", false), trip).select("id");
   if (error) { console.error("free_trip_unlock", error.code, error.message); return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 }); }
+  if (!done?.length) return NextResponse.json({ error: "This trip changed while we were checking it. Please try again." }, { status: 409 });
   return NextResponse.json({ ok: true, trip_id: trip.id });
 }

@@ -186,6 +186,7 @@ export default function PetPassGoQuiz() {
     airline: "",
     flight_number: "",
     flight_snapshot: null,
+    leg_choice: null, // "one_way" | "return" once the owner chooses; nothing is chosen for them
     round_trip: false,
     return_date: "",
     return_flight_number: "",
@@ -213,8 +214,9 @@ export default function PetPassGoQuiz() {
         try {
           const savedAnswers = JSON.parse(pending);
           setAnswers(savedAnswers);
-          setStep(6);
-          const intent = localStorage.getItem("petpassgo_purchase_intent");
+          const said = savedAnswers.leg_choice === "one_way" || savedAnswers.leg_choice === "return";
+          setStep(said ? 6 : 3); // saved before this question had to be answered: ask it now
+          const intent = said ? localStorage.getItem("petpassgo_purchase_intent") : null;
           if (intent === "join" || intent === "pass" || intent === "free") setAutoBuy(intent);
           localStorage.removeItem("petpassgo_purchase_intent");
         } catch (e) {
@@ -453,7 +455,7 @@ export default function PetPassGoQuiz() {
                   const date = f.flight_date || answers.date;
                   setAnswers((a) => ({ ...a, origin, destination, date, airline: airline || a.airline, flight_number: f.flight_iata || f.requested_iata || "", flight_snapshot: f }));
                   // Everything we need came from the flight: skip ahead to "how does your pet fly?"
-                  if (airline && date && routeAllowed(origin, destination)) setTimeout(() => setStep(5), 900);
+                  if (airline && date && routeAllowed(origin, destination)) setTimeout(() => setStep(answers.leg_choice ? 5 : 3), 900);
                 }}
               />
               ) : null}
@@ -473,11 +475,11 @@ export default function PetPassGoQuiz() {
                 When do you leave?
               </h2>
               <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.muted }} className="mb-4">
-                One way is the usual trip. Choose round trip only if you fly back.
+                Choose one way, or round trip if you fly back with your pet.
               </p>
               <div className="flex gap-2 mb-4">
-                <button type="button" onClick={() => setAnswers((a) => ({ ...a, round_trip: false, return_date: "", return_flight_number: "", return_flight_snapshot: null }))} className="rounded-full px-4 py-2.5" style={{ fontFamily: font.body, fontWeight: 700, background: !answers.round_trip ? tokens.navy : "#fff", color: !answers.round_trip ? "#fff" : tokens.navy, border: `2px solid ${tokens.navy}`, cursor: "pointer" }}>One way</button>
-                <button type="button" onClick={() => set("round_trip", true)} className="rounded-full px-4 py-2.5" style={{ fontFamily: font.body, fontWeight: 700, background: answers.round_trip ? tokens.navy : "#fff", color: answers.round_trip ? "#fff" : tokens.navy, border: `2px solid ${tokens.navy}`, cursor: "pointer" }}>Round trip</button>
+                <button type="button" onClick={() => setAnswers((a) => ({ ...a, leg_choice: "one_way", round_trip: false, return_date: "", return_flight_number: "", return_flight_snapshot: null }))} aria-pressed={answers.leg_choice === "one_way"} className="rounded-full px-4 py-2.5" style={{ fontFamily: font.body, fontWeight: 700, background: answers.leg_choice === "one_way" ? tokens.navy : "#fff", color: answers.leg_choice === "one_way" ? "#fff" : tokens.navy, border: `2px solid ${tokens.navy}`, cursor: "pointer" }}>One way</button>
+                <button type="button" onClick={() => setAnswers((a) => ({ ...a, leg_choice: "return", round_trip: true }))} aria-pressed={answers.leg_choice === "return"} className="rounded-full px-4 py-2.5" style={{ fontFamily: font.body, fontWeight: 700, background: answers.leg_choice === "return" ? tokens.navy : "#fff", color: answers.leg_choice === "return" ? "#fff" : tokens.navy, border: `2px solid ${tokens.navy}`, cursor: "pointer" }}>Round trip</button>
               </div>
               <label style={{ fontFamily: font.body, fontSize: 14, fontWeight: 700, color: tokens.navy }}>Depart</label>
               <input
@@ -504,7 +506,7 @@ export default function PetPassGoQuiz() {
                   {answers.return_date && <p style={{ fontFamily: font.body, fontWeight: 700, fontSize: 16, color: tokens.navy }} className="mt-2">Back {fmtTripDate(answers.return_date)}</p>}
                 </div>
               )}
-              <NavRow onBack={back} onNext={next} nextDisabled={!answers.date || (answers.round_trip && !answers.return_date)} />
+              <NavRow onBack={back} onNext={next} nextDisabled={!answers.leg_choice || !answers.date || (answers.round_trip && !answers.return_date)} />
             </>
           )}
 

@@ -25,7 +25,7 @@ export async function POST(req) {
 
   const svc = serviceClient();
   const since = new Date(Date.now() - 864e5).toISOString();
-  const { count } = await svc.from("passport_drafts").select("id", { count: "exact", head: true }).ilike("email", email).gte("created_at", since);
+  const { count } = await svc.from("passport_drafts").select("id", { count: "exact", head: true }).eq("email", email).gte("created_at", since);
   if ((count || 0) >= 5) return NextResponse.json({ error: "You've made a few passports today. Check your email for the links." }, { status: 429 });
 
   const token = crypto.randomBytes(24).toString("base64url");

@@ -1199,8 +1199,9 @@ async function confirmPurchase(sid) {
           const mark = `ppg_opened_${sid}`;
           let first = false; try { first = !sessionStorage.getItem(mark); sessionStorage.setItem(mark, "1"); } catch {}
           if (first && (!before || i > 0 || j.pets)) { const q = new URLSearchParams(window.location.search); q.set("checkout", "success"); q.set("session_id", sid); window.location.replace(`${window.location.pathname}?${q}`); return new Promise(() => {}); }
-          return true;
+          return "paid";
         }
+        if (j.state === "review") return "review"; // paid and on file; a person looks at the trip
         if (j.state === "unknown" || j.state === "unpaid") return false;
       } else {
         const { data: now } = await supabase.rpc("my_membership"); if (now) return true;
@@ -1221,7 +1222,7 @@ function CheckoutBanner() {
       try { if (localStorage.getItem("petpassgo_pending_trip") && localStorage.getItem("petpassgo_purchase_intent") === "free") { window.location.href = "/assessment"; return; } } catch {}
       setMsg("checking");
       const sid = u.get("session_id");
-      confirmPurchase(sid).then((ok) => { setMsg(ok ? "paid" : "waiting"); if (ok) setSessionId(sid); });
+      confirmPurchase(sid).then((state) => { setMsg(state === true ? "paid" : state || "waiting"); if (state === true || state === "paid") setSessionId(sid); });
       // Fire Purchase (and MembershipStart for membership kinds) once, with the
       // real amount/kind from the purchases row written by the Stripe webhook.
       if (sid) (async () => {
@@ -1239,7 +1240,7 @@ function CheckoutBanner() {
   }, []);
   if (!msg) return null;
   if (msg === "free") return <FreeTripWelcome onClose={() => setMsg(null)} />;
-  return <><div role="status" className="rounded-2xl p-4 mb-6 flex items-start gap-3 ppg-rise" style={{ background: "#fff", border: `1px solid ${msg === "paid" ? tokens.green : tokens.line}`, fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}><span className="flex-1">{msg === "paid" ? <><b>You&apos;re all set.</b> Everything is unlocked below.</> : msg === "checking" ? "Opening your purchase…" : msg === "waiting" ? <><b>We&apos;re still opening your purchase.</b> You don&apos;t need to pay again. Refresh in a minute. If it stays locked, email <a href="mailto:support@petpassgo.com" style={{ color: tokens.navy, fontWeight: 700 }}>support@petpassgo.com</a> and we&apos;ll fix it.</> : msg}</span><button type="button" aria-label="Dismiss" onClick={() => setMsg(null)} style={{ background: "none", border: "none", cursor: "pointer", color: tokens.muted, padding: 2 }}><Icon name="x" size={18} /></button></div>
+  return <><div role="status" className="rounded-2xl p-4 mb-6 flex items-start gap-3 ppg-rise" style={{ background: "#fff", border: `1px solid ${msg === "paid" ? tokens.green : tokens.line}`, fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}><span className="flex-1">{msg === "paid" ? <><b>You&apos;re all set.</b> Everything is unlocked below.</> : msg === "review" ? <><b>Your payment is safe.</b> Your trip changed or needs a check, so a person is looking at it. We&apos;ll email you. You don&apos;t need to pay again. Questions: <a href="mailto:support@petpassgo.com" style={{ color: tokens.navy, fontWeight: 700 }}>support@petpassgo.com</a></> : msg === "checking" ? "Opening your purchase…" : msg === "waiting" ? <><b>We&apos;re still opening your purchase.</b> You don&apos;t need to pay again. Refresh in a minute. If it stays locked, email <a href="mailto:support@petpassgo.com" style={{ color: tokens.navy, fontWeight: 700 }}>support@petpassgo.com</a> and we&apos;ll fix it.</> : msg}</span><button type="button" aria-label="Dismiss" onClick={() => setMsg(null)} style={{ background: "none", border: "none", cursor: "pointer", color: tokens.muted, padding: 2 }}><Icon name="x" size={18} /></button></div>
   {sessionId && <FeedbackPrompt kind="purchase" refKey={sessionId} title="How did that feel?" blurb="A quick rating helps us make PetPassGo better." />}</>;
 }
 

@@ -15,8 +15,10 @@ async function handle(email) {
   email = String(email || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter an email." }, { status: 400 });
   const sb = serviceClient();
-  const { data: listed } = await sb.from("comp_emails").select("email").ilike("email", email).maybeSingle();
-  if (!listed) return NextResponse.json({ error: "Not on the team list." }, { status: 403 });
+  // Compared letter by letter: in a pattern, "%" or "_" in the typed address would match somebody else's.
+  const { data: team, error: teamErr } = await sb.from("comp_emails").select("email");
+  if (teamErr) return NextResponse.json({ error: "Please try again." }, { status: 503 });
+  if (!(team || []).some((x) => String(x.email || "").trim().toLowerCase() === email)) return NextResponse.json({ error: "Not on the team list." }, { status: 403 });
 
   let uid = await userIdByEmail(sb, email);
   if (!uid) {
@@ -25,7 +27,7 @@ async function handle(email) {
     uid = data.user.id;
   }
   // Make sure the membership is there even if the account already existed.
-  await sb.from("memberships").upsert({ user_id: uid, status: "active", current_period_end: null }, { onConflict: "user_id" });
+  await sb.from("memberships").upsert({ user_id: uid, status: "active", current_period_end: null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 
   const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   await anon.auth.resetPasswordForEmail(email, { redirectTo: `${SITE_URL}/login` });

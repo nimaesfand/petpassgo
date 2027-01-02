@@ -28,6 +28,9 @@ export default function WelcomePage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
+  // busy = it is being finished right now. Ask again by itself, a few times.
+  const [asked, setAsked] = useState(0);
+  useEffect(() => { if (info?.state !== "busy" || asked >= 8) return; const t = setTimeout(() => setAsked((n) => n + 1), 4000); return () => clearTimeout(t); }, [info, asked]);
   useEffect(() => {
     const sid = new URLSearchParams(window.location.search).get("session_id") || "";
     setSessionId(sid);
@@ -35,7 +38,7 @@ export default function WelcomePage() {
       .then((r) => r.json().catch(() => ({ state: "error" })))
       .then((j) => { setInfo(j); if (j.state === "exists" || j.state === "claimed") clearSaved(); if (sid && (j.state === "new" || j.state === "exists")) trackPurchaseOnce({ transactionId: sid, value: j.amount_cents != null ? j.amount_cents / 100 : undefined, currency: j.currency || "USD", kind: j.plan }); })
       .catch(() => setInfo({ state: "error" }));
-  }, []);
+  }, [asked]);
 
   async function finish(e) {
     e.preventDefault();
@@ -43,6 +46,11 @@ export default function WelcomePage() {
     const r = await fetch("/api/welcome/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: sessionId, password, marketing_opt_in: tips }) });
     const j = await r.json().catch(() => ({}));
     if (j.state === "exists" || j.state === "claimed") { clearSaved(); setInfo((i) => ({ ...i, state: j.state })); setBusy(false); return; }
+    if (j.account) { // the account is made; only the purchase needs another moment. Signed in, the account page finishes it.
+      const { error } = await supabase.auth.signInWithPassword({ email: j.email, password });
+      if (!error) { clearSaved(); window.location.href = `/account?checkout=success`; return; }
+    }
+    if (j.state === "busy") { setInfo((i) => ({ ...i, state: "busy" })); setBusy(false); return; }
     if (!r.ok) { setErr(j.error || "Something went wrong. Please try again."); setBusy(false); return; }
     trackEvent("sign_up", { content_name: "account" });
     const { error } = await supabase.auth.signInWithPassword({ email: j.email, password });
@@ -79,7 +87,13 @@ export default function WelcomePage() {
               <p style={p} className="mb-5">{s === "exists" ? <>You already have an account with <strong>{info.email}</strong>. Your purchase is on it. Log in to continue.</> : <>Your purchase is saved to <strong>{info.email}</strong>. Log in to continue.</>}</p>
               <a href="/login" style={btn} className="btn-primary block text-center rounded-full py-3.5 text-[16px]">Log in</a>
             </>
-          ) : s === "error" ? (
+          ) : s === "busy" ? (
+            <div role="status">
+              <h1 style={h} className="mb-1">We&apos;re finishing your purchase</h1>
+              <p style={p} className="mb-5">Your payment went through. This takes a minute, and you don&apos;t need to pay again.</p>
+              {asked >= 8 ? <button type="button" onClick={() => window.location.reload()} style={btn} className="btn-primary w-full rounded-full py-3.5 text-[16px]">Check again</button> : null}
+            </div>
+          ) : s === "error" || s === "retry" ? (
             <>
               <h1 style={h} className="mb-1">We couldn&apos;t finish just now</h1>
               <p style={p} className="mb-5">If you paid, your payment is safe and you don&apos;t need to pay again. Try once more in a minute, or email support@petpassgo.com and we&apos;ll finish it for you.</p>

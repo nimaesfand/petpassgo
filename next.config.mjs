@@ -1,5 +1,10 @@
+import { refuseWrongEnv } from "./lib/envGuard.mjs";
+
+refuseWrongEnv(); // a preview that could reach real customers or real money is never built
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: { NEXT_PUBLIC_PPG_PREVIEW: process.env.VERCEL_ENV === "preview" ? "1" : "" },
   // One page per job. Old pages point to where that job lives now.
   async redirects() {
     return [

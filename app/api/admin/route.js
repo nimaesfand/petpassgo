@@ -59,7 +59,7 @@ export async function POST(req) {
       const { data: m } = await ctx.admin.from("memberships").select("*").eq("user_id", target).maybeSingle();
       const base = m?.current_period_end && new Date(m.current_period_end) > new Date() ? new Date(m.current_period_end) : new Date();
       const end = new Date(base.getTime() + days * 86400000).toISOString();
-      const { error } = await ctx.admin.from("memberships").upsert({ user_id: target, status: "active", current_period_end: end, stripe_customer_id: m?.stripe_customer_id || null, stripe_subscription_id: m?.stripe_subscription_id || null, updated_at: new Date().toISOString() });
+      const { error } = await ctx.admin.from("memberships").upsert({ user_id: target, status: "active", current_period_end: end, granted_until: end, stripe_customer_id: m?.stripe_customer_id || null, stripe_subscription_id: m?.stripe_subscription_id || null, updated_at: new Date().toISOString() });
       if (error) throw error; await audit(ctx, target, "grant_membership_days", { days, previous_period_end: m?.current_period_end || null, new_period_end: end });
       return NextResponse.json({ ok: true, current_period_end: end });
     }

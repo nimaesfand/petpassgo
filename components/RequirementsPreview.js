@@ -73,8 +73,8 @@ export default function RequirementsPreview({ answers, onVerdict, held: heldLate
   const held = ready ? plan.held || heldLater : null;
   const checked = ready ? tripVerdict({ rows, trip: { ...answers, petName: petWord }, fitWarnings: tripFitWarnings(answers), stepCount: plan.count, easy: plan.easy, dotOnly }) : null;
   // While the server holds the trip, that is the answer: never a green "can fly" above a trip we can't stand behind. An airline's own
-  // "not allowed" is firmer than a hold and stays. A service dog's mainland trip keeps its own answer: nothing is sold or opened for that trip, only the DOT form in Pet Vault.
-  const onHold = !!held && checked?.key !== "no" && !dotOnly;
+  // "not allowed" is firmer than a hold and stays. A service dog's trip is held just as plainly; the DOT form in Pet Vault is a separate thing and stays on offer below.
+  const onHold = !!held && checked?.key !== "no";
   const verdict = onHold ? { key: "check", label: "Needs a check", title: "We can't confirm this trip yet", text: held.message } : checked;
   const vKey = verdict?.key || null;
   const easy = !!verdict?.easy;

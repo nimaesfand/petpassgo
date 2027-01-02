@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
-import { stripe, priceId, userFromReq, membershipRow, subscriptionsFor, syncSubscription, customerFor, siteUrl, serviceClient } from "@/lib/stripeServer";
-import { bestSubscription, earlierPages, rowIsActive, vaultState } from "@/lib/billingRules";
+import { priceId, userFromReq, membershipRow, subscriptionsFor, syncMembership, customerFor, siteUrl, serviceClient } from "@/lib/stripeServer";
+import { rowIsActive, vaultState } from "@/lib/billingRules";
+import { openPaymentPage } from "@/lib/paymentPage";
+import { fulfilSession } from "@/lib/fulfil";
+import { isPaid } from "@/lib/guestCheckout";
+import { POLICY_VERSION } from "@/lib/purchasePolicy";
+import { tripPrint } from "@/lib/tripPrint";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
 import { liveTripHold } from "@/lib/liveTripCheck";
-import { attachConsentSession, consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
+import { consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 import { saveMarketingConsent } from "@/lib/marketingServer";
 import { marketingSourceForPlan } from "@/lib/marketing";
 
@@ -43,46 +48,41 @@ async function handle(req) {
   const euUk = needsWithdrawalConsent(req);
   if (euUk && !consentAccepted(body)) return NextResponse.json({ error: WITHDRAWAL_BLOCKED }, { status: 400 });
 
-  const sb = serviceClient();
-  // Our record AND Stripe are asked, so a late message, a missed one or a failed read can never sell a second Pet Vault.
-  const row = await membershipRow(sb, user.id);
-  const subs = await subscriptionsFor(sb, user.id, row);
-  const vault = vaultState(row, subs), member = vault === "member";
-  if (plan === "member_pass" && !member) return NextResponse.json({ error: "The $14.99 USD pass is for members." }, { status: 403 });
-  if (member && !rowIsActive(row)) await syncSubscription(sb, bestSubscription(subs), user.id).catch((e) => console.error("checkout sync", e?.message)); // paid at Stripe but not open here: open it
-  if (plan !== "member_pass" && vault === "past_due") return NextResponse.json({ error: "Your last Pet Vault payment didn't go through. Update your card in your account, under Billing, and it opens again. You don't need to buy it twice.", state: "past_due" }, { status: 409 });
-  if (plan !== "member_pass" && vault === "pending") return NextResponse.json({ error: PENDING, state: "pending" }, { status: 409 });
-  if ((plan === "join" || plan === "membership") && member) return NextResponse.json({ error: "You're already a member. Pet Vault is open in your account.", state: "member" }, { status: 409 });
-  // The standalone $29.99 pass is retired: a Travel Pass comes with Pet Vault ("join"),
-  // or at the member price for members. Old "pass" requests map here.
-  const effPlan = plan === "pass" ? (member ? "member_pass" : "join") : plan;
+  const sb = serviceClient(), tripPlan = plan !== "membership";
+  if (tripPlan && !/^[0-9a-f-]{36}$/i.test(String(tripId || ""))) return NextResponse.json({ error: "Missing trip" }, { status: 400 });
 
-  if (effPlan !== "membership") {
-    if (!tripId) return NextResponse.json({ error: "Missing trip" }, { status: 400 });
+  // Our record AND Stripe are asked, so a late message, a missed one or a failed read can never sell a second Pet Vault.
+  // Asked twice: now, and again once this person's one payment page is reserved and nobody else can start a purchase for them.
+  const no = (status, body) => ({ status, body });
+  const look = async () => {
+    const row = await membershipRow(sb, user.id), subs = await subscriptionsFor(sb, user.id, row);
+    const vault = vaultState(row, subs), member = vault === "member";
+    if (plan === "member_pass" && !member) return { refused: no(403, { error: "The $14.99 USD pass is for members." }) };
+    if (member && !rowIsActive(row)) await syncMembership(sb, user.id).catch((e) => console.error("checkout sync", e?.message)); // paid at Stripe but not open here: open it
+    if (plan !== "member_pass" && vault === "past_due") return { refused: no(409, { error: "Your last Pet Vault payment didn't go through. Update your card in your account, under Billing, and it opens again. You don't need to buy it twice.", state: "past_due" }) };
+    if (plan !== "member_pass" && vault === "pending") return { refused: no(409, { error: PENDING, state: "pending" }) };
+    if ((plan === "join" || plan === "membership") && member) return { refused: no(409, { error: "You're already a member. Pet Vault is open in your account.", state: "member" }) };
+    // The standalone $29.99 pass is retired: a Travel Pass comes with Pet Vault ("join"), or at the member price for members.
+    const effPlan = plan === "pass" ? (member ? "member_pass" : "join") : plan;
+    if (effPlan === "membership") return { effPlan, itinerary: null };
     const { data: trip, error: tripErr } = await sb.from("trips").select("*").eq("id", tripId).eq("user_id", user.id).maybeSingle();
     if (tripErr) throw tripErr;
-    if (!trip || trip.user_id !== user.id) return NextResponse.json({ error: "Trip not found" }, { status: 404 });
-    if (trip.paid) return NextResponse.json({ error: "This trip is already unlocked." }, { status: 409 });
+    if (!trip) return { refused: no(404, { error: "Trip not found" }) };
+    if (trip.paid) return { refused: no(409, { error: "This trip is already unlocked." }) };
     // The saved trip is judged, not what the page says about it. A trip we can't stand behind is never sold.
     const held = await liveTripHold(sb, trip, trip.checkout_key);
-    if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
-  }
+    if (held) return { refused: no(409, { error: held.message, reason: held.reason, held: true }) };
+    return { effPlan, itinerary: tripPrint(trip) };
+  };
+  const first = await look();
+  if (first.refused) return NextResponse.json(first.refused.body, { status: first.refused.status });
+  const { effPlan, itinerary } = first;
 
   const customer = await customerFor(sb, user);
   const base = siteUrl(req);
-  const want = { plan: effPlan, tripId: effPlan === "membership" ? "" : tripId };
-  const pagesNow = async () => earlierPages((await stripe().checkout.sessions.list({ customer, limit: 100 })).data, want);
-  // A page already open for this same purchase is used again; one for a different purchase is closed. So two tabs can't both be paid.
-  const before = await pagesNow();
-  if (before.tripDone) return NextResponse.json({ error: TRIP_DONE }, { status: 409 });
-  if (before.vaultPending) return NextResponse.json({ error: PENDING, state: "pending" }, { status: 409 });
-  for (const id of before.close) await stripe().checkout.sessions.expire(id);
-  if (body?.marketing_opt_in === true) {
-    await saveMarketingConsent(sb, user.id, { optIn: true, source: marketingSourceForPlan(effPlan) });
-  }
-  if (before.reuse) return NextResponse.json({ url: before.reuse.url });
+  if (body?.marketing_opt_in === true) await saveMarketingConsent(sb, user.id, { optIn: true, source: marketingSourceForPlan(effPlan) });
   const consent = euUk ? await recordWithdrawalConsent(sb, { userId: user.id, email: user.email, plan: effPlan }) : null;
-  const meta = { user_id: user.id, trip_id: effPlan === "membership" ? "" : tripId, plan: effPlan, ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) };
+  const meta = { user_id: user.id, trip_id: effPlan === "membership" ? "" : tripId, plan: effPlan, attempt_id: "{ATTEMPT}", policy: POLICY_VERSION, ...(itinerary ? { itinerary } : {}), ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) };
   const params = {
     customer,
     client_reference_id: user.id,
@@ -103,16 +103,21 @@ async function handle(req) {
     const items = [{ price: await priceId("membership"), quantity: 1 }];
     if (effPlan === "join") items.push({ price: await priceId("member_pass"), quantity: 1 });
     Object.assign(params, {
-      mode: "subscription", line_items: items, subscription_data: { metadata: { user_id: user.id, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
+      mode: "subscription", line_items: items, subscription_data: { metadata: { user_id: user.id, policy: POLICY_VERSION, renew_consent_at: new Date().toISOString(), renew_terms: "6.99 USD monthly until canceled", ...attribution, ...(consent ? consentMetadata(consent.id, consent.consented_at) : {}) } },
       custom_text: { submit: { message: RENEW_TEXT } },
       payment_method_data: { allow_redisplay: "always" }, // card can be offered again on later Travel Pass checkouts
       saved_payment_method_options: { allow_redisplay_filters: ["always", "limited", "unspecified"] },
     });
   }
-  const session = await stripe().checkout.sessions.create(params);
-  if (consent) await attachConsentSession(sb, consent.id, session.id);
-  // Two requests at the same moment each made a page: both look again, both keep the earliest one and close the rest.
-  const after = await pagesNow();
-  for (const id of after.close) { try { await stripe().checkout.sessions.expire(id); } catch (e) { console.error("checkout close", e?.message); } }
-  return NextResponse.json({ url: after.reuse?.url || session.url });
+  const r = await openPaymentPage(sb, {
+    who: { userId: user.id, email: String(user.email || "").trim().toLowerCase(), customer }, want: { plan: effPlan, tripId: effPlan === "membership" ? null : tripId, itinerary }, build: params,
+    check: async () => { const again = await look(); return again.refused || (again.effPlan !== effPlan || again.itinerary !== itinerary ? no(409, { error: "Your trip or membership changed a moment ago. Please try again." }) : null); },
+  });
+  if (r.refused) return NextResponse.json(r.refused.body, { status: r.refused.status });
+  if (r.finished) {
+    // This person just paid, here or in another tab. Nothing more is sold; what they bought is opened now.
+    if (isPaid(r.finished)) await fulfilSession(sb, r.finished).catch((e) => console.error("checkout finish", e?.message));
+    return NextResponse.json({ error: r.finished.metadata?.trip_id ? TRIP_DONE : PENDING, state: "pending" }, { status: 409 });
+  }
+  return NextResponse.json({ url: r.url });
 }

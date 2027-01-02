@@ -24,6 +24,17 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (night): payments made safe against crashes, races and lost messages; trips opened only as checked (candidate, not published)
+- **Needs a database change first:** `supabase/PROPOSED_006_payment_state.sql`. It only adds. The live version keeps working with it.
+- **One payment page per person,** reserved in the database. Two tabs or two requests can't both be paid. Opening another purchase closes the earlier page.
+- **Every message from Stripe is written down before work starts** and closed only when the access is really there. An hourly check catches what never arrived.
+- **A case for support stays open until someone closes it,** and its email is tried until it is accepted.
+- **Saved passports** are moved in step by step without a second pet. Emails are compared exactly.
+- **Refunds and failed renewals** follow the founder's January 1 decision. New lines in Terms 7.3, for review.
+- **Trips:** one way or round trip has to be answered. A trip edited after payment began, an airline's own "no" and an unknown place on the plane are held. A held service-dog trip says so.
+- **Previews** refuse to build or start with the real database, real payments or real email.
+Ready for review. Not published.
+
 ### 2026-12-31 (later): airline fee ranges that start at $0 (live hotfix branch, local)
 - **Corrected in review:** a fee written as "$0–$150 each way", "$0-$150" or "$0 to $150" was read as "No airline pet fee" and sorted as zero. A zero is now "no fee" only when nothing else is charged. A range keeps its wording and is never ranked. "Between $0 and $150", "$95 or $150" and "0-150 USD" had the same fault and are covered. No fee title we have seen on the live site is written this way; this is prevention.
 - **Source note, clearer:** showing "no fee" only for U.S. airlines is a limit of our evidence, not of the law. The Department of Transportation's guidance also covers foreign airlines' flights to and from the United States. Until another airline has a checked source, we say to confirm.

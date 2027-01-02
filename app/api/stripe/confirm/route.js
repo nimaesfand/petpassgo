@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 // The page a buyer comes back to asks here whether their purchase is really on their account. The answer comes from Stripe and from
 // our own records, never from the address of the page. If Stripe's message hasn't reached us yet, the purchase is added now.
-// -> ready | pending (paid, not open yet) | unpaid | unknown
+// -> ready | pending (paid, not open yet) | review (paid, and a person is looking at it) | unpaid | unknown
 export async function POST(req) {
   try {
     const user = await userFromReq(req);
@@ -22,6 +22,7 @@ export async function POST(req) {
     const sb = serviceClient();
     const r = await fulfilSession(sb, session);
     if (!r.paid) return NextResponse.json({ state: "unpaid" });
+    if (r.state === "person") return NextResponse.json({ state: "review" });
     const plan = session.metadata?.plan, tripId = session.metadata?.trip_id;
     const member = await isMember(sb, user.id);
     let open = plan === "membership" || plan === "join" ? member : true;
