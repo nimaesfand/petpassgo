@@ -1,1 +1,2 @@
 build 1: settings isolated, test keys not set yet
+2027-01-02T01:38:37Z second isolated build: destination rules, one test address
