@@ -17,22 +17,26 @@ export default function VetVerify({ token }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
 
-  useEffect(() => {
-    fetch(`/api/vet-verify/confirm?token=${encodeURIComponent(token)}`).then(async (r) => {
+  // again: the records changed while this page was open. They are shown as they are now, with nothing ticked, so each one is looked at.
+  async function load(again = "") {
+    try {
+      const r = await fetch(`/api/vet-verify/confirm?token=${encodeURIComponent(token)}`, { cache: "no-store" });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { setErr(j.error || "This link isn't valid."); return; }
-      setData(j);
-      setPicked(Object.fromEntries((j.records || []).map((x) => [x.id, true])));
-    }).catch(() => setErr("Couldn't load this page. Try again."));
-  }, [token]);
+      if (!r.ok) { setData(null); setErr(j.error || "This link isn't valid."); return; }
+      setData(j); setErr(again); setAttest(false);
+      setPicked(again ? {} : Object.fromEntries((j.records || []).map((x) => [x.id, true])));
+    } catch { setErr(again ? `${again} Refresh this page to see them.` : "Couldn't load this page. Try again."); if (again) setData(null); }
+  }
+  useEffect(() => { load(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setErr("");
-    const r = await fetch("/api/vet-verify/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...f, attest, record_ids: Object.keys(picked).filter((k) => picked[k]) }) });
-    const j = await r.json().catch(() => ({}));
+    const r = await fetch("/api/vet-verify/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, ...f, attest, record_ids: Object.keys(picked).filter((k) => picked[k]), seen: data.records }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (!r.ok) { setErr(j.error || "Couldn't save. Try again."); return; }
+    if (j.changed) { await load(j.error); return; }
+    if (!r?.ok) { setErr(j.error || "Couldn't save. Try again."); return; }
     setDone(j.confirmed);
   }
 
