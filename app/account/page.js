@@ -567,7 +567,9 @@ function PetProfileTab({ userId }) {
     return () => window.removeEventListener("ppg-pet-section", go);
   }, []);
   const [pets, setPets] = useState([]);
-  useEffect(() => { if (selPet && pets.length > 1 && pets.some((p) => p.id === selPet)) keepPet(selPet); }, [selPet, pets]);
+  // The pet that was asked for; else the one chosen before; else the newest.
+  const shownPet = [selPet, chosenPet()].find((id) => pets.some((p) => p.id === id)) || pets[0]?.id || null;
+  useEffect(() => { if (selPet && pets.length > 1 && shownPet === selPet) keepPet(selPet); }, [selPet, shownPet, pets.length]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -705,8 +707,8 @@ function PetProfileTab({ userId }) {
         </div>
       ) : (
         <>
-          {pets.length > 1 ? <PetSwitcher pets={pets} value={selPet} onChange={setSelPet} /> : null}
-          {pets.filter((p) => pets.length < 2 || p.id === (pets.some((x) => x.id === selPet) ? selPet : pets[0].id)).map((pet) => (
+          {pets.length > 1 ? <PetSwitcher pets={pets} value={shownPet} onChange={setSelPet} /> : null}
+          {pets.filter((p) => pets.length < 2 || p.id === shownPet).map((pet) => (
             <PetCard key={pet.id} pet={pet} userId={userId} onPhotoUpdated={loadPets} />
           ))}
           {!showForm && (isMember ? (
