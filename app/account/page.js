@@ -550,15 +550,29 @@ function MemberUpsell() {
   );
 }
 
+// The pet somebody is looking at stays the same through the header's links, a refresh, a print page and Back, for as long as this tab is open.
+// It is only a choice among the pets this account can read: a pet that isn't there any more is ignored. Logging out forgets it.
+const PET_KEY = "ppg_selected_pet", PET_ID = /^[0-9a-f-]{36}$/i;
+const chosenPet = () => { try { const v = sessionStorage.getItem(PET_KEY); return PET_ID.test(v || "") ? v : null; } catch { return null; } };
+function keepPet(id) {
+  try { sessionStorage.setItem(PET_KEY, id); } catch {}
+  if (window.__ppgPetSection) window.__ppgPetSection.petId = id; // a link that opened this page earlier has done its job
+  const u = new URL(window.location.href); if (u.pathname !== "/account" || u.searchParams.get("pet") === id) return;
+  u.searchParams.set("tab", "vault"); u.searchParams.set("pet", id); window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
+
 function PetProfileTab({ userId }) {
   // With more than one pet, show one at a time (switcher on top) instead of stacking them.
-  const [selPet, setSelPet] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.petId) || null);
+  const [selPet, setSelPet] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.petId) || chosenPet());
   useEffect(() => {
     const go = (e) => { if (e.detail?.petId) setSelPet(e.detail.petId); };
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
   }, []);
   const [pets, setPets] = useState([]);
+  // The pet that was asked for; else the one chosen before; else the newest.
+  const shownPet = [selPet, chosenPet()].find((id) => pets.some((p) => p.id === id)) || pets[0]?.id || null;
+  useEffect(() => { if (selPet && pets.length > 1 && shownPet === selPet) keepPet(selPet); }, [selPet, shownPet, pets.length]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -683,8 +697,8 @@ function PetProfileTab({ userId }) {
         </div>
       ) : (
         <>
-          {pets.length > 1 ? <PetSwitcher pets={pets} value={selPet} onChange={setSelPet} /> : null}
-          {pets.filter((p) => pets.length < 2 || p.id === (pets.some((x) => x.id === selPet) ? selPet : pets[0].id)).map((pet) => (
+          {pets.length > 1 ? <PetSwitcher pets={pets} value={shownPet} onChange={setSelPet} /> : null}
+          {pets.filter((p) => pets.length < 2 || p.id === shownPet).map((pet) => (
             <PetCard key={pet.id} pet={pet} userId={userId} onPhotoUpdated={loadPets} />
           ))}
           {!showForm && (isMember ? (
@@ -1296,9 +1310,12 @@ export default function AccountPage() {
 
     const want = new URLSearchParams(window.location.search).get("tab");
     if (want) setActiveTab({ vault: "vault", profile: "vault", trips: "trips", flight: "trips", history: "trips", billing: "billing", dashboard: "dashboard" }[want] || "dashboard");
+    // ?pet=… opens that pet, not the first one. It only chooses among the pets this account can read.
+    const which = new URLSearchParams(window.location.search).get("pet"), focusId = new URLSearchParams(window.location.search).get("focus") === "id";
+    if (/^[0-9a-f-]{36}$/i.test(which || "") && (!want || want === "vault")) { window.__ppgPetSection = { petId: which, section: "passport" }; setActiveTab("vault"); }
     // ?focus=id (header "Pet ID" link): open Pet Vault and scroll to the pet's ID card once it has loaded.
-    if (new URLSearchParams(window.location.search).get("focus") === "id") {
-      window.__ppgPetSection = { petId: null, section: "id" };
+    if (focusId) {
+      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || chosenPet(), section: "id" };
       setActiveTab("vault");
     }
     else if (localStorage.getItem("petpassgo_open_flight_tab")) {
@@ -1306,6 +1323,15 @@ export default function AccountPage() {
       localStorage.removeItem("petpassgo_open_flight_tab");
     }
   }, []);
+
+  // The address follows the tab, so that a refresh opens the same one.
+  const first = React.useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const u = new URL(window.location.href); if (activeTab === "dashboard") u.searchParams.delete("tab"); else u.searchParams.set("tab", activeTab);
+    if (activeTab !== "vault") for (const k of ["pet", "focus"]) u.searchParams.delete(k);
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }, [activeTab]);
 
   async function handleLogout() {
     await logOut();

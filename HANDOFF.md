@@ -24,6 +24,11 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: the right pet, and an honest tag sheet (from the customer test QA 03; prepared, not published)
+- "Back to Maple" on the QR tags page, and the page after a passport is issued, open that pet. Before, an account with more than one pet always showed the newest one.
+- The pet somebody chose stays chosen: through the header's Passport and My Pets, a refresh, a print page and Back. The address follows the open tab. Logging out forgets the choice.
+- The QR tags page says what the PDF holds: round tags in three sizes. The stickers and the wallet card are only on the page itself. Making both sheets the same is a design decision.
+- No database, payment or settings change.
 ### 2027-01-02: a renewal is charged when the month ends, not an hour later (separate addition to the payment candidate, for review, not published)
 - **Why:** Stripe writes the renewal as a draft and charges it about an hour later. Pet Vault is open only for paid time, so a paying customer was locked out for 61 minutes in the sandbox.
 - **What:** when Stripe tells us the new month has begun, the site asks Stripe to charge that same invoice at once. `lib/renewal.js`, `lib/renewalRules.js`. Nothing opens before the payment went through. No database change, no Stripe setting, no new webhook event, no change to the Terms.
