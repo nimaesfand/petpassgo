@@ -119,13 +119,19 @@ async function handle(req) {
   }
   const r = await openPaymentPage(sb, {
     who: { email }, want: { plan, itinerary }, build: params, check: look,
+    order: { trip: trip && { ...trip, checkout_key: key }, attribution, marketing_opt_in: body?.marketing_opt_in === true, consent_id: consent?.id || null },
+    // Another tab can ask while a reservation is open, for something else. Only what was saved with the reservation is written down here:
+    // that is what its payment page charges for.
     onReserved: async (a) => {
-      const { error } = await sb.from("guest_checkouts").insert({ id: a.id, plan, trip: trip && { ...trip, checkout_key: key }, attribution, marketing_opt_in: body?.marketing_opt_in === true });
+      const order = a.payload;
+      if (!order) throw new Error("a guest reservation without its order");
+      const { error } = await sb.from("guest_checkouts").insert({ id: a.id, plan: a.plan, trip: order.trip, attribution: order.attribution, marketing_opt_in: order.marketing_opt_in === true });
       if (error && error.code !== "23505") throw error;
-      if (consent) { const { error: link } = await sb.from("withdrawal_consents").update({ guest_checkout_id: a.id }).eq("id", consent.id); if (link) throw link; }
+      if (order.consent_id) { const { error: link } = await sb.from("withdrawal_consents").update({ guest_checkout_id: a.id }).eq("id", order.consent_id).is("guest_checkout_id", null); if (link) throw link; }
     },
   });
   if (r.refused) return NextResponse.json(r.refused.body, { status: r.refused.status });
+  if (r.busy) return NextResponse.json({ error: "Your payment page is being prepared. Please try again in a few seconds.", state: "busy" }, { status: 409 });
   if (r.finished) {
     if (isPaid(r.finished)) await fulfilSession(sb, r.finished).catch((e) => console.error("guest finish", e?.message));
     const done = await look();
