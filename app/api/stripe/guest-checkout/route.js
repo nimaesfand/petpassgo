@@ -120,7 +120,7 @@ async function handle(req) {
   const r = await openPaymentPage(sb, {
     who: { email }, want: { plan, itinerary }, build: params, check: look,
     onReserved: async (a) => {
-      const { error } = await sb.from("guest_checkouts").insert({ id: a.id, plan, trip, attribution, marketing_opt_in: body?.marketing_opt_in === true });
+      const { error } = await sb.from("guest_checkouts").insert({ id: a.id, plan, trip: trip && { ...trip, checkout_key: key }, attribution, marketing_opt_in: body?.marketing_opt_in === true });
       if (error && error.code !== "23505") throw error;
       if (consent) { const { error: link } = await sb.from("withdrawal_consents").update({ guest_checkout_id: a.id }).eq("id", consent.id); if (link) throw link; }
     },
