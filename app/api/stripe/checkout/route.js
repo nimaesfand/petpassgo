@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { priceId, userFromReq, membershipRow, subscriptionsFor, syncMembership, customerFor, siteUrl, serviceClient } from "@/lib/stripeServer";
-import { rowIsActive, vaultState } from "@/lib/billingRules";
+import { chargingSubscriptions, rowIsActive, vaultState } from "@/lib/billingRules";
 import { openPaymentPage } from "@/lib/paymentPage";
 import { fulfilSession } from "@/lib/fulfil";
 import { isPaid } from "@/lib/guestCheckout";
@@ -15,6 +15,9 @@ import { marketingSourceForPlan } from "@/lib/marketing";
 
 export const dynamic = "force-dynamic";
 const PENDING = "Your Pet Vault payment is still going through. Check your account in a few minutes. You don't need to pay again. Questions: support@petpassgo.com.";
+const RENEWING = "Your Pet Vault renewal is being processed. Pet Vault opens again as soon as the payment goes through. You don't need to buy it again. Questions: support@petpassgo.com.";
+const CHECKING = "You already have a Pet Vault subscription, and we couldn't confirm its payment just now. Please don't buy it again. Try again in a few minutes, or email support@petpassgo.com.";
+const BUSY = "Your payment page is being prepared. Please try again in a few seconds.";
 const TRIP_DONE = "A payment for this trip already went through. Open My Trips in a minute. If it isn't unlocked, email support@petpassgo.com and we'll sort it out.";
 const RENEW_TEXT = "Pet Vault renews at $6.99 USD a month until you cancel. Cancel anytime in your PetPassGo account.";
 
@@ -55,10 +58,13 @@ async function handle(req) {
   // Asked twice: now, and again once this person's one payment page is reserved and nobody else can start a purchase for them.
   const no = (status, body) => ({ status, body });
   const look = async () => {
-    const row = await membershipRow(sb, user.id), subs = await subscriptionsFor(sb, user.id, row);
-    const vault = vaultState(row, subs), member = vault === "member";
+    let row = await membershipRow(sb, user.id), sure = true; const subs = await subscriptionsFor(sb, user.id, row);
+    // A subscription runs at Stripe and Pet Vault isn't open here: work it out from its payments now. What opens is what was paid for.
+    if (!rowIsActive(row) && chargingSubscriptions(subs).length) { try { row = (await syncMembership(sb, user.id)).row; } catch (e) { sure = false; console.error("checkout sync", e?.message); } }
+    const vault = vaultState(row, subs, { sure }), member = vault === "member";
+    if (vault === "renewing") return { refused: no(409, { error: RENEWING, state: "renewing" }) };
+    if (vault === "checking") return { refused: no(409, { error: CHECKING, state: "checking" }) };
     if (plan === "member_pass" && !member) return { refused: no(403, { error: "The $14.99 USD pass is for members." }) };
-    if (member && !rowIsActive(row)) await syncMembership(sb, user.id).catch((e) => console.error("checkout sync", e?.message)); // paid at Stripe but not open here: open it
     if (plan !== "member_pass" && vault === "past_due") return { refused: no(409, { error: "Your last Pet Vault payment didn't go through. Update your card in your account, under Billing, and it opens again. You don't need to buy it twice.", state: "past_due" }) };
     if (plan !== "member_pass" && vault === "pending") return { refused: no(409, { error: PENDING, state: "pending" }) };
     if ((plan === "join" || plan === "membership") && member) return { refused: no(409, { error: "You're already a member. Pet Vault is open in your account.", state: "member" }) };
@@ -114,6 +120,7 @@ async function handle(req) {
     check: async () => { const again = await look(); return again.refused || (again.effPlan !== effPlan || again.itinerary !== itinerary ? no(409, { error: "Your trip or membership changed a moment ago. Please try again." }) : null); },
   });
   if (r.refused) return NextResponse.json(r.refused.body, { status: r.refused.status });
+  if (r.busy) return NextResponse.json({ error: BUSY, state: "busy" }, { status: 409 });
   if (r.finished) {
     // This person just paid, here or in another tab. Nothing more is sold; what they bought is opened now.
     if (isPaid(r.finished)) await fulfilSession(sb, r.finished).catch((e) => console.error("checkout finish", e?.message));

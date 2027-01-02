@@ -1,3 +1,4 @@
+import { PASS_REFUNDS, TERMS_UPDATED, VAULT_REFUNDS, VAULT_RENEWS } from "../../lib/purchasePolicy";
 import { LegalPage, H, P, UL, Email } from "../../components/LegalPage";
 
 export const metadata = {
@@ -8,7 +9,7 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of Service" updated="November 9, 2026">
+    <LegalPage title="Terms of Service" updated={TERMS_UPDATED}>
       <P>These Terms of Service ("Terms") govern your use of PetPassGo (the "Service"), operated by PetPassGo ("PetPassGo", "we", "us"). By creating an account or using the Service, you agree to these Terms.</P>
 
       <H>1. What PetPassGo is, and what it is not</H>
@@ -43,19 +44,16 @@ export default function TermsPage() {
         <li>Pet Vault: $6.99 USD per month, billed monthly. Your pet's records, ID and more. Includes the Digital Pet ID with QR code, the lost-pet flyer maker (built in your browser), finder messages to you after you tap Report lost, reading and posting on the community boards (including a Lost &amp; Found post for one state and city), document expiry reminders, unlimited pets, and Travel Passes at $14.99 USD per trip. For service dogs, Pet Vault fills in the DOT Service Animal form from your dog's passport for any trip, once you sign the service dog statement.</li>
         <li>Travel Pass: $14.99 USD, one-time, per trip, together with Pet Vault ($6.99 USD per month). A first trip is $21.98 USD at checkout: the Travel Pass and the first month of Pet Vault. Includes that trip's checklist, deadlines and reminders. Travel Passes bought earlier without membership keep their access until 7 days after the trip ends.</li>
       </UL>
-      <P>Pet Vault is $6.99 USD per month and renews each month until you cancel. You can cancel online at any time from account Billing. You do not have to call. You keep access until the end of the billing period you've paid for, and you won't be charged again. We don't refund partial months except where the law requires it, including section 7.7. Pet Vault fees are not covered by the Flight-Ready Guarantee in section 7. Your pets and documents are kept, not deleted, and come back if you rejoin. A Travel Pass you bought stays available for its trip through the access window above. Prices may change; we will show the current price before you pay, and we will tell you before a Pet Vault price change takes effect. Travel Pass refunds are only as section 7 describes.</P>
+      <P>{VAULT_RENEWS} Pet Vault fees are not covered by the Flight-Ready Guarantee in section 7. Your pets and documents are kept, not deleted, and come back if you rejoin. A Travel Pass you bought stays available for its trip through the access window above. Prices may change; we will show the current price before you pay, and we will tell you before a Pet Vault price change takes effect. Travel Pass refunds are only as section 7 describes.</P>
 
       <H>7. Refunds and the Flight-Ready Guarantee</H>
       <P><strong>7.1 Flight-Ready Guarantee.</strong> Travel Pass purchases are covered by our <a href="/guarantee">Flight-Ready Guarantee</a> (<a href="/guarantee">Terms</a>). The Guarantee is part of these Terms. If your pet is refused boarding because a requirement we showed you was wrong, we refund the Travel Pass price you paid, as the Guarantee describes. If these Terms and the Guarantee conflict, the Guarantee controls for Travel Pass refunds.</P>
-      <P><strong>7.2 Other Travel Pass refunds.</strong> Except under the Guarantee, section 7.7, or where the law requires a refund, Travel Pass fees aren't refundable once the Travel Pass has been delivered. We may issue other refunds at our discretion. One of those refunds doesn't create a right to another.</P>
-      <P><strong>7.3 Pet Vault.</strong> Pet Vault fees are not covered by the Guarantee. Cancellation works as section 6 describes.</P>
+      <P><strong>7.2 Other Travel Pass refunds.</strong> {PASS_REFUNDS}</P>
+      <P><strong>7.3 Pet Vault refunds.</strong> {VAULT_REFUNDS.intro}</P>
       <UL>
-        <li>If a renewal payment fails, you keep Pet Vault for the time you've already paid for. After that it pauses until a payment goes through. Update your card in account Billing. You don't need to buy it again.</li>
-        <li>If we refund the whole payment for the Pet Vault month you're in, that month ends when the refund is made, and that subscription doesn't renew.</li>
-        <li>A refund for an earlier month, or for a payment made twice by mistake, doesn't end a month you've paid for or a Travel Pass you bought separately.</li>
-        <li>In every case your account, pets, records and your pet's contact page stay.</li>
+        {VAULT_REFUNDS.items.map((x) => <li key={x}>{x}</li>)}
       </UL>
-      <P><strong>7.4 What the refund covers.</strong> The refund is the price you paid for that Travel Pass (currently $14.99 USD; a pass bought at an earlier price is refunded at what you paid), and never more than that price. One refund per Travel Pass. Approved refunds are issued within 24 hours of approval, back to the original card. Your bank may take a few days to show it. It does not include flights, airline pet fees, change fees, hotels, transport, vet visits, documents, membership, or any other cost.</P>
+      <P><strong>7.4 What a Guarantee refund covers.</strong> The refund is the price you paid for that Travel Pass (currently $14.99 USD; a pass bought at an earlier price is refunded at what you paid), and never more than that price. One refund per Travel Pass. Approved refunds are issued within 24 hours of approval, back to the original card. Your bank may take a few days to show it. It does not include flights, airline pet fees, change fees, hotels, transport, vet visits, documents, membership, or any other cost.</P>
       <P>All of these must be true: a requirement in the Travel Pass was incorrect; the airline denied boarding, or refused check-in with your pet, because of that requirement; you followed the Travel Pass checklist; you ask within 14 days of the scheduled flight; and you send proof that the denial was due to that requirement, such as a written airline denial notice or other documentation that states the reason.</P>
       <P>The Guarantee does not cover a denial for another reason. That includes late arrival, your pet’s behavior or health, a carrier size you misreported, airline capacity or the airline’s discretion, weather embargoes, a rule that changed after the Last checked date shown on the pass, and information you entered incorrectly. Anything the pass marks “Check with your airline” is not covered. A different airline, route, or date than the pass was built for is not covered. A mistake on a document from a vet, a lab, or a government office is not covered.</P>
       <P>To claim, email <Email /> within 14 days of the scheduled flight, with the subject “Flight-Ready Guarantee claim,” the email you used to buy the pass, the requirement you relied on, and the proof described above. We reply within 24 hours. Approved refunds are issued within 24 hours of approval, back to the original card. Your bank may take a few days to show it. If we decline the claim, we say why. You can reply with more information and we will look again. You can request a written copy of the Guarantee at <Email />.</P>

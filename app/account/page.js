@@ -1071,7 +1071,7 @@ function CurrentFlightTab({ userId }) {
 function BillingTab({ userId, email }) {
   const [memberRow, setMemberRow] = useState(null); const [isMember, setIsMember] = useState(null);
   const [purchases, setPurchases] = useState([]); const [legacyTrips, setLegacyTrips] = useState([]);
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false); const [unread, setUnread] = useState(false);
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [consent, setConsent] = useState(false); const [tips, setTips] = useState(false); const [unread, setUnread] = useState(false); const [renewing, setRenewing] = useState(false);
   useEffect(() => { if (!userId) return; (async () => {
     const [{ data: m, error: mErr }, { data: buys }, { data: trips }] = await Promise.all([
       supabase.from("memberships").select("status,current_period_end").eq("user_id", userId).maybeSingle(),
@@ -1081,6 +1081,8 @@ function BillingTab({ userId, email }) {
     if (mErr) setUnread(true); // never offer Pet Vault for sale when we couldn't see whether they have it
     else setMemberRow(m || null), setIsMember(!!m && m.status === "active" && (!m.current_period_end || new Date(m.current_period_end) > new Date()));
     setPurchases(buys || []); if (!buys?.length) setLegacyTrips(trips || []);
+    // The paid month is over and nothing has failed: the renewal may be on its way. Never offered for sale a second time then.
+    if (!mErr && m?.status === "active" && m.current_period_end && new Date(m.current_period_end) <= new Date()) { const { data: s } = await supabase.auth.getSession(); const r = await fetch("/api/vault-state", { headers: { "x-sb-token": s?.session?.access_token || "" } }).then((x) => (x.ok ? x.json() : null)).catch(() => null); if (!r) setUnread(true); else setRenewing(r.state === "renewing"); }
   })(); }, [userId]);
   async function go(path, body) { setBusy(true); setErr(""); const { data: s } = await supabase.auth.getSession(); const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify(body || {}) }); const j = await r.json().catch(() => ({})); if (r.ok && j.url) window.location.href = j.url; else { setErr(j.error || "Something went wrong. Please try again."); setBusy(false); } }
   const money = (c, cur) => c == null ? "" : `$${(c / 100).toFixed(2)} ${(cur || "usd").toUpperCase()}`;
@@ -1106,6 +1108,10 @@ function BillingTab({ userId, email }) {
           <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and Pet Vault opens again. Your pets and records are safe.</p>
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-primary">Update my card</button>
           <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">You can also cancel there, so no more payments are tried.</p>
+          {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
+        </> : renewing ? <>
+          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your Pet Vault renewal is being processed.</b> Pet Vault opens again as soon as the payment goes through. Your pets and records are safe, and you don&apos;t need to buy it again.</p>
+          <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-secondary">Billing and payment method</button>
           {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
         </> : isMember ? <>
           <p style={{ fontFamily: font.body, fontSize: 16, color: tokens.ink }} className="mb-1">You're a PetPassGo member ({usd(P.member)}{P.memberUnit}).</p>

@@ -27,7 +27,7 @@ async function handle(email) {
     uid = data.user.id;
   }
   // Make sure the membership is there even if the account already existed.
-  await sb.from("memberships").upsert({ user_id: uid, status: "active", current_period_end: null, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+  await sb.from("memberships").upsert({ user_id: uid, status: "active", current_period_end: null, granted_until: "9999-12-31T00:00:00Z", updated_at: new Date().toISOString() }, { onConflict: "user_id" });
 
   const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false }, global: { fetch: noStoreFetch } });
   await anon.auth.resetPasswordForEmail(email, { redirectTo: `${SITE_URL}/login` });
