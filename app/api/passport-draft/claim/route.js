@@ -18,5 +18,5 @@ export async function POST(req) {
   if (!d) return NextResponse.json({ error: "We couldn't find this passport." }, { status: 404 });
   const r = await claimDraft(svc, user, d);
   if (r.error) return NextResponse.json({ error: r.error, need: r.need }, { status: r.status });
-  return NextResponse.json({ ok: true, pet_id: r.pet_id });
+  return NextResponse.json({ ok: true, pet_id: r.pet_id, already: !!r.already });
 }

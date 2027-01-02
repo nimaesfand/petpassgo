@@ -1,5 +1,6 @@
 "use client";
 
+import { bornText } from "../../lib/birthday";
 import { useState } from "react";
 import PhotoBooth from "./PhotoBooth";
 
@@ -35,7 +36,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
   const prog = profileProgress(pet);
   const missingPassport = passportMissing(pet);
   const issued = !!pet.passport_issued_at;
-  const facts = [pet.breed || pet.animal_type, petAge(pet.date_of_birth), pet.sex, pet.weight_lb ? `${pet.weight_lb} lb` : ""].filter(Boolean);
+  const facts = [pet.breed || pet.animal_type, petAge(pet.date_of_birth) || (pet.birth_known ? `Born ${bornText(pet)}` : ""), pet.sex, pet.weight_lb ? `${pet.weight_lb} lb` : ""].filter(Boolean);
 
   let next = null;
   if (!issued && missingPassport.length) {

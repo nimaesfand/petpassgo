@@ -1,5 +1,6 @@
 "use client";
 
+import { bornText } from "../lib/birthday";
 import { useEffect, useState } from "react";
 import { shortBreed } from "../lib/breeds";
 import RoleBadge from "./RoleBadge";
@@ -247,7 +248,7 @@ function Front({ pet, photo, owner, chipValue, sheet, pending, justIssued, onPho
     ["Species", pet.animal_type],
     ["Breed", shortBreed(pet.breed)],
     ["Sex", pet.sex],
-    ["Born", [fmtDob(pet.date_of_birth), age && `(${age})`].filter(Boolean).join(" ")],
+    ["Born", [bornText(pet, fmtDob), age && `(${age})`].filter(Boolean).join(" ")],
     ["Weight", pet.weight_lb ? `${pet.weight_lb} lb` : ""],
     ["Training", trainingText(pet)],
     ["Microchip", owner && !sheet ? chipMask(chipValue) : chipValue],
@@ -357,20 +358,22 @@ function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
     pet.medications && ["Medications", pet.medications],
     pet.vet_name && ["Vet", [pet.vet_name, pet.vet_phone].filter(Boolean).join(" · ")],
   ].filter(Boolean) : [];
+  // A passport that isn't anybody's yet has no working code. It looks like a preview, leads nowhere, and nobody is told to print it.
+  const draft = pet.id === "sample-draft", demo = String(pet.id || "").startsWith("sample") && !draft;
   return (
     <article className="rounded-[24px] overflow-hidden min-w-0 h-full flex flex-col relative mx-auto" style={{ width: "100%", maxWidth: 380, background: `linear-gradient(160deg, ${tokens.navy}, #1B2D55 60%, #0F1B36)`, color: "#fff", boxShadow: "0 22px 50px rgba(20,33,61,0.25)" }}>
       <div className="ppg-guilloche-dark absolute inset-0 pointer-events-none" aria-hidden="true" />
       <div className="relative px-4 sm:px-6 py-3 flex items-center justify-between">
-        <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 11, letterSpacing: "0.22em", color: tokens.gold }}>IF FOUND · SCAN ME</div>
+        <div style={{ fontFamily: font.body, fontWeight: 800, fontSize: 11, letterSpacing: "0.22em", color: tokens.gold }}>{draft ? "PREVIEW" : "IF FOUND · SCAN ME"}</div>
         {onFlip ? <button type="button" onClick={(e) => { e.stopPropagation(); onFlip(); }} aria-label="Flip to the front" className="ppg-no-print flex items-center justify-center rounded-full" style={{ width: 34, height: 34, background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.25)", cursor: "pointer" }}><Icon name="repeat" size={16} /></button> : null}
       </div>
       <div className="relative px-4 sm:px-6 pb-4 flex-1 grid gap-4 sm:grid-cols-[auto_1fr] items-center">
         <div className="mx-auto rounded-2xl p-2.5" style={{ background: "#fff", boxShadow: "0 10px 30px rgba(0,0,0,.35)" }}>
-          {qr || <PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={132} color={tokens.navy} />}
+          {qr || <PetQr petId={pet.id} publicKey={pet.public_slug || pet.id} size={132} color={tokens.navy} preview={draft} />}
         </div>
         <div className="min-w-0 text-center sm:text-left">
           <div style={{ fontFamily: font.display, fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>Hi, I&apos;m {pet.name}!</div>
-          <div className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: "rgba(255,255,255,.8)", lineHeight: 1.4 }}>If I&apos;m lost, scan my code. It messages my family right away.</div>
+          <div className="mt-1" style={{ fontFamily: font.body, fontSize: 14.5, color: "rgba(255,255,255,.8)", lineHeight: 1.4 }}>{demo ? <>If I&apos;m lost, scan my code. It messages my family right away.</> : <>If I&apos;m lost, scan my code to reach my family.</>}</div>
           {showContact && contact.length ? (
             <div className="mt-3 rounded-xl px-3 py-2" style={{ background: "rgba(255,255,255,.1)" }}>
               <div style={{ fontFamily: font.body, fontSize: 9.5, fontWeight: 800, letterSpacing: "0.14em", color: tokens.gold }}>CALL MY FAMILY</div>
@@ -385,7 +388,7 @@ function Back({ pet, stamps, owner, qr, onFlip, onCheckin, code }) {
         </div>
       </div>
       <div className="relative px-4 sm:px-6 pb-3 ppg-no-print flex flex-wrap items-center justify-between gap-2" style={{ borderTop: "1px solid rgba(255,255,255,.12)", paddingTop: 10 }}>
-        <div style={{ fontFamily: font.body, fontSize: 13.5, color: "rgba(255,255,255,.85)", lineHeight: 1.4 }}>Print this code for their collar tag. You get a print-ready PDF in 3 tag sizes.</div>
+        <div style={{ fontFamily: font.body, fontSize: 13.5, color: "rgba(255,255,255,.85)", lineHeight: 1.4 }}>{draft ? "The real collar code comes with the finished passport." : "Print this code for their collar tag. You get a print-ready PDF in 3 tag sizes."}</div>
         {owner && pet.id && !String(pet.id).startsWith("sample") ? (
           <button type="button" onClick={(e) => { e.stopPropagation(); downloadTagPdf(pet); }} className="rounded-full px-4 flex items-center gap-1.5" style={{ minHeight: 38, background: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.3)", fontFamily: font.body, fontWeight: 800, fontSize: 14, cursor: "pointer" }}>
             <Icon name="download" size={15} /> Tag PDF

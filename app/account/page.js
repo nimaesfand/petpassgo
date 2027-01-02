@@ -44,7 +44,7 @@ import EmptyState from "../../components/EmptyState";
 import FinderPrivacy from "../../components/FinderPrivacy";
 import { SECTION_THEME } from "../../lib/petSections";
 import PetProfileExperience from "../../components/PetProfileExperience";
-import { KEEP_TOKEN_KEY } from "../../lib/passportDraft";
+import { KEEP_TOKEN_KEY, forgetDraft } from "../../lib/savedDraft";
 import MarketingOptIn from "../../components/MarketingOptIn";
 import MarketingSettings from "../../components/MarketingSettings";
 import { buildPassCards, dueChip, groupCards, matchesDestination, passProgress } from "../../lib/passCards";
@@ -123,10 +123,13 @@ function PetSwitcher({ pets, value, onChange }) {
   );
 }
 
+// The header's Passport link still says "id". There is one tab for both.
+const tabOf = (section) => (section === "id" ? "passport" : section);
+
 function PetCard({ pet, userId, onPhotoUpdated }) {
   const [section, setSection] = useState(() => {
     const want = typeof window !== "undefined" ? window.__ppgPetSection : null;
-    return want && (!want.petId || want.petId === pet.id) ? want.section : "passport";
+    return want && (!want.petId || want.petId === pet.id) ? tabOf(want.section) : "passport";
   });
   // Send any pending Wallet pass update when the owner opens this pet.
   useEffect(() => {
@@ -136,7 +139,7 @@ function PetCard({ pet, userId, onPhotoUpdated }) {
     function go(e) {
       const d = e.detail || {};
       if (d.petId && d.petId !== pet.id) return;
-      if (d.section) setSection(d.section);
+      if (d.section) setSection(tabOf(d.section));
     }
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
@@ -575,8 +578,10 @@ function PetProfileTab({ userId }) {
       const { data: s } = await supabase.auth.getSession();
       const r = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ t }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok || r.status === 404 || r.status === 409 || r.status === 410) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} }
-      if (r.ok && j.pet_id) window.location.href = `/account?pet=${j.pet_id}`;
+      if (r.ok || r.status === 409) forgetDraft(t);
+      if (r.status === 404 || r.status === 410) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} }
+      // Already there, from the page after the payment: loading the account again would only interrupt what they are doing.
+      if (r.ok && j.pet_id && !j.already) window.location.href = `/account?pet=${j.pet_id}`;
     })();
   }, [isMember]);
 
@@ -1299,6 +1304,9 @@ export default function AccountPage() {
       localStorage.removeItem("petpassgo_open_flight_tab");
     }
   }, []);
+
+  // Back to this page after signing out must not show it from the browser's memory.
+  useEffect(() => { const back = (e) => { if (e.persisted) window.location.reload(); }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
 
   async function handleLogout() {
     await supabase.auth.signOut();

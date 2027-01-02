@@ -12,13 +12,13 @@ import { usePetAccess } from "../../../lib/access";
 import { PRICES as P } from "../../../lib/pricing";
 import { tokens, font } from "../../../lib/theme";
 import { TRAINED_BY, TASK_GROUPS, cleanTrainerText } from "../../../lib/training";
+import { MONTHS, pickedBirth } from "../../../lib/birthday";
+import { CREATE_KEY, DRAFT_GONE, forgetDraft, savedDraft } from "../../../lib/savedDraft";
 
 // A free, guided passport. One question at a time, big and friendly, and the
 // passport fills in beside it as she answers. The email comes last; then the stamp.
 
-const KEY = "ppg_passport_create_v1";
 const B = font.body;
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const big = { fontFamily: B, fontSize: 20, border: `2px solid ${tokens.line}`, borderRadius: 16, padding: "14px 16px", width: "100%", minHeight: 60, background: "#fff", color: tokens.ink };
 
 function BigButton({ onClick, children, quiet = false, disabled = false, type = "button" }) {
@@ -73,12 +73,13 @@ export default function CreatePassport() {
   const rabRef = useRef(null);
   const [scan, setScan] = useState("");
   const [mix, setMix] = useState(false);
-  const loaded = useRef(false);
+  const loaded = useRef(false), gone = useRef(false);
+  const fresh = () => { gone.current = true; setF({ ...EMPTY_FORM }); setPhoto(""); setDone(null); setReveal(null); setErr(""); setStep(0); };
 
   // Everything saves as she goes.
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      const s = JSON.parse(localStorage.getItem(CREATE_KEY) || "null");
       if (s?.f) { const clean = Object.fromEntries(Object.entries(s.f).map(([k, v]) => [k, typeof v === "string" ? v : ""])); setF((x) => ({ ...x, ...clean })); if (s.photo) setPhoto(s.photo); if (s.done) setDone(s.done); setStep(s.done ? 99 : [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14].includes(s.step) ? s.step : 0); }
     } catch {}
     // Coming from the service dog path: a dog, as a service animal.
@@ -95,17 +96,25 @@ export default function CreatePassport() {
       });
     } catch {}
     loaded.current = true;
+    // A finished passport that is already in an account isn't offered a second time, whichever way it got there.
+    const token = savedDraft()?.done?.token;
+    if (token) fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`).then((x) => (x.ok ? x.json() : null)).then((j) => { if (j?.claimed) { forgetDraft(token); fresh(); } }).catch(() => {});
+    // Signed out here, or in another tab, or this page comes back with the Back button: what it still shows has to be what is still saved.
+    const again = () => { const left = savedDraft(); if (!left) fresh(); else setF({ ...EMPTY_FORM, ...left.f }); }, back = (e) => { if (e.persisted) window.location.reload(); }, other = (e) => { if ((e.key === CREATE_KEY && !e.newValue) || e.key === null) again(); };
+    window.addEventListener("pageshow", back); window.addEventListener("storage", other); window.addEventListener(DRAFT_GONE, again);
+    return () => { window.removeEventListener("pageshow", back); window.removeEventListener("storage", other); window.removeEventListener(DRAFT_GONE, again); };
   }, []);
   useEffect(() => {
     if (!loaded.current) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ f, photo, step, done })); } catch { try { localStorage.setItem(KEY, JSON.stringify({ f, step, done })); } catch {} }
+    if (gone.current) { gone.current = false; return; } // just cleared: an empty form isn't saved over nothing
+    try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, photo, step, done })); } catch { try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, step, done })); } catch {} }
   }, [f, photo, step, done]);
   useEffect(() => { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} }, [step]);
 
   const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); setErr(""); };
   const name = capWords(f.name) || "your pet";
   const kind = f.animal_type === "Cat" ? "cat" : "dog";
-  const dob = f.year ? `${f.year}-${String(f.month ? MONTHS.indexOf(f.month) + 1 : 6).padStart(2, "0")}-15` : "";
+  const birth = pickedBirth(f), born = birth.known || "";
   const go = (n) => { setErr(""); setStep(n); };
   // Service dogs get a few more passport questions (Benny collects what the DOT form
   // needs) and sign their promise before the reveal. Everyone else goes 1-7.
@@ -118,7 +127,7 @@ export default function CreatePassport() {
 
   const pet = {
     id: "sample-draft", name: capWords(f.name) || "Your pet", animal_type: f.animal_type, role: f.role || "Pet",
-    breed: breedText(f.breed, f.breed2), sex: f.sex, date_of_birth: dob, handler_name: capWords(f.handler_name),
+    breed: breedText(f.breed, f.breed2), sex: f.sex, birth_known: born, handler_name: capWords(f.handler_name),
     weight_lb: Number(f.weight) > 0 ? Number(f.weight) : null,
     training: svc && f.trained_by ? { levels: ["tasks"], trained_by: f.trained_by, tasks: taskList } : null,
     service_attested_at: svc && f.attest && f.signed_name.trim() ? new Date().toISOString() : null,
@@ -149,16 +158,18 @@ export default function CreatePassport() {
   }
 
   const serviceData = () => svc ? { weight: f.weight, trained_by: f.trained_by, trainer_name: f.trainer_name, trainer_business: f.trainer_business, tasks: taskList, vet_name: f.vet_name, vet_phone: f.vet_phone, vet_email: f.vet_email, rabies_exp: f.rabies_exp, signed_name: f.signed_name, attest: f.attest === "1" } : null;
-  const draftData = () => ({ animal_type: pet.animal_type || "Dog", role: pet.role, name: pet.name, breed: pet.breed, sex: pet.sex, date_of_birth: dob, handler_name: pet.handler_name, service: serviceData() });
+  const draftData = () => ({ animal_type: pet.animal_type || "Dog", role: pet.role, name: pet.name, breed: pet.breed, sex: pet.sex, birth_known: born, handler_name: pet.handler_name, service: serviceData() });
 
   // Members (and travelers with a paid trip) save straight to their account.
   async function saveToAccount() {
-    const { data: created, error } = await supabase.from("pets").insert({
+    const row = {
       user_id: user.id, name: pet.name, animal_type: pet.animal_type || "Dog", role: pet.role,
-      breed: pet.breed || null, sex: pet.sex || null, date_of_birth: dob || null,
+      breed: pet.breed || null, sex: pet.sex || null,
       handler_name: pet.handler_name || null, passport_issued_at: new Date().toISOString(),
       ...(svc ? { weight_lb: Number(f.weight) > 0 ? Number(f.weight) : null, vet_name: f.vet_name.trim() || null, vet_phone: f.vet_phone.trim() || null, vet_email: /^\S+@\S+\.\S+$/.test(f.vet_email.trim()) ? f.vet_email.trim() : null } : {}),
-    }).select("id").single();
+    };
+    let { data: created, error } = await supabase.from("pets").insert(born ? { ...row, birth_known: born } : row).select("id").single();
+    if (born && ["42703", "PGRST204"].includes(error?.code)) ({ data: created, error } = await supabase.from("pets").insert(row).select("id").single()); // no place for it yet: saved without, never made up
     if (error || !created) return { limit: /PET_LIMIT/.test(error?.message || "") };
     if (svc) {
       try {
@@ -182,18 +193,19 @@ export default function CreatePassport() {
     e.preventDefault();
     const email = user?.email || f.email.trim();
     if (!user && !/^\S+@\S+\.\S+$/.test(email)) { setErr("Please check your email address."); return; }
+    if (birth.error) { go(6); setErr(birth.error); return; }
     setBusy(true); setErr("");
     try {
       if (user && access.allowed) {
         const r = await saveToAccount();
-        if (r.id) { try { localStorage.removeItem(KEY); } catch {} setReveal({ at: new Date().toISOString(), petId: r.id }); setBusy(false); return; }
+        if (r.id) { try { localStorage.removeItem(CREATE_KEY); } catch {} setReveal({ at: new Date().toISOString(), petId: r.id }); setBusy(false); return; }
         if (!r.limit) throw new Error("We couldn't save the passport. Please try again.");
       }
       const r = await fetch("/api/passport-draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, photo, data: draftData() }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Something went wrong. Please try again.");
       const at = new Date().toISOString();
-      setDone({ token: j.token, at });
+      setDone({ token: j.token, at, mailed: j.emailed === true });
       setReveal({ at });
     } catch (x) { setErr(x.message); }
     setBusy(false);
@@ -207,7 +219,7 @@ export default function CreatePassport() {
   }
 
   function startOver() {
-    try { localStorage.removeItem(KEY); } catch {}
+    try { localStorage.removeItem(CREATE_KEY); } catch {}
     setF({ ...EMPTY_FORM });
     setPhoto(""); setDone(null); setStep(0);
   }
@@ -293,8 +305,8 @@ export default function CreatePassport() {
     </>
   );
   if (step === 6) q = (
-    <form onSubmit={(e) => { e.preventDefault(); go(nextOf(6)); }}>
-      <BennySays sub="A guess is perfectly fine.">When is {name}&apos;s birthday?</BennySays>
+    <form onSubmit={(e) => { e.preventDefault(); if (birth.error) { setErr(birth.error); return; } go(nextOf(6)); }}>
+      <BennySays sub="Just the year is fine.">When is {name}&apos;s birthday?</BennySays>
       <div className="mt-6 grid grid-cols-2 gap-3">
         <select value={f.month} onChange={(e) => set("month")(e.target.value)} aria-label="Birth month" style={big}>
           <option value="">Month</option>
@@ -305,6 +317,7 @@ export default function CreatePassport() {
           {years.map((y) => <option key={y}>{y}</option>)}
         </select>
       </div>
+      {errLine}
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <BigButton type="submit">Next</BigButton>
         <button type="button" onClick={() => { setF((x) => ({ ...x, month: "", year: "" })); go(nextOf(6)); }} style={{ fontFamily: B, fontWeight: 700, fontSize: 17, color: tokens.muted, background: "none", border: "none", textDecoration: "underline", cursor: "pointer" }}>I&apos;m not sure</button>
@@ -420,14 +433,14 @@ export default function CreatePassport() {
   );
   if (step === 7) q = (
     <form onSubmit={finish}>
-      <BennySays sub={user ? "" : `We'll email you a link to ${name}'s passport.`}>{user ? `Last step! Ready to make ${name}'s passport?` : <>Last step! Where should we send {name}&apos;s passport?</>}</BennySays>
+      <BennySays sub={user ? "" : "Your email keeps it saved for you."}>{user ? `Last step! Ready to make ${name}'s passport?` : <>Last step! Who is {name}&apos;s passport for?</>}</BennySays>
       <label className="block mt-6">
         <span style={{ fontFamily: B, fontSize: 17, fontWeight: 700, color: tokens.navy }}>Your full name</span>
         <input value={f.handler_name} onChange={(e) => set("handler_name")(e.target.value)} maxLength={60} autoComplete="name" className="mt-1.5" style={big} />
         <span className="block mt-1.5" style={{ fontFamily: B, fontSize: 14.5, color: tokens.muted }}>Shown on {name}&apos;s passport as {svc ? "the handler" : "the owner"}. Anything you share shows only your first name and last initial.</span>
         </label>
       {user ? (
-        <p className="mt-4" style={{ fontFamily: B, fontSize: 17, color: tokens.ink }}>{access.allowed ? `It goes straight into your account.` : `We'll send it to ${user.email}.`}</p>
+        <p className="mt-4" style={{ fontFamily: B, fontSize: 17, color: tokens.ink }}>{access.allowed ? `It goes straight into your account.` : `We'll save it for ${user.email}.`}</p>
       ) : (
         <>
         <label className="block mt-4">
@@ -443,9 +456,10 @@ export default function CreatePassport() {
   );
   if (step === 99 && done) q = (
     <>
-      <BennySays sub={`We also emailed it to ${user?.email || f.email || "you"}.`}>{pet.name}&apos;s passport is ready!</BennySays>
+      <BennySays sub={done.mailed ? `We also emailed it to ${user?.email || f.email || "you"}.` : ""}>{pet.name}&apos;s passport is ready!</BennySays>
       <div className="mt-6 rounded-3xl p-5 sm:p-6" style={{ background: "#fff", border: `2px solid ${tokens.primary}`, boxShadow: "0 18px 44px rgba(194,65,12,.14)" }}>
         <div style={{ fontFamily: font.display, fontSize: 24, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>Keep {pet.name}&apos;s passport</div>
+        <p className="mt-1" style={{ fontFamily: B, fontSize: 18, fontWeight: 800, color: tokens.navy }}>{P.member}/month</p>
         <p className="mt-1" style={{ fontFamily: B, fontSize: 17, color: tokens.ink }}>Pet Vault unlocks the rest of it:</p>
         <div className="mt-4"><LockedPages name={pet.name} /></div>
         <div className="mt-5">

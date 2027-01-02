@@ -21,7 +21,7 @@ export default function MobileBottomNav({ active, onNavigate, docked = false }) 
           return (
             <button key={it.key} type="button" aria-current={on ? "page" : undefined} onClick={() => onNavigate(it.key)}
               className="flex-1 flex flex-col items-center justify-center gap-1"
-              style={{ minHeight: 58, padding: "8px 2px 6px", background: "#fff", color: on ? tokens.primary : "#8A94A6", fontFamily: font.body, fontSize: 11.5, fontWeight: on ? 700 : 500, border: "none", cursor: "pointer" }}>
+              style={{ minHeight: 58, padding: "8px 2px 6px", background: "#fff", color: on ? tokens.primary : tokens.muted, fontFamily: font.body, fontSize: 11.5, fontWeight: on ? 700 : 500, border: "none", cursor: "pointer" }}>
               <Icon name={it.icon} size={24} stroke={1.6} />
               <span>{it.label}</span>
             </button>
