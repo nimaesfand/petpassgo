@@ -69,7 +69,7 @@ export default function GuestEmailStep({ plan, trip, cancelPath, onClose, showCo
             <input type="email" required autoFocus={finePointer()} autoComplete="email" inputMode="email" placeholder="Your email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ fontFamily: font.body, border: `2px solid ${tokens.line}`, fontSize: 16, height: 52, lineHeight: "normal" }} className="rounded-xl px-4 outline-none" />
           ) : (
             <div className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3" style={{ background: tokens.sky, fontFamily: font.body, fontSize: 16, color: tokens.navy }}>
-              <span className="min-w-0 truncate">Using <b>{email}</b></span>
+              <span className="min-w-0" style={{ overflowWrap: "anywhere" }}>Using <b>{email}</b></span>
               <button type="button" onClick={() => setEditEmail(true)} style={{ fontFamily: font.body, fontSize: 15, fontWeight: 700, color: tokens.navy, textDecoration: "underline", background: "none", border: "none", cursor: "pointer" }}>Change</button>
             </div>
           )}

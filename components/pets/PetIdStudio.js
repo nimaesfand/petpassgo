@@ -1,5 +1,6 @@
 "use client";
 
+import { bornText } from "../../lib/birthday";
 import { useEffect, useState } from "react";
 import WalletButtons from "../WalletButtons";
 import Icon from "../Icon";
@@ -56,7 +57,7 @@ function ActionTile({ icon, title, sub, onClick, href, busy }) {
 
 
 function CardFront({ pet, photo }) {
-  const facts = [["Born", fmtDob(pet.date_of_birth)], ["Weight", weightLabel(pet.weight_lb)], ["Sex", pet.sex]].filter(([, v]) => filled(v));
+  const facts = [["Born", bornText(pet, fmtDob)], ["Weight", weightLabel(pet.weight_lb)], ["Sex", pet.sex]].filter(([, v]) => filled(v));
   return (
     <div className="ppg-idcard relative overflow-hidden rounded-[22px] p-4 sm:p-5 h-full" style={{ background: `linear-gradient(135deg, ${T.color} 0%, #115E59 45%, ${tokens.navy} 100%)`, color: "#fff", boxShadow: "0 18px 40px rgba(15,94,89,.35)" }}>
       <div aria-hidden="true" className="ppg-hero-paws" />

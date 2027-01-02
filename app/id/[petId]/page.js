@@ -81,7 +81,7 @@ function LostBanner({ pet, lost, reward }) {
 
 export default function PublicPetId({ params }) {
   const { petId } = use(params);
-  const { status, pet, lost } = usePublicPet(petId);
+  const { status, pet, lost, again } = usePublicPet(petId);
   const [reward, setReward] = useState("");
   // Owner's membership/trip lapsed (enforced only after launch; ?preview=lapsed pre-launch):
   // show a basic page with name, photo and the message relay instead of the full ID.
@@ -116,6 +116,12 @@ export default function PublicPetId({ params }) {
       <a href="/" className="mb-6" style={{ textDecoration: "none" }} aria-label="PetPassGo home"><Wordmark size={26} onDark /></a>
       <div className="w-full max-w-3xl">
         {status === "loading" && <div className="rounded-2xl p-8 text-center" style={{ background: "#fff", fontFamily: font.body, color: tokens.muted }}>Loading…</div>}
+        {status === "unavailable" && (
+          <div role="alert" className="rounded-2xl p-8 text-center" style={{ background: "#fff", fontFamily: font.body, fontSize: 17, color: tokens.ink }}>
+            <p>We can&apos;t open this pet&apos;s page right now. The code may be fine. Please try again in a moment.</p>
+            <button type="button" onClick={again} className="ppg-btn ppg-btn-primary mt-4">Try again</button>
+          </div>
+        )}
         {status === "notfound" && (
           <div className="rounded-2xl p-8 text-center" style={{ background: "#fff", fontFamily: font.body, color: tokens.ink }}>
             This Pet ID wasn’t found. Please check the link or QR code.

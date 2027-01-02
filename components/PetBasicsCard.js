@@ -1,5 +1,6 @@
 "use client";
 
+import { bornText, localDay } from "../lib/birthday";
 import { useState } from "react";
 import BreedInput from "./BreedInput";
 import { supabase } from "../lib/supabaseClient";
@@ -63,7 +64,7 @@ export default function PetBasicsCard({ pet, userId, onChanged, bare = false }) 
   const rows = [
     ["Type", pet.animal_type],
     ["Breed", pet.breed],
-    ["Date of birth", fmtDob(pet.date_of_birth)],
+    ["Date of birth", bornText(pet, fmtDob)],
     ["Weight", weightLabel(pet.weight_lb)],
     ["Sex", pet.sex],
     ["Color", pet.color],
@@ -87,7 +88,7 @@ export default function PetBasicsCard({ pet, userId, onChanged, bare = false }) 
           <div className="grid sm:grid-cols-2 gap-3">
             <label style={label}>Species<select aria-label="Species" value={form.animal_type} onChange={set("animal_type")} style={input}><option>Dog</option><option>Cat</option><option>Other</option></select></label>
             <label style={label}>Breed<BreedInput aria-label="Breed" value={form.breed} onChange={set("breed")} animal={form.animal_type} placeholder="Start typing, e.g. Dachshund" style={input} /></label>
-            <label style={label}>Date of birth<input type="date" aria-label="Date of birth" value={form.date_of_birth} onChange={set("date_of_birth")} style={input} /></label>
+            <label style={label}>Date of birth<input type="date" max={localDay()} aria-label="Date of birth" value={form.date_of_birth} onChange={set("date_of_birth")} style={input} /></label>
             <label style={label}>Weight (lb)<input type="number" step="0.1" min="0.1" aria-label="Weight in pounds" value={form.weight_lb} onChange={set("weight_lb")} style={input} /></label>
             <label style={label}>Sex<select aria-label="Sex" value={form.sex} onChange={set("sex")} style={input}><option value="">Select</option><option>Male</option><option>Female</option></select></label>
             <label style={label}>Color<input aria-label="Color" value={form.color} onChange={set("color")} style={input} /></label>

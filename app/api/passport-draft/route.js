@@ -1,3 +1,4 @@
+import { mailAccepted } from "../../../lib/mailAccepted";
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { serviceClient, sendResendEmail, emailConfigured } from "../../../lib/serverEmail";
@@ -45,8 +46,9 @@ export async function POST(req) {
 
   const link = `${SITE_URL}/passport/keep?t=${token}`;
   const hi = data.handler_name ? `Hi ${data.handler_name.split(" ")[0]},` : "Hi,";
+  let emailed = false; // said on the page only when the email service really took it. On the test site it is kept, not sent.
   if (emailConfigured()) {
-    await sendResendEmail({
+    const sent = await sendResendEmail({
       to: email,
       kind: "passport_draft",
       subject: `${data.name}'s passport is ready`,
@@ -67,8 +69,9 @@ export async function POST(req) {
         "The PetPassGo team",
       ].join("\n"),
     });
+    emailed = mailAccepted(sent);
   }
-  return NextResponse.json({ ok: true, token });
+  return NextResponse.json({ ok: true, token, emailed });
 }
 
 // Load a saved passport by its link.
@@ -78,12 +81,14 @@ export async function GET(req) {
   const svc = serviceClient();
   const { data: d } = await svc.from("passport_drafts").select("id,email,data,photo_path,created_at,expires_at,claimed_at,claimed_pet_id").eq("token", t).maybeSingle();
   if (!d) return NextResponse.json({ error: "We couldn't find this passport." }, { status: 404 });
-  const expired = !d.claimed_at && new Date(d.expires_at) < new Date();
+  // In an account now. This link shows nothing about it any more: whoever has the link may not be its owner.
+  if (d.claimed_at) return NextResponse.json({ claimed: true });
+  const expired = new Date(d.expires_at) < new Date();
   let photo = null;
   if (d.photo_path && !expired) {
     const s = await svc.storage.from(BUCKET).createSignedUrl(d.photo_path, 3600);
     photo = s.data?.signedUrl || null;
   }
   const pub = d.data?.service ? { ...d.data, service: { ...d.data.service, ip: undefined, user_agent: undefined } } : d.data;
-  return NextResponse.json({ data: pub, email: d.email, photo, created_at: d.created_at, expires_at: d.expires_at, expired, claimed: !!d.claimed_at, pet_id: d.claimed_pet_id });
+  return NextResponse.json({ data: pub, email: d.email, photo, created_at: d.created_at, expires_at: d.expires_at, expired, claimed: false });
 }

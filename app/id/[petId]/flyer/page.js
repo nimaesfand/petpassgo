@@ -42,6 +42,7 @@ function FlyerInner({ params }) {
   }
 
   if (status === "loading") return <p className="p-10" style={{ fontFamily: font.body }}>Loading…</p>;
+  if (status === "unavailable") return <p role="alert" className="p-10" style={{ fontFamily: font.body }}>We can’t open this flyer right now. The link may be fine. Please refresh the page in a moment.</p>;
   if (status !== "ok") return <p className="p-10" style={{ fontFamily: font.body }}>This Pet ID wasn’t found.</p>;
   if (!lost) return <p className="p-10" style={{ fontFamily: font.body }}>{pet.name} isn’t reported lost, so there’s no flyer to print. <a href={`/id/${pet.id}`} style={{ textDecoration: "underline" }}>Back to Pet ID</a></p>;
 

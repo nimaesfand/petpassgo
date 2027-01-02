@@ -12,6 +12,8 @@ import { trackBeginCheckout } from "../../../lib/analytics";
 import { WITHDRAWAL_BLOCKED } from "../../../lib/withdrawal";
 import { PRICES as P } from "../../../lib/pricing";
 import { KEEP_TOKEN_KEY } from "../../../lib/passportDraft";
+import { forgetDraft } from "../../../lib/savedDraft";
+import { fromMadeUpDate, knownBirth } from "../../../lib/birthday";
 import { tokens, font } from "../../../lib/theme";
 
 // The link in the passport email. See the passport, then keep it with Pet Vault.
@@ -33,7 +35,10 @@ export default function KeepPassport() {
       const r = await fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`);
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setState("missing"); return; }
-      setD(j);
+      if (j.claimed) {
+        const { data: me } = await supabase.auth.getSession();
+        if (!me?.session) { forgetDraft(token); setState("taken"); return; }
+      } else setD(j);
       if (j.expired) { setState("expired"); return; }
       try { localStorage.setItem(KEEP_TOKEN_KEY, token); } catch {}
       const { data } = await supabase.auth.getSession();
@@ -41,8 +46,9 @@ export default function KeepPassport() {
       setState("moving");
       const c = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": data.session.access_token }, body: JSON.stringify({ t: token }) });
       const cj = await c.json().catch(() => ({}));
-      if (c.ok) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} setState("kept"); setTimeout(() => { window.location.href = `/account?pet=${cj.pet_id}`; }, 1800); return; }
+      if (c.ok) { forgetDraft(token); setState("kept"); setTimeout(() => { window.location.href = `/account?pet=${cj.pet_id}`; }, 1800); return; }
       if (cj.need === "vault") { setState("member-needed"); return; }
+      if (c.status === 409) { forgetDraft(token); setState("taken"); return; }
       setErr(cj.error || "Something went wrong."); setState("member-needed");
     })();
   }, []);
@@ -56,7 +62,7 @@ export default function KeepPassport() {
   }
 
   const name = d?.data?.name || "Your pet";
-  const pet = d ? { id: "sample-draft", name, animal_type: d.data.animal_type || "Dog", role: d.data.role || "Pet", breed: d.data.breed, sex: d.data.sex, date_of_birth: d.data.date_of_birth, handler_name: d.data.handler_name, weight_lb: Number(d.data.service?.weight) > 0 ? Number(d.data.service.weight) : null, training: d.data.service?.trained_by ? { levels: ["tasks"], trained_by: d.data.service.trained_by, tasks: d.data.service.tasks || [] } : null, service_attested_at: d.data.service?.attest && d.data.service?.signed_name ? d.created_at : null, passport_no: "PPG-PREVIEW", passport_issued_at: d.created_at } : null;
+  const pet = d ? { id: "sample-draft", name, animal_type: d.data.animal_type || "Dog", role: d.data.role || "Pet", breed: d.data.breed, sex: d.data.sex, birth_known: knownBirth(d.data.birth_known) || fromMadeUpDate(d.data.date_of_birth), handler_name: d.data.handler_name, weight_lb: Number(d.data.service?.weight) > 0 ? Number(d.data.service.weight) : null, training: d.data.service?.trained_by ? { levels: ["tasks"], trained_by: d.data.service.trained_by, tasks: d.data.service.tasks || [] } : null, service_attested_at: d.data.service?.attest && d.data.service?.signed_name ? d.created_at : null, passport_no: "PPG-PREVIEW", passport_issued_at: d.created_at } : null;
   const photo = d?.photo ? <img src={d.photo} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : null;
 
   let side = null;
@@ -66,6 +72,12 @@ export default function KeepPassport() {
     <>
       <BennySays sub="The link may be incomplete. You can make a new passport in about a minute.">I couldn&apos;t find that passport.</BennySays>
       <a href="/passport/create" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Make a passport</a>
+    </>
+  );
+  if (state === "taken") side = (
+    <>
+      <BennySays sub="Log in to see it.">This passport is already in an account.</BennySays>
+      <a href="/login" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Log in</a>
     </>
   );
   if (state === "expired") side = (
@@ -79,6 +91,7 @@ export default function KeepPassport() {
       <BennySays sub="Keep it with Pet Vault and it's ready wherever you go.">Here&apos;s {name}&apos;s passport.</BennySays>
       <div className="mt-6 rounded-3xl p-5 sm:p-6" style={{ background: "#fff", border: `2px solid ${tokens.primary}`, boxShadow: "0 18px 44px rgba(194,65,12,.14)" }}>
         <div style={{ fontFamily: font.display, fontSize: 24, fontWeight: 800, color: tokens.navy, lineHeight: 1.2 }}>Keep {name}&apos;s passport</div>
+        <p className="mt-1" style={{ fontFamily: B, fontSize: 18, fontWeight: 800, color: tokens.navy }}>{P.member}/month</p>
         <p className="mt-1" style={{ fontFamily: B, fontSize: 17, color: tokens.ink }}>Pet Vault unlocks the rest of it:</p>
         <div className="mt-4"><LockedPages name={name} /></div>
         <div className="mt-5">

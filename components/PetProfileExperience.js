@@ -1,5 +1,6 @@
 "use client";
 
+import { bornText } from "../lib/birthday";
 import { useEffect, useMemo, useState } from "react";
 import { Wordmark } from "./Logo";
 import PawMark from "./PawMark";
@@ -76,7 +77,7 @@ export function DigitalIdCard({ pet, photo }) {
     ["Species", pet.animal_type],
     ["Breed", pet.breed],
     ["Color", pet.color],
-    ["Date of birth", fmtDob(pet.date_of_birth)],
+    ["Date of birth", bornText(pet, fmtDob)],
     ["Weight", weightLabel(pet.weight_lb)],
     ["Microchip", chipMask(pet.microchip_number)],
     ["Owner", pet.handler_name],
@@ -221,7 +222,7 @@ export default function PetProfileExperience({ pet, userId, mode = "owner", onCh
   const otherDocs = docs.filter((d) => !isHousingDoc(d.document_type));
   const travelDocs = docs.filter((d) => isTravelDoc(d.document_type));
   const declared = roleLabel(pet.role);
-  const chips = [pet.animal_type, pet.breed, fmtDob(pet.date_of_birth), weightLabel(pet.weight_lb), pet.color, pet.sex].filter(filled);
+  const chips = [pet.animal_type, pet.breed, bornText(pet, fmtDob), weightLabel(pet.weight_lb), pet.color, pet.sex].filter(filled);
 
   const publicTabs = useMemo(() => {
     if (owner) return [
