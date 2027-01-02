@@ -1096,7 +1096,7 @@ function BillingTab({ userId, email }) {
       </div>
       <div className="pt-5" style={{ borderTop: `1px solid ${tokens.line}` }}>
       {unread ? <p role="alert" className="mb-4" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }}>We couldn&apos;t load your membership. Refresh the page, or email support@petpassgo.com.</p> : isMember === null ? <div style={{ fontFamily: font.body, color: tokens.muted }}>Loading…</div> : memberRow?.status === "past_due" ? <>
-          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and Pet Vault opens again. Your pets and records are safe.</p>
+          <p style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.ink }} className="mb-4"><b>Your last Pet Vault payment didn&apos;t go through.</b> Update your card and we&apos;ll try the payment again. Pet Vault opens as soon as it goes through, which can take a few days. Your pets and records are safe.</p>
           <button disabled={busy} onClick={() => go("/api/stripe/portal")} className="ppg-btn ppg-btn-primary">Update my card</button>
           <p style={{ fontFamily: font.body, fontSize: 14.5, lineHeight: 1.45, color: tokens.muted }} className="mt-3">You can also cancel there, so no more payments are tried.</p>
           {err && <p role="alert" style={{ fontFamily: font.body, fontSize: 16, lineHeight: 1.45, color: tokens.stamp }} className="mt-3">{err}</p>}
