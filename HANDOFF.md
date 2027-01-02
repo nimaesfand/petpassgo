@@ -27,6 +27,7 @@ Newest entries go at the top of each section.
 ### 2027-01-02: the right pet, and an honest tag sheet (from the customer test QA 03; prepared, not published)
 - "Back to Maple" on the QR tags page, and the page after a passport is issued, open that pet. Before, an account with more than one pet always showed the newest one.
 - The pet somebody chose stays chosen: through the header's Passport and My Pets, a refresh, a print page and Back. The address follows the open tab. Logging out forgets the choice.
+- A link to a pet that isn't on the account says so. It no longer opens another pet's passport in its place.
 - The QR tags page says what the PDF holds: round tags in three sizes. The stickers and the wallet card are only on the page itself. Making both sheets the same is a design decision.
 - No database, payment or settings change.
 
