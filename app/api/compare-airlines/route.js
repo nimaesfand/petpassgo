@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { entryRules } from "../../../lib/ruleScope";
+import { areaOf, MAINLAND } from "../../../lib/ruleAreas";
 import { serviceClient } from "../../../lib/serverEmail";
 import { airlineGroupsForRegion, airlineCountry, requirementAirline } from "../../../lib/airlines";
 import { findAirport, routeAllowed, tripTypeForRoute } from "../../../lib/airports";
@@ -47,6 +48,8 @@ export async function POST(req) {
   const hawaii = HI.has(code(base.origin)) || HI.has(code(base.destination));
   const hasHawaiiRule = (rows) => rows.some((r) => /hawaii/i.test(r.destination_match || ""));
 
+  // What the airline says can be compared even where the destination's own rule isn't checked. Then no airline gets a "can fly".
+  const onMainland = areaOf(base.destination) === MAINLAND;
   const out = uniq.map((name) => {
     const ruleName = requirementAirline(name);
     const trip = { ...base, airline: name, role, animal_type: base.animal, travel_date: base.date, pet_travel: "cabin", segments: null, connecting: false };
@@ -56,16 +59,16 @@ export async function POST(req) {
     if (!domestic && !own.some((r) => r.trip_type === "international")) return { name, key: "check", title: "We haven't checked this airline's international pet rules", easy: false, fee: null, cargo: null };
     if (!own.length) return { name, key: "check", title: "We haven't checked this airline yet", easy: false, fee: null, cargo: holdInfo(name)?.state || null };
     if (hawaii && !hasHawaiiRule(own)) return { name, key: "check", title: "We haven't checked this airline's Hawaii pet rules", easy: false, fee: null, cargo: null };
-    if (domestic && !hawaii && entryRules(rows, { origin: base.origin, destination: base.destination, mode: "cabin" }, trip).state === "unknown") return { name, key: "check", title: "We haven't checked the pet rules for this destination yet", easy: false, fee: null, cargo: null };
+    if (domestic && !hawaii && !onMainland) return { name, key: "check", title: "We haven't checked the pet rules for this destination yet", easy: false, fee: null, cargo: null };
     const plan = planFromRows(rows, trip);
     const easy = isEasyTrip(trip, plan);
     const shown = rows.filter((r) => matchesDestination(r, trip));
-    const v = tripVerdict({ rows: shown, trip: { ...trip, petName: "your pet" }, fitWarnings: tripFitWarnings(trip), stepCount: plan.open.length, easy });
+    const v = tripVerdict({ rows: shown, trip: { ...trip, petName: "your pet" }, fitWarnings: tripFitWarnings(trip), stepCount: plan.open.length, easy, sure: entryRules(rows, { origin: base.origin, destination: base.destination, mode: "cabin" }, trip).state === "known" });
     const facts = tripFacts(shown, { ...trip, airline: name });
-    return { name, key: v.key, title: v.title, easy, steps: plan.open.length, fee: facts.feeLabel, feeState: facts.feeState, feeUsd: facts.feeUsd, carrier: facts.carrier, cargo: holdInfo(name)?.state || null };
+    return { name, key: v.unsure ? "takes" : v.key, title: v.unsure ? "" : v.title, easy, steps: plan.open.length, fee: facts.feeLabel, feeState: facts.feeState, feeUsd: facts.feeUsd, carrier: facts.carrier, cargo: holdInfo(name)?.state || null };
   });
   const airlines = sortAirlines(out);
   // The most recent date we checked any of these rules against the airlines' own pages.
   const checkedAt = all.map((r) => r.verified_at).filter(Boolean).sort().pop() || null;
-  return NextResponse.json({ airlines, order: orderNote(airlines), domestic, checkedAt, rulesChecked: all.length }, { headers: { "Cache-Control": "private, max-age=120" } });
+  return NextResponse.json({ airlines, order: orderNote(airlines), unsure: airlines.some((a) => a.key === "takes"), domestic, checkedAt, rulesChecked: all.length }, { headers: { "Cache-Control": "private, max-age=120" } });
 }

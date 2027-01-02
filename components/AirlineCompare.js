@@ -9,6 +9,7 @@ import { findAirport } from "../lib/airports";
 const LOOK = {
   easy: { label: "No extra steps", bg: "#EAF6EE", fg: "#15803D" },
   go: { label: "Can fly", bg: "#EAF2FB", fg: "#1D4E89" },
+  takes: { label: "Takes pets", bg: "#EAF2FB", fg: "#1D4E89" }, // the airline does; whether this trip works isn't known
   action: { label: "Extra steps", bg: "#FEF3C7", fg: "#92400E" },
   no: { label: "Not allowed", bg: "#FDECEC", fg: "#B91C1C" },
   check: { label: "Check with airline", bg: "#EEF2F6", fg: "#475569" },
@@ -61,7 +62,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const minWait = new Promise((r) => setTimeout(r, reduce ? 300 : 2000));
     const load = fetch("/api/compare-airlines", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(answers) })
-      .then((r) => r.json()).then((j) => { if (alive) { setList(Array.isArray(j.airlines) ? j.airlines : []); setMeta({ checkedAt: j.checkedAt, rules: j.rulesChecked, order: j.order }); } })
+      .then((r) => r.json()).then((j) => { if (alive) { setList(Array.isArray(j.airlines) ? j.airlines : []); setMeta({ checkedAt: j.checkedAt, rules: j.rulesChecked, order: j.order, unsure: j.unsure }); } })
       .catch(() => { if (alive) setList([]); });
     Promise.all([minWait, load]).then(() => { if (alive) setShown(true); });
     return () => { alive = false; };
@@ -77,8 +78,9 @@ export default function AirlineCompare({ answers, selected, onPick }) {
   return (
     <div>
       <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.muted, lineHeight: 1.45 }}>
-        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow.{meta.order ? ` ${meta.order}` : ""} Not every airline flies this route, so check flights too. Pick one to get your checklist.
+        What each airline charges to bring your {pet} in the cabin from {city(answers.origin)} to {city(answers.destination)}, and the carrier size they allow.{meta.order ? ` ${meta.order}` : ""} Not every airline flies this route, so check flights too. {meta.unsure ? "Pick one to see its steps." : "Pick one to get your checklist."}
       </p>
+      {meta.unsure ? <p className="mb-3" style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, lineHeight: 1.45 }}>This compares the airlines. We haven&apos;t checked {city(answers.destination)}&apos;s own rules for pets yet, so ask your vet or USDA too.</p> : null}
       {meta.checkedAt ? <p className="mb-3 -mt-1 flex items-center gap-1.5" style={{ fontFamily: font.body, fontSize: 13.5, color: tokens.green, fontWeight: 700 }}><span aria-hidden="true">●</span>Rules checked against each airline&apos;s own pages, most recently {new Date(`${String(meta.checkedAt).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p> : null}
       <div className="flex flex-col gap-2">
         {list.map((a, i) => {
@@ -89,7 +91,7 @@ export default function AirlineCompare({ answers, selected, onPick }) {
             <button key={a.name} type="button" disabled={blocked} onClick={() => onPick(a.name)} className="w-full text-left rounded-2xl px-4 py-3 ppg-rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms`, border: `2px solid ${sel ? tokens.navy : tokens.line}`, background: blocked ? "#FAFAFB" : "#fff", cursor: blocked ? "default" : "pointer", opacity: blocked ? 0.7 : 1 }}>
               <div className="flex items-center justify-between gap-3">
                 <span style={{ fontFamily: font.body, fontWeight: 800, fontSize: 17, color: tokens.navy }}>{a.name}</span>
-                <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: look.bg, color: look.fg, fontFamily: font.body, fontSize: 12.5, fontWeight: 800 }}>{look.label}</span>
+                <span className="rounded-full px-2.5 py-1 whitespace-nowrap" style={{ background: look.bg, color: look.fg, fontFamily: font.body, fontSize: 12.5, fontWeight: 800 }}>{a.key === "takes" && pet === "service dog" ? "Takes service dogs" : look.label}</span>
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5" style={{ fontFamily: font.body, fontSize: 14, color: tokens.ink }}>
                 {blocked ? <span>{a.title}</span> : <>

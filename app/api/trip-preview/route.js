@@ -29,5 +29,5 @@ export async function POST(req) {
   if (!plan) return NextResponse.json({ count: 0, steps: [], held });
   const open = plan.open;
   const names = [...new Set(open.map((c) => c.shortTitle).filter(Boolean))];
-  return NextResponse.json({ count: open.length, steps: names.slice(0, 12), dot: open.some((c) => c.dot), easy: !held && isEasyTrip(trip, plan), held }, { headers: { "Cache-Control": "private, max-age=60" } });
+  return NextResponse.json({ count: open.length, steps: names.slice(0, 12), dot: open.some((c) => c.dot), easy: !held && isEasyTrip(trip, plan), sure: !!clean && !held, held }, { headers: { "Cache-Control": "private, max-age=60" } });
 }
