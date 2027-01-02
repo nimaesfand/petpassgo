@@ -6,7 +6,7 @@ import { telHref } from "../../lib/linkify";
 import { VAULT_NAME, VAULT_SUB, MEMBERSHIP_TERMS } from "../../lib/travelPassOffer";
 import TrustBadges from "../../components/TrustBadges";
 import React, { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { logOut, supabase } from "../../lib/supabaseClient";
 import { usePetAccess } from "../../lib/access";
 import WinBack from "../../components/WinBack";
 import { PRICES as P, usd } from "../../lib/pricing";
@@ -1307,12 +1307,8 @@ export default function AccountPage() {
     }
   }, []);
 
-  // Back to this page after signing out must not show it from the browser's memory.
-  useEffect(() => { const back = (e) => { if (e.persisted) window.location.reload(); }; window.addEventListener("pageshow", back); return () => window.removeEventListener("pageshow", back); }, []);
-
   async function handleLogout() {
-    await supabase.auth.signOut();
-    window.location.href = "/";
+    await logOut();
   }
 
   // Mobile bottom tabs -> real surfaces only: Home=Dashboard, Travel=My Trips,

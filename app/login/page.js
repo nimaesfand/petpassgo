@@ -17,7 +17,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState("login");
   const [checking, setChecking] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
-  useEffect(() => { const e = new URLSearchParams(window.location.search).get("email"); if (e) setEmail(e); }, []);
+  // Filled in once, then gone from the address: the next person who presses Back doesn't find it.
+  useEffect(() => { const u = new URL(window.location.href), e = u.searchParams.get("email"); if (!e) return; setEmail(e); u.searchParams.delete("email"); window.history.replaceState(null, "", u.pathname + u.search + u.hash); }, []);
   // Already signed in (for example straight from the email confirmation link): carry on, don't show the form.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);

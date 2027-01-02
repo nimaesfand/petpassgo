@@ -11,8 +11,7 @@ import { startStripe } from "../../../lib/checkout";
 import { trackBeginCheckout } from "../../../lib/analytics";
 import { WITHDRAWAL_BLOCKED } from "../../../lib/withdrawal";
 import { PRICES as P } from "../../../lib/pricing";
-import { KEEP_TOKEN_KEY } from "../../../lib/passportDraft";
-import { forgetDraft } from "../../../lib/savedDraft";
+import { KEEP_TOKEN_KEY, forgetDraft } from "../../../lib/savedDraft";
 import { fromMadeUpDate, knownBirth } from "../../../lib/birthday";
 import { tokens, font } from "../../../lib/theme";
 
@@ -29,18 +28,19 @@ export default function KeepPassport() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const token = new URLSearchParams(window.location.search).get("t") || "";
+    // The link leaves the address bar once this browser remembers it: after logging out, Back doesn't open it again.
+    let token = new URLSearchParams(window.location.search).get("t") || ""; try { token = token || localStorage.getItem(KEEP_TOKEN_KEY) || ""; } catch {}
     setT(token);
     (async () => {
       const r = await fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`);
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setState("missing"); return; }
-      if (j.claimed) {
+      if (j.claimed) { // says nothing about whose it is; its owner goes on to the account
         const { data: me } = await supabase.auth.getSession();
         if (!me?.session) { forgetDraft(token); setState("taken"); return; }
-      } else setD(j);
+      } else if (!j.expired) setD(j);
       if (j.expired) { setState("expired"); return; }
-      try { localStorage.setItem(KEEP_TOKEN_KEY, token); } catch {}
+      try { localStorage.setItem(KEEP_TOKEN_KEY, token); window.history.replaceState(null, "", window.location.pathname); } catch {}
       const { data } = await supabase.auth.getSession();
       if (!data?.session) { setState("guest"); return; }
       setState("moving");
@@ -84,6 +84,12 @@ export default function KeepPassport() {
     <>
       <BennySays sub="Making it again takes about a minute.">This link has expired.</BennySays>
       <a href="/passport/create" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Make it again</a>
+    </>
+  );
+  if (state === "taken") side = (
+    <>
+      <BennySays sub="Log in to see it.">This passport is already in an account.</BennySays>
+      <a href="/login" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Log in</a>
     </>
   );
   if (state === "guest" || state === "member-needed") side = (

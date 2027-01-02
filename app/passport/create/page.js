@@ -9,11 +9,11 @@ import { BennySays, LockedPages } from "../../../components/passport/BennyGuide"
 import PassportReveal from "../../../components/PassportReveal";
 import { supabase } from "../../../lib/supabaseClient";
 import { usePetAccess } from "../../../lib/access";
+import { CREATE_KEY, forgetDraft, signedOut } from "../../../lib/savedDraft";
 import { PRICES as P } from "../../../lib/pricing";
 import { tokens, font } from "../../../lib/theme";
 import { TRAINED_BY, TASK_GROUPS, cleanTrainerText } from "../../../lib/training";
 import { MONTHS, pickedBirth } from "../../../lib/birthday";
-import { CREATE_KEY, DRAFT_GONE, forgetDraft, savedDraft } from "../../../lib/savedDraft";
 
 // A free, guided passport. One question at a time, big and friendly, and the
 // passport fills in beside it as she answers. The email comes last; then the stamp.
@@ -74,7 +74,6 @@ export default function CreatePassport() {
   const [scan, setScan] = useState("");
   const [mix, setMix] = useState(false);
   const loaded = useRef(false), gone = useRef(false);
-  const fresh = () => { gone.current = true; setF({ ...EMPTY_FORM }); setPhoto(""); setDone(null); setReveal(null); setErr(""); setStep(0); };
 
   // Everything saves as she goes.
   useEffect(() => {
@@ -97,15 +96,11 @@ export default function CreatePassport() {
     } catch {}
     loaded.current = true;
     // A finished passport that is already in an account isn't offered a second time, whichever way it got there.
-    const token = savedDraft()?.done?.token;
-    if (token) fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`).then((x) => (x.ok ? x.json() : null)).then((j) => { if (j?.claimed) { forgetDraft(token); fresh(); } }).catch(() => {});
-    // Signed out here, or in another tab, or this page comes back with the Back button: what it still shows has to be what is still saved.
-    const again = () => { const left = savedDraft(); if (!left) fresh(); else setF({ ...EMPTY_FORM, ...left.f }); }, back = (e) => { if (e.persisted) window.location.reload(); }, other = (e) => { if ((e.key === CREATE_KEY && !e.newValue) || e.key === null) again(); };
-    window.addEventListener("pageshow", back); window.addEventListener("storage", other); window.addEventListener(DRAFT_GONE, again);
-    return () => { window.removeEventListener("pageshow", back); window.removeEventListener("storage", other); window.removeEventListener(DRAFT_GONE, again); };
+    let token = ""; try { token = JSON.parse(localStorage.getItem(CREATE_KEY) || "null")?.done?.token || ""; } catch {}
+    if (token) fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`).then((x) => (x.ok ? x.json() : null)).then((j) => { if (!j?.claimed) return; forgetDraft(token); gone.current = true; setF({ ...EMPTY_FORM }); setPhoto(""); setDone(null); setReveal(null); setErr(""); setStep(0); }).catch(() => {});
   }, []);
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!loaded.current || signedOut()) return;
     if (gone.current) { gone.current = false; return; } // just cleared: an empty form isn't saved over nothing
     try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, photo, step, done })); } catch { try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, step, done })); } catch {} }
   }, [f, photo, step, done]);

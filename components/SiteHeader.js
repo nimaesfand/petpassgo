@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import { logOut, supabase } from "../lib/supabaseClient";
 import { tokens, font } from "../lib/theme";
 import Logo, { Wordmark } from "./Logo";
 import Icon from "./Icon";
@@ -202,8 +202,7 @@ export default function SiteHeader({ onLogout }) {
   }, []);
   async function logout() {
     if (onLogout) return onLogout();
-    await supabase.auth.signOut();
-    window.location.href = "/";
+    await logOut();
   }
   const main = signedIn ? MEMBER_MAIN : GUEST_MAIN;
   const more = signedIn ? MEMBER_MORE : GUEST_MORE;

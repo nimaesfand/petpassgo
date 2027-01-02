@@ -24,6 +24,20 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: a renewal is charged when the month ends, not an hour later (separate addition to the payment candidate, for review, not published)
+- **Why:** Stripe writes the renewal as a draft and charges it about an hour later. Pet Vault is open only for paid time, so a paying customer was locked out for 61 minutes in the sandbox.
+- **What:** when Stripe tells us the new month has begun, the site asks Stripe to charge that same invoice at once. `lib/renewal.js`, `lib/renewalRules.js`. Nothing opens before the payment went through. No database change, no Stripe setting, no new webhook event, no change to the Terms.
+- **Left alone:** anything canceled, paused, tried before, changed by hand, or with more on it than one Pet Vault month.
+- **If it can't:** a refused card is handled as before, and Stripe's own later tries go on. If Stripe can't be reached we try again, and Stripe charges by itself within the hour anyway.
+- **Undo:** leave this commit out. The renewal is then charged by Stripe about an hour after the month ends.
+
+### 2027-01-01 (late night): a shared device forgets the last customer (candidate, not published, no database change)
+- Logging out clears everything this browser remembers about a customer: a finished or unfinished pet, its photo, trip answers, emails. Every open tab starts over, so refresh, Back and opening the site again find nothing. The privacy choice and which ad brought the visitor stay.
+- Nothing bought or finished is lost. Purchases are in the account. A finished passport waits seven days on the server: the emailed link or joining with the same email brings it back. An unfinished one that was never sent is gone after logging out, on purpose.
+- The link of a passport that is already in an account, or has expired, says only that. The page after a payment no longer repeats the buyer's email once the purchase is in an account.
+- Google, Meta and TikTok no longer get addresses that open with a secret: saved passports, shared records, a clinic's reply, the page after a payment, the email on the login page. Ad campaigns and page views are still measured. TikTok and Meta no longer get the purchase event of a guest checkout, because they read the address themselves; Google still does.
+- Undo: publish the version before it.
+
 ### 2027-01-01 (late night): the payment page at launch (candidate, not published)
 - **Cards only, and no field for a promotion code.** Stripe turns other ways to pay on by itself (Link, Klarna, Cash App, Amazon Pay). The site now uses a payment method configuration of its own, `PetPassGo checkout`, made the first time it is needed. `lib/paymentMethods.js`. Apple Pay and Google Pay are added there, one at a time, after their own check. Stripe's own currency conversion is off: prices are in US dollars, as the Terms say.
 - **Terms 14:** a purchase keeps the refund and cancellation terms it was made under; better newer terms apply too. Version `purchase-terms-2`. Set `TERMS_UPDATED` to the real day of publication.
@@ -65,6 +79,12 @@ Ready for review. Not published.
 - **Trips:** one way or round trip has to be answered. A trip edited after payment began, an airline's own "no" and an unknown place on the plane are held. A held service-dog trip says so.
 - **Previews** refuse to build or start with the real database, real payments or real email.
 Ready for review. Not published.
+
+### 2027-01-01 (night): trips we can't stand behind are held (candidate, not published, no database change)
+- The live trip check says "This is a simple flight" on routes whose destination wants papers, such as Houston to Los Angeles. This release stops that.
+- A trip is sold or unlocked only when every rule is reviewed, the destination state's own included. No state has one yet, so every new trip sale and unlock is held. Nothing says "can fly" for a held trip. The airline comparison stays.
+- Already paid trips, a payment page that is already open, Pet Vault and the DOT form are unchanged. The payment fixes are NOT in this release.
+- Undo: publish the version before it.
 
 ### 2026-12-31 (later): airline fee ranges that start at $0 (live hotfix branch, local)
 - **Corrected in review:** a fee written as "$0–$150 each way", "$0-$150" or "$0 to $150" was read as "No airline pet fee" and sorted as zero. A zero is now "no fee" only when nothing else is charged. A range keeps its wording and is never ranked. "Between $0 and $150", "$95 or $150" and "0-150 USD" had the same fault and are covered. No fee title we have seen on the live site is written this way; this is prevention.
