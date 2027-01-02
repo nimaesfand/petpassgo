@@ -24,6 +24,12 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (night): destination rules, test email, combined Vault (nothing published)
+- A destination whose own rule nobody has reviewed holds the trip: no Travel Pass, no checklist unlock, no "can fly". For the 48 states that means the STATE's rule. No state has one yet, so every new trip sale is held. Paid trips stay open. `lib/ruleScope.js`, `lib/verdict.js`, `lib/saleGuard.js`.
+- A rule label in the code belongs to the exact words, source page, status and places that were reviewed. Any change takes the label away. A place or mode that can't be read makes the whole rule answer nothing.
+- `PROPOSED_007_rule_scope.sql` (not applied): empty review columns for the rule table.
+- The private preview may email one address only (`TEST_EMAIL_TO`, with its own `TEST_EMAIL_KEY`). Everything else stays in the test database. `lib/outboundDoor.js`.
+
 ### 2027-01-01 (night): payments made safe against crashes, races and lost messages; trips opened only as checked (candidate, not published)
 - **Needs a database change first:** `supabase/PROPOSED_006_payment_state.sql`. It only adds. The live version keeps working with it.
 - **One payment page per person,** reserved in the database. Two tabs or two requests can't both be paid. Opening another purchase closes the earlier page.
