@@ -36,6 +36,7 @@ export const viewport = {
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  referrer: "strict-origin", // the next page, ours or not, learns the site it came from, never the address: some hold a private link
   title: { default: "PetPassGo — Travel with confidence", template: "%s | PetPassGo" },
   description,
   alternates: { canonical: "/" },

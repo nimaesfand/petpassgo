@@ -81,14 +81,15 @@ export async function GET(req) {
   const svc = serviceClient();
   const { data: d } = await svc.from("passport_drafts").select("id,email,data,photo_path,created_at,expires_at,claimed_at,claimed_pet_id").eq("token", t).maybeSingle();
   if (!d) return NextResponse.json({ error: "We couldn't find this passport." }, { status: 404 });
-  // In an account now. This link shows nothing about it any more: whoever has the link may not be its owner.
-  if (d.claimed_at) return NextResponse.json({ claimed: true });
-  const expired = new Date(d.expires_at) < new Date();
+  // Once it is in an account, or its seven days are over, the link says only that.
+  const only = (x) => NextResponse.json(x, { headers: { "Cache-Control": "private, no-store" } });
+  if (d.claimed_at) return only({ claimed: true });
+  if (new Date(d.expires_at) < new Date()) return only({ expired: true });
   let photo = null;
-  if (d.photo_path && !expired) {
+  if (d.photo_path) {
     const s = await svc.storage.from(BUCKET).createSignedUrl(d.photo_path, 3600);
     photo = s.data?.signedUrl || null;
   }
   const pub = d.data?.service ? { ...d.data, service: { ...d.data.service, ip: undefined, user_agent: undefined } } : d.data;
-  return NextResponse.json({ data: pub, email: d.email, photo, created_at: d.created_at, expires_at: d.expires_at, expired, claimed: false });
+  return only({ data: pub, email: d.email, photo, created_at: d.created_at, expires_at: d.expires_at, expired: false, claimed: false });
 }
