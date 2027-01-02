@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { priceId, siteUrl, serviceClient, isMember } from "@/lib/stripeServer";
+import { priceId, siteUrl, serviceClient, isMember, stripe } from "@/lib/stripeServer";
+import { paymentMethods } from "@/lib/paymentMethods";
 import { cleanTrip } from "@/lib/cleanTrip";
 import { isPaid, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
 import { sendResendEmail } from "@/lib/serverEmail";
@@ -96,7 +97,7 @@ async function handle(req) {
     custom_fields: NAME_FIELDS,
     success_url: `${base}/welcome?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}${cancelPath}`,
-    allow_promotion_codes: true,
+    ...(await paymentMethods(stripe())),
   };
   if (plan === "pass") {
     Object.assign(params, {

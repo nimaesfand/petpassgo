@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { priceId, userFromReq, membershipRow, subscriptionsFor, syncMembership, customerFor, siteUrl, serviceClient } from "@/lib/stripeServer";
+import { priceId, userFromReq, membershipRow, subscriptionsFor, syncMembership, customerFor, siteUrl, serviceClient, stripe } from "@/lib/stripeServer";
+import { paymentMethods } from "@/lib/paymentMethods";
 import { chargingSubscriptions, rowIsActive, vaultState } from "@/lib/billingRules";
 import { openPaymentPage } from "@/lib/paymentPage";
 import { fulfilSession } from "@/lib/fulfil";
@@ -95,7 +96,7 @@ async function handle(req) {
     metadata: meta,
     success_url: `${base}/account?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/account?checkout=canceled`,
-    allow_promotion_codes: true,
+    ...(await paymentMethods(stripe())),
   };
   if (effPlan === "pass" || effPlan === "member_pass") {
     Object.assign(params, {
