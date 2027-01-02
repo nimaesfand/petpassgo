@@ -66,7 +66,7 @@ async function handle(req) {
     if (vault === "renewing") return { refused: no(409, { error: RENEWING, state: "renewing" }) };
     if (vault === "checking") return { refused: no(409, { error: CHECKING, state: "checking" }) };
     if (plan === "member_pass" && !member) return { refused: no(403, { error: "The $14.99 USD pass is for members." }) };
-    if (plan !== "member_pass" && vault === "past_due") return { refused: no(409, { error: "Your last Pet Vault payment didn't go through. Update your card in your account, under Billing, and it opens again. You don't need to buy it twice.", state: "past_due" }) };
+    if (plan !== "member_pass" && vault === "past_due") return { refused: no(409, { error: "Your last Pet Vault payment didn't go through. Update your card in your account, under Billing, and we'll try the payment again. It opens as soon as that goes through. You don't need to buy it twice.", state: "past_due" }) };
     if (plan !== "member_pass" && vault === "pending") return { refused: no(409, { error: PENDING, state: "pending" }) };
     if ((plan === "join" || plan === "membership") && member) return { refused: no(409, { error: "You're already a member. Pet Vault is open in your account.", state: "member" }) };
     // The standalone $29.99 pass is retired: a Travel Pass comes with Pet Vault ("join"), or at the member price for members.
