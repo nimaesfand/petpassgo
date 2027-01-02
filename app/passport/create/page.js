@@ -9,6 +9,7 @@ import { BennySays, LockedPages } from "../../../components/passport/BennyGuide"
 import PassportReveal from "../../../components/PassportReveal";
 import { supabase } from "../../../lib/supabaseClient";
 import { usePetAccess } from "../../../lib/access";
+import { CREATE_KEY, forgetDraft, signedOut } from "../../../lib/savedDraft";
 import { PRICES as P } from "../../../lib/pricing";
 import { tokens, font } from "../../../lib/theme";
 import { TRAINED_BY, TASK_GROUPS, cleanTrainerText } from "../../../lib/training";
@@ -16,7 +17,6 @@ import { TRAINED_BY, TASK_GROUPS, cleanTrainerText } from "../../../lib/training
 // A free, guided passport. One question at a time, big and friendly, and the
 // passport fills in beside it as she answers. The email comes last; then the stamp.
 
-const KEY = "ppg_passport_create_v1";
 const B = font.body;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const big = { fontFamily: B, fontSize: 20, border: `2px solid ${tokens.line}`, borderRadius: 16, padding: "14px 16px", width: "100%", minHeight: 60, background: "#fff", color: tokens.ink };
@@ -73,12 +73,12 @@ export default function CreatePassport() {
   const rabRef = useRef(null);
   const [scan, setScan] = useState("");
   const [mix, setMix] = useState(false);
-  const loaded = useRef(false);
+  const loaded = useRef(false), gone = useRef(false);
 
   // Everything saves as she goes.
   useEffect(() => {
     try {
-      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      const s = JSON.parse(localStorage.getItem(CREATE_KEY) || "null");
       if (s?.f) { const clean = Object.fromEntries(Object.entries(s.f).map(([k, v]) => [k, typeof v === "string" ? v : ""])); setF((x) => ({ ...x, ...clean })); if (s.photo) setPhoto(s.photo); if (s.done) setDone(s.done); setStep(s.done ? 99 : [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14].includes(s.step) ? s.step : 0); }
     } catch {}
     // Coming from the service dog path: a dog, as a service animal.
@@ -95,10 +95,14 @@ export default function CreatePassport() {
       });
     } catch {}
     loaded.current = true;
+    // A finished passport that is already in an account isn't offered a second time, whichever way it got there.
+    let token = ""; try { token = JSON.parse(localStorage.getItem(CREATE_KEY) || "null")?.done?.token || ""; } catch {}
+    if (token) fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`).then((x) => (x.ok ? x.json() : null)).then((j) => { if (!j?.claimed) return; forgetDraft(token); gone.current = true; setF({ ...EMPTY_FORM }); setPhoto(""); setDone(null); setReveal(null); setErr(""); setStep(0); }).catch(() => {});
   }, []);
   useEffect(() => {
-    if (!loaded.current) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ f, photo, step, done })); } catch { try { localStorage.setItem(KEY, JSON.stringify({ f, step, done })); } catch {} }
+    if (!loaded.current || signedOut()) return;
+    if (gone.current) { gone.current = false; return; } // just cleared: an empty form isn't saved over nothing
+    try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, photo, step, done })); } catch { try { localStorage.setItem(CREATE_KEY, JSON.stringify({ f, step, done })); } catch {} }
   }, [f, photo, step, done]);
   useEffect(() => { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} }, [step]);
 
@@ -186,7 +190,7 @@ export default function CreatePassport() {
     try {
       if (user && access.allowed) {
         const r = await saveToAccount();
-        if (r.id) { try { localStorage.removeItem(KEY); } catch {} setReveal({ at: new Date().toISOString(), petId: r.id }); setBusy(false); return; }
+        if (r.id) { try { localStorage.removeItem(CREATE_KEY); } catch {} setReveal({ at: new Date().toISOString(), petId: r.id }); setBusy(false); return; }
         if (!r.limit) throw new Error("We couldn't save the passport. Please try again.");
       }
       const r = await fetch("/api/passport-draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, photo, data: draftData() }) });
@@ -207,7 +211,7 @@ export default function CreatePassport() {
   }
 
   function startOver() {
-    try { localStorage.removeItem(KEY); } catch {}
+    try { localStorage.removeItem(CREATE_KEY); } catch {}
     setF({ ...EMPTY_FORM });
     setPhoto(""); setDone(null); setStep(0);
   }

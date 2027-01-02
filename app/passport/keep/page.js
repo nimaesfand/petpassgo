@@ -11,7 +11,7 @@ import { startStripe } from "../../../lib/checkout";
 import { trackBeginCheckout } from "../../../lib/analytics";
 import { WITHDRAWAL_BLOCKED } from "../../../lib/withdrawal";
 import { PRICES as P } from "../../../lib/pricing";
-import { KEEP_TOKEN_KEY } from "../../../lib/passportDraft";
+import { KEEP_TOKEN_KEY, forgetDraft } from "../../../lib/savedDraft";
 import { tokens, font } from "../../../lib/theme";
 
 // The link in the passport email. See the passport, then keep it with Pet Vault.
@@ -33,7 +33,10 @@ export default function KeepPassport() {
       const r = await fetch(`/api/passport-draft?t=${encodeURIComponent(token)}`);
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setState("missing"); return; }
-      setD(j);
+      if (j.claimed) { // says nothing about whose it is; its owner goes on to the account
+        const { data: me } = await supabase.auth.getSession();
+        if (!me?.session) { forgetDraft(token); setState("taken"); return; }
+      } else if (!j.expired) setD(j);
       if (j.expired) { setState("expired"); return; }
       try { localStorage.setItem(KEEP_TOKEN_KEY, token); } catch {}
       const { data } = await supabase.auth.getSession();
@@ -41,8 +44,9 @@ export default function KeepPassport() {
       setState("moving");
       const c = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": data.session.access_token }, body: JSON.stringify({ t: token }) });
       const cj = await c.json().catch(() => ({}));
-      if (c.ok) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} setState("kept"); setTimeout(() => { window.location.href = `/account?pet=${cj.pet_id}`; }, 1800); return; }
+      if (c.ok) { forgetDraft(token); setState("kept"); setTimeout(() => { window.location.href = `/account?pet=${cj.pet_id}`; }, 1800); return; }
       if (cj.need === "vault") { setState("member-needed"); return; }
+      if (c.status === 409) { forgetDraft(token); setState("taken"); return; }
       setErr(cj.error || "Something went wrong."); setState("member-needed");
     })();
   }, []);
@@ -72,6 +76,12 @@ export default function KeepPassport() {
     <>
       <BennySays sub="Making it again takes about a minute.">This link has expired.</BennySays>
       <a href="/passport/create" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Make it again</a>
+    </>
+  );
+  if (state === "taken") side = (
+    <>
+      <BennySays sub="Log in to see it.">This passport is already in an account.</BennySays>
+      <a href="/login" className="mt-6 inline-flex items-center justify-center rounded-full px-8" style={{ minHeight: 60, background: tokens.primary, color: "#fff", fontFamily: B, fontWeight: 800, fontSize: 19, textDecoration: "none" }}>Log in</a>
     </>
   );
   if (state === "guest" || state === "member-needed") side = (

@@ -6,7 +6,7 @@ import { telHref } from "../../lib/linkify";
 import { VAULT_NAME, VAULT_SUB, MEMBERSHIP_TERMS } from "../../lib/travelPassOffer";
 import TrustBadges from "../../components/TrustBadges";
 import React, { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
+import { logOut, supabase } from "../../lib/supabaseClient";
 import { usePetAccess } from "../../lib/access";
 import WinBack from "../../components/WinBack";
 import { PRICES as P, usd } from "../../lib/pricing";
@@ -44,7 +44,7 @@ import EmptyState from "../../components/EmptyState";
 import FinderPrivacy from "../../components/FinderPrivacy";
 import { SECTION_THEME } from "../../lib/petSections";
 import PetProfileExperience from "../../components/PetProfileExperience";
-import { KEEP_TOKEN_KEY } from "../../lib/passportDraft";
+import { KEEP_TOKEN_KEY, forgetDraft } from "../../lib/savedDraft";
 import MarketingOptIn from "../../components/MarketingOptIn";
 import MarketingSettings from "../../components/MarketingSettings";
 import { buildPassCards, dueChip, groupCards, matchesDestination, passProgress } from "../../lib/passCards";
@@ -575,6 +575,7 @@ function PetProfileTab({ userId }) {
       const { data: s } = await supabase.auth.getSession();
       const r = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ t }) });
       const j = await r.json().catch(() => ({}));
+      if (r.ok) forgetDraft(t); // it is in the account now, so this browser doesn't offer it again
       if (r.ok || r.status === 404 || r.status === 409 || r.status === 410) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} }
       if (r.ok && j.pet_id) window.location.href = `/account?pet=${j.pet_id}`;
     })();
@@ -1259,8 +1260,7 @@ export default function AccountPage() {
   }, []);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    window.location.href = "/";
+    await logOut();
   }
 
   // Mobile bottom tabs -> real surfaces only: Home=Dashboard, Travel=My Trips,
