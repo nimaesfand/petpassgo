@@ -569,21 +569,7 @@ function PetProfileTab({ userId }) {
   const access = usePetAccess(userId);
   useEffect(() => { supabase.rpc("my_membership").then(({ data }) => setIsMember(!!data)); }, [userId]);
   // A passport made before joining moves in once they're a member.
-  useEffect(() => {
-    if (!isMember) return;
-    let t = null;
-    try { t = localStorage.getItem(KEEP_TOKEN_KEY); } catch {}
-    if (!t) return;
-    (async () => {
-      const { data: s } = await supabase.auth.getSession();
-      const r = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s?.session?.access_token || "" }, body: JSON.stringify({ t }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok || r.status === 409) forgetDraft(t);
-      if (r.status === 404 || r.status === 410) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} }
-      // Already there, from the page after the payment: loading the account again would only interrupt what they are doing.
-      if (r.ok && j.pet_id && !j.already) window.location.href = `/account?pet=${j.pet_id}`;
-    })();
-  }, [isMember]);
+  useEffect(() => { if (isMember) claimKept(); }, [isMember]);
 
   const [loadError, setLoadError] = useState(false);
   const loadSeq = React.useRef(0);
@@ -1276,6 +1262,22 @@ function revealAnchor(sel) {
   return true;
 }
 
+// The passport this browser was making moves into the account: once when the account opens, and again when Pet Vault has just opened.
+let claiming = null;
+function claimKept() {
+  let t = null; try { t = localStorage.getItem(KEEP_TOKEN_KEY); } catch {}
+  if (!t) return null;
+  return (claiming ||= (async () => {
+    const { data: s } = await supabase.auth.getSession();
+    if (!s?.session) return;
+    const r = await fetch("/api/passport-draft/claim", { method: "POST", headers: { "Content-Type": "application/json", "x-sb-token": s.session.access_token }, body: JSON.stringify({ t }) }), j = await r.json().catch(() => ({}));
+    if (r.ok || r.status === 409) forgetDraft(t);
+    if (r.status === 404 || r.status === 410) { try { localStorage.removeItem(KEEP_TOKEN_KEY); } catch {} }
+    // Already there, from the page after the payment: loading the account again would only take them away from what they opened.
+    if (r.ok && j.pet_id && !j.already) window.location.href = `/account?tab=vault&pet=${j.pet_id}`;
+  })().catch(() => {}).finally(() => { claiming = null; }));
+}
+
 export default function AccountPage() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -1287,7 +1289,7 @@ export default function AccountPage() {
       .getUser()
       .then(({ data }) => {
         if (!data?.user) window.location.href = "/login";
-        else setUser(data.user);
+        else { setUser(data.user); claimKept(); }
       })
       .catch(() => (window.location.href = "/login"))
       .finally(() => setLoading(false));
