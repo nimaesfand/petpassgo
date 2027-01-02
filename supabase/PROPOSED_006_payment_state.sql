@@ -44,7 +44,7 @@ create unique index purchase_attempts_one_open_email on public.purchase_attempts
 create unique index purchase_attempts_one_open_user on public.purchase_attempts (user_id) where state = 'open' and user_id is not null;
 
 create table public.payment_tasks (
-  id text primary key,                -- 'event:evt_...', 'session:cs_...', 'claim:<guest purchase>', 'passport:<saved passport>', 'refund:re_...'
+  id text primary key,                -- 'event:evt_...', 'session:cs_...', 'claim:<guest purchase>', 'passport:<saved passport>'
   kind text not null,
   ref text not null,
   data jsonb not null default '{}'::jsonb,
