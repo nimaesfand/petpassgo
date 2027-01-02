@@ -30,6 +30,7 @@ Newest entries go at the top of each section.
 - **"We also emailed it" shows only when the email service accepted it.**
 - **The code on a preview says it is a preview** and can't be mistaken for a working one. An issued code opens the finder page. If the lookup is down, the page says so and offers "Try again", so nobody reads that as "no such pet".
 - **Account:** a kept passport is moved in once, when the account opens, so the page no longer jumps back to Home. One selected tab. Readable bar on phones. $6.99/month stands beside "Keep Maple's passport".
+- **Refunds, found in the real sandbox:** when a part was refunded first and the rest later, the question about the part stayed open. It now closes. Two messages about one refund can arrive together; the second one is no longer a fault.
 - **The private preview lets no email out** unless one exact test receipt is named in `TEST_EMAIL_MESSAGE`. None is named.
 Ready for review. Not published.
 
