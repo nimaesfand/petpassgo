@@ -24,6 +24,11 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: the right pet, and an honest tag sheet (from the customer test QA 03; prepared, not published)
+- "Back to Maple" on the QR tags page, and the page after a passport is issued, open that pet. Before, an account with more than one pet always showed the newest one.
+- The QR tags page says what the PDF holds: round tags in three sizes. The stickers and the wallet card are only on the page itself. Making both sheets the same is a design decision.
+- No database, payment or settings change.
+
 ### 2027-01-01 (late night): a shared device forgets the last customer (candidate, not published, no database change)
 - Logging out clears everything this browser remembers about a customer: a finished or unfinished pet, its photo, trip answers, emails. Every open tab starts over, so refresh, Back and opening the site again find nothing. The privacy choice and which ad brought the visitor stay.
 - Nothing bought or finished is lost. Purchases are in the account. A finished passport waits seven days on the server: the emailed link or joining with the same email brings it back. An unfinished one that was never sent is gone after logging out, on purpose.

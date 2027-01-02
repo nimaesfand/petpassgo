@@ -113,10 +113,11 @@ export default function TagSheet({ pet, photoUrl }) {
           <li>Cut on the dashed lines. Cover collar tags with clear packing tape, or slip one into a clear tag holder (about $5 online).</li>
         </ol>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
-          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download print-ready PDF"}</button>
+          <button type="button" onClick={downloadPdf} className="ppg-btn ppg-btn-primary">{busy ? "Preparing…" : "Download round tags (PDF)"}</button>
           <button type="button" onClick={() => window.print()} className="ppg-btn ppg-btn-secondary">Print this page</button>
-          <a href="/account?tab=vault" className="ppg-btn ppg-btn-secondary">Back to {pet.name}</a>
+          <a href={`/account?tab=vault&pet=${pet.id}`} className="ppg-btn ppg-btn-secondary">Back to {pet.name}</a>
         </div>
+        <p style={{ fontFamily: font.body, fontSize: 15, color: tokens.ink, marginTop: 10 }}>The PDF is a different sheet: round tags only, in three sizes. 4 at 1½ inch, 5 at 1¼ inch and 12 at 1 inch. For the stickers and the wallet card, print this page.</p>
       </div>
 
       <div className="ppg-tag-sheet" style={{ width: "8.5in", maxWidth: "100%", margin: "16px auto 32px", background: "#fff", padding: "0.4in", boxShadow: "0 10px 30px rgba(20,33,61,.12)" }}>

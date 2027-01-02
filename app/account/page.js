@@ -1248,9 +1248,12 @@ export default function AccountPage() {
 
     const want = new URLSearchParams(window.location.search).get("tab");
     if (want) setActiveTab({ vault: "vault", profile: "vault", trips: "trips", flight: "trips", history: "trips", billing: "billing", dashboard: "dashboard" }[want] || "dashboard");
+    // ?pet=… opens that pet, not the first one. It only chooses among the pets this account can read.
+    const which = new URLSearchParams(window.location.search).get("pet"), focusId = new URLSearchParams(window.location.search).get("focus") === "id";
+    if (/^[0-9a-f-]{36}$/i.test(which || "") && (!want || want === "vault")) { window.__ppgPetSection = { petId: which, section: "passport" }; setActiveTab("vault"); }
     // ?focus=id (header "Pet ID" link): open Pet Vault and scroll to the pet's ID card once it has loaded.
-    if (new URLSearchParams(window.location.search).get("focus") === "id") {
-      window.__ppgPetSection = { petId: null, section: "id" };
+    if (focusId) {
+      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || null, section: "id" };
       setActiveTab("vault");
     }
     else if (localStorage.getItem("petpassgo_open_flight_tab")) {
