@@ -547,15 +547,27 @@ function MemberUpsell() {
   );
 }
 
+// The pet somebody is looking at stays the same through the header's links, a refresh, a print page and Back, for as long as this tab is open.
+// It is only a choice among the pets this account can read: a pet that isn't there any more is ignored. Logging out forgets it.
+const PET_KEY = "ppg_selected_pet", PET_ID = /^[0-9a-f-]{36}$/i;
+const chosenPet = () => { try { const v = sessionStorage.getItem(PET_KEY); return PET_ID.test(v || "") ? v : null; } catch { return null; } };
+function keepPet(id) {
+  try { sessionStorage.setItem(PET_KEY, id); } catch {}
+  if (window.__ppgPetSection) window.__ppgPetSection.petId = id; // a link that opened this page earlier has done its job
+  const u = new URL(window.location.href); if (u.pathname !== "/account" || u.searchParams.get("pet") === id) return;
+  u.searchParams.set("tab", "vault"); u.searchParams.set("pet", id); window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+}
+
 function PetProfileTab({ userId }) {
   // With more than one pet, show one at a time (switcher on top) instead of stacking them.
-  const [selPet, setSelPet] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.petId) || null);
+  const [selPet, setSelPet] = useState(() => (typeof window !== "undefined" && window.__ppgPetSection?.petId) || chosenPet());
   useEffect(() => {
     const go = (e) => { if (e.detail?.petId) setSelPet(e.detail.petId); };
     window.addEventListener("ppg-pet-section", go);
     return () => window.removeEventListener("ppg-pet-section", go);
   }, []);
   const [pets, setPets] = useState([]);
+  useEffect(() => { if (selPet && pets.length > 1 && pets.some((p) => p.id === selPet)) keepPet(selPet); }, [selPet, pets]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1253,7 +1265,7 @@ export default function AccountPage() {
     if (/^[0-9a-f-]{36}$/i.test(which || "") && (!want || want === "vault")) { window.__ppgPetSection = { petId: which, section: "passport" }; setActiveTab("vault"); }
     // ?focus=id (header "Pet ID" link): open Pet Vault and scroll to the pet's ID card once it has loaded.
     if (focusId) {
-      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || null, section: "id" };
+      window.__ppgPetSection = { petId: window.__ppgPetSection?.petId || chosenPet(), section: "id" };
       setActiveTab("vault");
     }
     else if (localStorage.getItem("petpassgo_open_flight_tab")) {
@@ -1261,6 +1273,15 @@ export default function AccountPage() {
       localStorage.removeItem("petpassgo_open_flight_tab");
     }
   }, []);
+
+  // The address follows the tab, so that a refresh opens the same one.
+  const first = React.useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const u = new URL(window.location.href); if (activeTab === "dashboard") u.searchParams.delete("tab"); else u.searchParams.set("tab", activeTab);
+    if (activeTab !== "vault") for (const k of ["pet", "focus"]) u.searchParams.delete(k);
+    window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }, [activeTab]);
 
   async function handleLogout() {
     await logOut();
