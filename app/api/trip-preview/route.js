@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { serviceClient } from "../../../lib/serverEmail";
 import { rulesRole, segmentsToStore } from "../../../lib/segments";
 import { liveTripHold } from "../../../lib/liveTripCheck";
-import { cleanTrip } from "../../../lib/guestCheckout";
+import { cleanTrip } from "../../../lib/cleanTrip";
 import { checkoutKeyFromAnswers } from "../../../lib/checkoutKey";
 import { loadTripPlan, isEasyTrip } from "../../../lib/easyTrip";
 

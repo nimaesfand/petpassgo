@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser, vaultIsOpen } from "../../../lib/paidUser";
 import { loadTripPlan, isEasyTrip } from "../../../lib/easyTrip";
-import { liveTripHold } from "../../../lib/liveTripCheck";
+import { tripHold } from "../../../lib/tripHold";
 import { whileUnchanged } from "../../../lib/tripPrint";
 import { allowRequest, clientIp } from "../../../lib/rateLimit";
 
@@ -22,7 +22,7 @@ export async function POST(req) {
   if (!trip) return NextResponse.json({ error: "Trip not found." }, { status: 404 });
   if (trip.paid) return NextResponse.json({ ok: true, trip_id: trip.id, already: true });
   // Every flight has to be covered first, the flight home included. "Easy" only ever looked at the flight out.
-  const held = await liveTripHold(sb, trip, trip.checkout_key);
+  const held = await tripHold(sb, trip, trip.checkout_key);
   if (held) return NextResponse.json({ error: held.message, reason: held.reason, held: true }, { status: 409 });
   const plan = await loadTripPlan(sb, trip);
   if (!isEasyTrip(trip, plan)) return NextResponse.json({ error: "This trip has a few harder steps, so it needs a Travel Pass.", easy: false }, { status: 409 });

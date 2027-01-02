@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { priceId, siteUrl, serviceClient, isMember } from "@/lib/stripeServer";
-import { cleanTrip, isPaid, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
+import { cleanTrip } from "@/lib/cleanTrip";
+import { isPaid, paidAndWaiting, userIdByEmail } from "@/lib/guestCheckout";
 import { sendResendEmail } from "@/lib/serverEmail";
 import { SITE_URL } from "@/lib/site";
 import { routeAllowed } from "@/lib/airports";
 import { consentAccepted, WITHDRAWAL_BLOCKED } from "@/lib/withdrawal";
 import { needsWithdrawalConsent } from "@/lib/geo";
-import { liveTripHold } from "@/lib/liveTripCheck";
+import { tripHold } from "@/lib/tripHold";
 import { checkoutKeyFromAnswers } from "@/lib/checkoutKey";
 import { consentMetadata, recordWithdrawalConsent } from "@/lib/withdrawalRecord";
 import { openPaymentPage } from "@/lib/paymentPage";
@@ -70,7 +71,7 @@ async function handle(req) {
     // Paid already, but no password yet: never a second payment. The link to finish goes to that inbox only, never to this page.
     const waiting = await paidAndWaiting(sb, email);
     if (waiting) return paidAlready(waiting);
-    const held = trip ? await liveTripHold(sb, trip, key) : null;
+    const held = trip ? await tripHold(sb, trip, key) : null;
     return held ? { status: 409, body: { error: held.message, reason: held.reason, held: true } } : null;
   };
   const paidAlready = async (waiting) => {
