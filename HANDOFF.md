@@ -24,6 +24,13 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-02: a renewal is charged when the month ends, not an hour later (separate addition to the payment candidate, for review, not published)
+- **Why:** Stripe writes the renewal as a draft and charges it about an hour later. Pet Vault is open only for paid time, so a paying customer was locked out for 61 minutes in the sandbox.
+- **What:** when Stripe tells us the new month has begun, the site asks Stripe to charge that same invoice at once. `lib/renewal.js`, `lib/renewalRules.js`. Nothing opens before the payment went through. No database change, no Stripe setting, no new webhook event, no change to the Terms.
+- **Left alone:** anything canceled, paused, tried before, changed by hand, or with more on it than one Pet Vault month.
+- **If it can't:** a refused card is handled as before, and Stripe's own later tries go on. If Stripe can't be reached we try again, and Stripe charges by itself within the hour anyway.
+- **Undo:** leave this commit out. The renewal is then charged by Stripe about an hour after the month ends.
+
 ### 2027-01-01 (late night): a shared device forgets the last customer (candidate, not published, no database change)
 - Logging out clears everything this browser remembers about a customer: a finished or unfinished pet, its photo, trip answers, emails. Every open tab starts over, so refresh, Back and opening the site again find nothing. The privacy choice and which ad brought the visitor stay.
 - Nothing bought or finished is lost. Purchases are in the account. A finished passport waits seven days on the server: the emailed link or joining with the same email brings it back. An unfinished one that was never sent is gone after logging out, on purpose.
