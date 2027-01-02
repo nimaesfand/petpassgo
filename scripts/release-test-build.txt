@@ -1,2 +1,3 @@
 build 1: settings isolated, test keys not set yet
 2027-01-02T01:38:37Z second isolated build: destination rules, one test address
+third isolated build: payment candidate fef7f6010260b65481f45379df4f033e6922cac2
