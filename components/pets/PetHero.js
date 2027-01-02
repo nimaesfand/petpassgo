@@ -7,7 +7,7 @@ import PhotoBooth from "./PhotoBooth";
 import Icon from "../Icon";
 import { PetIllustration } from "../PetIdCard";
 import { tokens, font } from "../../lib/theme";
-import { passportMissing, PASSPORT_FIELDS, filled } from "../../lib/petProfile";
+import { passportMissing, PASSPORT_FIELDS, passportHas } from "../../lib/petProfile";
 import { profileProgress, petAge, SECTION_THEME } from "../../lib/petSections";
 
 function Ring({ pct }) {
@@ -42,7 +42,7 @@ export default function PetHero({ pet, photo, onGo, onPhoto, photoBusy, onShare 
   if (!issued && missingPassport.length) {
     next = {
       section: "passport",
-      field: (PASSPORT_FIELDS.find(([k]) => !filled(pet?.[k])) || [])[0],
+      field: (PASSPORT_FIELDS.find(([k]) => !passportHas(pet, k)) || [])[0],
       text: missingPassport.length === 1
         ? `Add ${missingPassport[0].toLowerCase()} to issue ${pet.name}'s passport`
         : `${missingPassport.length} details left to issue ${pet.name}'s passport`,

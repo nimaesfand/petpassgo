@@ -6,7 +6,8 @@ import BreedInput from "../BreedInput";
 import PhotoBooth from "./PhotoBooth";
 import { supabase } from "../../lib/supabaseClient";
 import { tokens, font } from "../../lib/theme";
-import { PASSPORT_FIELDS, filled } from "../../lib/petProfile";
+import { knownText, localDay } from "../../lib/birthday";
+import { PASSPORT_FIELDS, passportHas } from "../../lib/petProfile";
 import { SECTION_THEME } from "../../lib/petSections";
 
 const T = SECTION_THEME.passport;
@@ -14,7 +15,7 @@ const input = { fontFamily: font.body, fontSize: 16, border: `2px solid ${tokens
 
 function Field({ k, pet, value, setValue }) {
   if (k === "breed") return <BreedInput aria-label="Breed" animal={pet.animal_type || "Dog"} value={value} onChange={(e) => setValue(e.target.value)} placeholder="Start typing, e.g. Dachshund" style={input} />;
-  if (k === "date_of_birth") return <input aria-label="Date of birth" type="date" value={value} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setValue(e.target.value)} style={input} />;
+  if (k === "date_of_birth") return <input aria-label="Date of birth" type="date" value={value} max={localDay()} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "weight_lb") return <input aria-label="Weight in pounds" type="number" inputMode="decimal" step="0.1" min="0.1" placeholder="Weight in lb" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "emergency_contact_phone") return <input aria-label="Emergency contact phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="Phone number" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;
   if (k === "emergency_contact_name") return <input aria-label="Emergency contact name" autoComplete="name" placeholder="Who should someone call?" value={value} onChange={(e) => setValue(e.target.value)} style={input} />;
@@ -41,7 +42,7 @@ function shown(k, v) {
 function Step({ k, label, pet, userId, onChanged, onPhoto, open, onOpen }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
-  const done = filled(pet?.[k]);
+  const done = passportHas(pet, k);
 
   async function save(e) {
     e.preventDefault();
@@ -62,7 +63,7 @@ function Step({ k, label, pet, userId, onChanged, onPhoto, open, onOpen }) {
         </span>
         <span className="flex-1 min-w-0" style={{ fontFamily: font.body, fontSize: 16, color: tokens.navy }}>
           <span style={{ fontWeight: done ? 600 : 700, color: done ? tokens.muted : tokens.navy }}>{label}{done && k !== "photo_url" ? ": " : ""}</span>
-          {done ? <b style={{ overflowWrap: "anywhere" }}>{shown(k, pet?.[k])}</b> : null}
+          {done ? <b style={{ overflowWrap: "anywhere" }}>{shown(k, pet?.[k] || knownText(pet?.birth_known))}</b> : null}
         </span>
         {!done ? <span style={{ fontFamily: font.body, fontWeight: 800, fontSize: 14, color: T.color }}>{open ? "" : "Add"}</span> : null}
       </button>
@@ -85,7 +86,7 @@ function Step({ k, label, pet, userId, onChanged, onPhoto, open, onOpen }) {
 // "Get your passport issued" checklist. Each missing detail opens right here, so
 // nobody has to hunt through forms. When the last one is saved the issue moment plays.
 export default function PassportQuest({ pet, userId, onChanged, onPhoto }) {
-  const missingKeys = PASSPORT_FIELDS.filter(([k]) => !filled(pet?.[k])).map(([k]) => k);
+  const missingKeys = PASSPORT_FIELDS.filter(([k]) => !passportHas(pet, k)).map(([k]) => k);
   const [open, setOpen] = useState(missingKeys[0] || null);
   const doneCount = PASSPORT_FIELDS.length - missingKeys.length;
   const pct = Math.round((doneCount / PASSPORT_FIELDS.length) * 100);
