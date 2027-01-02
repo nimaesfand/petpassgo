@@ -24,6 +24,12 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (night): trips we can't stand behind are held (candidate, not published, no database change)
+- The live trip check says "This is a simple flight" on routes whose destination wants papers, such as Houston to Los Angeles. This release stops that.
+- A trip is sold or unlocked only when every rule is reviewed, the destination state's own included. No state has one yet, so every new trip sale and unlock is held. Nothing says "can fly" for a held trip. The airline comparison stays.
+- Already paid trips, a payment page that is already open, Pet Vault and the DOT form are unchanged. The payment fixes are NOT in this release.
+- Undo: publish the version before it.
+
 ### 2026-12-31 (later): airline fee ranges that start at $0 (live hotfix branch, local)
 - **Corrected in review:** a fee written as "$0–$150 each way", "$0-$150" or "$0 to $150" was read as "No airline pet fee" and sorted as zero. A zero is now "no fee" only when nothing else is charged. A range keeps its wording and is never ranked. "Between $0 and $150", "$95 or $150" and "0-150 USD" had the same fault and are covered. No fee title we have seen on the live site is written this way; this is prevention.
 - **Source note, clearer:** showing "no fee" only for U.S. airlines is a limit of our evidence, not of the law. The Department of Transportation's guidance also covers foreign airlines' flights to and from the United States. Until another airline has a checked source, we say to confirm.
