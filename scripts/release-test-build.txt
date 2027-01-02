@@ -4,3 +4,4 @@ third isolated build: payment candidate fef7f6010260b65481f45379df4f033e6922cac2
 2027-01-02T03:50:12Z fourth isolated build: same code, the test keys are in
 fifth isolated build: customer QA 02 fixes, b06aa9ba3f045a6f323cfc66afd0cb5312646c6a
 sixth isolated build: refund corrections, e21a5935c495731a5e1e658ed7748fd34d3e8879
+seventh isolated build: launch payment page, 1066048625651e064abfcd7f864d7ce425be694a
