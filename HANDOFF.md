@@ -24,6 +24,15 @@ Newest entries go at the top of each section.
 
 ## Claude updates
 
+### 2027-01-01 (late night): fixes after the independent customer test, QA 02 (candidate, not published)
+- **Logging out forgets a finished passport** on that browser, by every way of signing out and in other open tabs. A passport that isn't paid for yet stays, without the owner's name and email. `lib/savedDraft.js`.
+- **A birthday is kept only as precisely as the owner knows it:** year, month and year, or nothing. No invented day. Future months are refused on the page and on the server. Needs `PROPOSED_008_birthday_known.sql` (one empty column, after 003) to keep a partial birthday; without it everything else works. Pets already saved with an invented "15" are not changed.
+- **"We also emailed it" shows only when the email service accepted it.**
+- **The code on a preview says it is a preview** and can't be mistaken for a working one. An issued code opens the finder page. If the lookup is down, the page says so and offers "Try again", so nobody reads that as "no such pet".
+- **Account:** a kept passport is moved in once, when the account opens, so the page no longer jumps back to Home. One selected tab. Readable bar on phones. $6.99/month stands beside "Keep Maple's passport".
+- **The private preview lets no email out** unless one exact test receipt is named in `TEST_EMAIL_MESSAGE`. None is named.
+Ready for review. Not published.
+
 ### 2027-01-01 (late night): payments after the second review (candidate, not published)
 - **Needs the revised `PROPOSED_006` first.** It no longer marks older purchases or passports as finished: a date, a purchase row or a pet doesn't prove delivery. New server-only columns: `finished_at` and `progress` on guest_checkouts and passport_drafts, `granted_until` on memberships. What was ordered, asked of Stripe and promised can't be changed afterwards, not even by the server.
 - **A reservation isn't a payment page.** Nobody gets a page until the request that made the reservation has finished its last check. A guest's order is saved with the reservation, and only that order is delivered.
